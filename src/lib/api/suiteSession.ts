@@ -1,0 +1,155 @@
+/**
+ * Cookie da suíte Hebron → sessão do Financeiro (PLANO_SUITE_HEBRON §2.3, F5).
+ *
+ * `suite_users/{contasUid}` é a cópia do usuário do Contas, gravada só pelo
+ * webhook user.* (papéis, `revokedAt`, `eventAt`) e, na 1ª troca, `finUid`: o
+ * usuário do Firebase do Financeiro que essa pessoa usa.
+ */
+import { createHmac, timingSafeEqual } from "node:crypto";
+import { z } from "zod";
+import { adminAuth, adminDb, contasAuth } from "@/lib/firebase/admin";
+import {
+  canOpenFinanceiro,
+  FINANCEIRO_PROD_PROJECT_ID,
+  isRevoked,
+  missingSecondFactor,
+} from "@/lib/suite";
+
+export type SuiteSession = {
+  contasUid: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  roles: string[];
+  finUid?: string;
+};
+
+type Mirror = { roles?: string[]; revokedAt?: number; finUid?: string };
+const mirrors = new Map<string, { at: number; data: Mirror | undefined }>();
+
+async function readMirror(uid: string, maxAgeMs: number) {
+  const hit = mirrors.get(uid);
+  if (hit && Date.now() - hit.at < maxAgeMs) return hit.data;
+  const data = (await adminDb.doc(`suite_users/${uid}`).get()).data() as Mirror | undefined;
+  mirrors.set(uid, { at: Date.now(), data });
+  return data;
+}
+
+/**
+ * "none": sem cookie, inválido ou revogado (vai ao login do Contas);
+ * "forbidden": sem papel para o Financeiro.
+ * `mirrorMaxAgeMs` > 0 só no proxy (navegação): a troca por token e o webhook leem fresco.
+ */
+export async function readSuiteSession(
+  cookie: string | undefined,
+  mirrorMaxAgeMs = 0,
+): Promise<SuiteSession | "none" | "forbidden"> {
+  if (!cookie) return "none";
+  if (
+    process.env.NEXT_PUBLIC_VERCEL_ENV !== "production" &&
+    process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID === FINANCEIRO_PROD_PROJECT_ID
+  ) {
+    throw new Error(
+      "Fora de produção com o Firebase de produção: aponte o .env.local para hebron-financeiro-dev.",
+    );
+  }
+  // Sem checkRevoked: exigiria credencial do Contas. A revogação vem da cópia.
+  const decoded = await contasAuth()
+    .verifySessionCookie(cookie)
+    .catch(() => null);
+  if (!decoded) return "none";
+  // ponytail: cópia em memória por até mirrorMaxAgeMs na navegação (Firestore em nam5);
+  // a desativação já revogou o login do Firebase, então só a casca da página atrasa.
+  const mirror = await readMirror(decoded.uid, mirrorMaxAgeMs);
+  if (isRevoked(decoded.auth_time, mirror?.revokedAt)) return "none";
+
+  // Papel mudou no Contas depois do login: vale o da cópia. Sem cópia, o do cookie.
+  const roles =
+    mirror?.roles ?? (Array.isArray(decoded.roles) ? (decoded.roles as string[]) : []);
+  if (missingSecondFactor(roles, decoded.firebase.sign_in_second_factor)) return "none";
+  if (!canOpenFinanceiro(roles)) return "forbidden";
+  return {
+    contasUid: decoded.uid,
+    email: decoded.email ?? "",
+    name: (decoded.name as string | undefined) ?? "",
+    emailVerified: decoded.email_verified === true,
+    roles,
+    finUid: mirror?.finUid,
+  };
+}
+
+/**
+ * Usuário do Firebase do Financeiro para esta sessão. Vínculo gravado vale; senão o
+ * e-mail verificado no Contas (o Contas só ativa quem entrou pelo link do convite)
+ * acha a conta antiga; senão, conta nova com o mesmo uid do Contas.
+ */
+export async function linkFinUid(s: SuiteSession): Promise<string> {
+  if (s.finUid) return s.finUid;
+  const byEmail =
+    s.emailVerified && s.email
+      ? await adminAuth.getUserByEmail(s.email).catch(() => null)
+      : null;
+  const finUid = byEmail?.uid ?? s.contasUid;
+  // Conta nova já nasce com nome e e-mail: o 1º acesso cria o perfil a partir deles.
+  if (!byEmail) {
+    await adminAuth.getUser(finUid).catch(() =>
+      adminAuth.createUser({
+        uid: finUid,
+        displayName: s.name || undefined,
+        ...(s.emailVerified && s.email && { email: s.email, emailVerified: true }),
+      }),
+    );
+  }
+  await adminDb.doc(`suite_users/${s.contasUid}`).set({ finUid }, { merge: true });
+  mirrors.delete(s.contasUid);
+  return finUid;
+}
+
+// --- Webhook user.* do Contas (cópia de hebron-suite/packages/suite/src/webhook.ts) ---
+
+export const userEventSchema = z.object({
+  id: z.string().min(1),
+  type: z.enum(["user.updated", "user.disabled"]),
+  at: z.number().int().positive(),
+  data: z.object({
+    uid: z.string().min(1),
+    name: z.string(),
+    email: z.string(),
+    roles: z.array(z.string()),
+    disabled: z.boolean(),
+    anonymized: z.boolean().optional(),
+  }),
+});
+export type UserEvent = z.infer<typeof userEventSchema>;
+
+export const SIGNATURE_HEADER = "x-hebron-signature";
+
+const hmac = (secret: string, t: string, body: string) => {
+  if (!secret) throw new Error("Segredo do webhook ausente na env.");
+  return createHmac("sha256", secret).update(`${t}.${body}`, "utf8").digest();
+};
+
+export function verifyWebhook(
+  secret: string,
+  body: string,
+  header: string | null,
+  nowS = Math.floor(Date.now() / 1000),
+): boolean {
+  const m = /^t=(\d{1,12}),v1=([0-9a-f]{64})$/.exec(header ?? "");
+  if (!m || Math.abs(nowS - Number(m[1])) > 5 * 60) return false;
+  return timingSafeEqual(Buffer.from(m[2], "hex"), hmac(secret, m[1], body));
+}
+
+/** Vale só o evento mais recente: repetido ou fora de ordem devolve null. */
+export function mirrorUpdate(currentAt: number | undefined, e: UserEvent) {
+  if (currentAt !== undefined && e.at <= currentAt) return null;
+  const { name, email, roles, disabled } = e.data;
+  return {
+    name,
+    email,
+    roles,
+    disabled,
+    eventAt: e.at,
+    ...(e.type === "user.disabled" && { revokedAt: Math.floor(e.at / 1000) }),
+  };
+}

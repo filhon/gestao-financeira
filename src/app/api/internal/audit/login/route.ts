@@ -13,6 +13,7 @@ import { logger } from "@/lib/logger";
 const METHODS: Record<string, string> = {
   google: "Google",
   email: "E-mail e senha",
+  suite: "Login da suíte (Contas)",
 };
 
 export async function POST(request: Request) {
