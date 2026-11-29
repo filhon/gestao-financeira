@@ -67,7 +67,15 @@ service cloud.firestore {
     // - Write: Owner can edit self (with restrictions); Global Admin can edit all.
     match /users/{userId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated(); // Allow creation during sign-up
+      // 1º acesso pela suíte: só o próprio perfil, sem papel e aguardando o admin.
+      allow create: if isGlobalAdmin() || (
+        isOwner(userId) &&
+        request.resource.data.role == 'user' &&
+        request.resource.data.companyRoles == {} &&
+        request.resource.data.active == false &&
+        request.resource.data.status == 'pending_approval' &&
+        !request.resource.data.keys().hasAny(['pendingCompanyId', 'pendingRole'])
+      );
       allow update: if isGlobalAdmin() || (
         isOwner(userId) && 
         // Owner cannot change critical fields directly
@@ -80,12 +88,12 @@ service cloud.firestore {
 
     // 2. Companies Collection
     // - Read: Authenticated users.
-    // - Create: Authenticated users (Invite-Only / Setup flow).
+    // - Create: Global Admin only (só a Hebron usa o Financeiro; sem cadastro de empresa).
     // - Update/Delete: Global Admin only; Financial Manager can increment rdCounter
     //   and set the year the chart of accounts becomes mandatory.
     match /companies/{companyId} {
       allow read: if isAuthenticated();
-      allow create: if isAuthenticated();
+      allow create: if isGlobalAdmin();
       allow delete: if isGlobalAdmin();
       allow update: if isGlobalAdmin() ||
         (hasCompanyRole(companyId, ['financial_manager', 'user']) &&

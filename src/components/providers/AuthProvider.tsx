@@ -128,23 +128,21 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             profileLoadedRef.current = true;
             Cookies.set("user_role", userData.role, { expires: 7 });
 
-            // Backward compatibility: if status is missing but active is true, treat as 'active'
-            // Old 'pending' status maps to 'pending_company_setup'
+            // Só a Hebron usa o Financeiro: sem criação de empresa. Status antigos
+            // ("pending", "pending_company_setup") e perfil sem status e inativo
+            // esperam a liberação do admin como qualquer pendente.
             let effectiveStatus =
-              userData.status ||
-              (userData.active ? "active" : "pending_company_setup");
-            if ((effectiveStatus as string) === "pending") {
-              effectiveStatus = "pending_company_setup";
+              userData.status || (userData.active ? "active" : "pending_approval");
+            if (
+              (effectiveStatus as string) === "pending" ||
+              effectiveStatus === "pending_company_setup"
+            ) {
+              effectiveStatus = "pending_approval";
             }
             Cookies.set("user_status", effectiveStatus, { expires: 7 });
 
             // Redirect based on status
             if (
-              effectiveStatus === "pending_company_setup" &&
-              window.location.pathname !== "/company-setup"
-            ) {
-              router.push("/company-setup");
-            } else if (
               effectiveStatus === "pending_approval" &&
               window.location.pathname !== "/pending-approval"
             ) {
@@ -190,8 +188,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               ...(firebaseUser.photoURL && { photoURL: firebaseUser.photoURL }),
               role: "user", // Default role for new users
               companyRoles: {},
-              active: false, // Pending company setup
-              status: "pending_company_setup",
+              active: false,
+              // O admin escolhe o papel interno ao liberar (Configurações › Usuários).
+              status: "pending_approval",
               createdAt: new Date(),
               updatedAt: new Date(),
             };
@@ -205,10 +204,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
             setUser(newUser);
             profileLoadedRef.current = true;
             Cookies.set("user_role", newUser.role, { expires: 7 });
-            Cookies.set("user_status", "pending_company_setup", {
-              expires: 7,
-            });
-            router.push("/company-setup");
+            Cookies.set("user_status", "pending_approval", { expires: 7 });
+            router.push("/pending-approval");
           }
         } catch (error) {
           console.error("Error fetching user profile:", error);

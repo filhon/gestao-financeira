@@ -4,9 +4,7 @@ import { contasLoginUrl, SESSION_COOKIE } from "@/lib/suite";
 import { readSuiteSession } from "@/lib/api/suiteSession";
 
 const publicRoutes = [
-  "/",
   "/pending-approval",
-  "/company-setup",
   "/politica-privacidade",
   "/termos-uso",
   "/sem-acesso",
@@ -20,8 +18,10 @@ export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const go = (path: string) => NextResponse.redirect(new URL(path, request.url));
 
-  // Rota antiga de login: a página protegida leva ao Contas se faltar sessão.
-  if (pathname === "/login") return go("/dashboard");
+  // Sem página inicial nem login próprios (só a Hebron usa o Financeiro): a página
+  // protegida leva ao Contas se faltar sessão. /company-setup é rota antiga.
+  if (pathname === "/" || pathname === "/login" || pathname === "/company-setup")
+    return go("/dashboard");
 
   // Check if route is public
   if (
@@ -31,23 +31,6 @@ export async function proxy(request: NextRequest) {
         (route !== "/" && pathname.startsWith(route + "/")),
     )
   ) {
-    // Logado na suíte: a página inicial leva ao lugar certo pelo status.
-    if (pathname === "/" && cookie) {
-      const session = await readSuiteSession(cookie, 30_000);
-      if (typeof session === "object") {
-        if (status === "pending_company_setup") return go("/company-setup");
-        if (status === "pending_approval") return go("/pending-approval");
-        return go("/dashboard");
-      }
-    }
-    // If user needs company setup but is on pending-approval, redirect to company-setup
-    if (cookie && status === "pending_company_setup" && pathname === "/pending-approval") {
-      return go("/company-setup");
-    }
-    // If user is pending approval but is on company-setup, redirect to pending-approval
-    if (cookie && status === "pending_approval" && pathname === "/company-setup") {
-      return go("/pending-approval");
-    }
     return NextResponse.next();
   }
 
@@ -58,8 +41,11 @@ export async function proxy(request: NextRequest) {
   if (session === "forbidden") return go("/sem-acesso");
 
   // SECURITY: Block pending users from accessing protected routes
-  if (status === "pending_company_setup") return go("/company-setup");
-  if (status === "pending_approval" || status === "pending") {
+  if (
+    status === "pending_approval" ||
+    status === "pending" ||
+    status === "pending_company_setup"
+  ) {
     return go("/pending-approval");
   }
   if (status === "rejected") return go("/sem-acesso");
