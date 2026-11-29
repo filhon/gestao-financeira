@@ -6,6 +6,7 @@
  * usuário do Firebase do Financeiro que essa pessoa usa.
  */
 import { createHmac, timingSafeEqual } from "node:crypto";
+import { FieldValue } from "firebase-admin/firestore";
 import { z } from "zod";
 import { adminAuth, adminDb, contasAuth } from "@/lib/firebase/admin";
 import {
@@ -91,18 +92,40 @@ export async function linkFinUid(s: SuiteSession): Promise<string> {
       : null;
   const finUid = byEmail?.uid ?? s.contasUid;
   // Conta nova já nasce com nome e e-mail: o 1º acesso cria o perfil a partir deles.
-  if (!byEmail) {
-    await adminAuth.getUser(finUid).catch(() =>
-      adminAuth.createUser({
-        uid: finUid,
-        displayName: s.name || undefined,
-        ...(s.emailVerified && s.email && { email: s.email, emailVerified: true }),
-      }),
-    );
+  if (!byEmail && !(await adminAuth.getUser(finUid).catch(() => null))) {
+    await adminAuth.createUser({
+      uid: finUid,
+      displayName: s.name || undefined,
+      ...(s.emailVerified && s.email && { email: s.email, emailVerified: true }),
+    });
+    await notifyAdminsOfNewUser(s.name || s.email || finUid);
   }
   await adminDb.doc(`suite_users/${s.contasUid}`).set({ finUid }, { merge: true });
   mirrors.delete(s.contasUid);
   return finUid;
+}
+
+/**
+ * 1º acesso: o perfil nasce aguardando liberação e o admin global precisa saber.
+ * No servidor: as rules só deixam cada um gravar aviso para si mesmo.
+ * Nova tentativa (resposta perdida) não repete: a conta já existe e não passa por aqui.
+ */
+async function notifyAdminsOfNewUser(name: string) {
+  const admins = await adminDb.collection("users").where("role", "==", "admin").get();
+  const batch = adminDb.batch();
+  for (const a of admins.docs) {
+    batch.set(adminDb.collection("notifications").doc(), {
+      userId: a.id,
+      companyId: "global",
+      title: "Novo usuário aguardando liberação",
+      message: `${name} entrou no Financeiro pela primeira vez. Escolha o papel dele em Usuários.`,
+      type: "info",
+      link: "/configuracoes/usuarios",
+      read: false,
+      createdAt: FieldValue.serverTimestamp(),
+    });
+  }
+  await batch.commit();
 }
 
 // --- Webhook user.* do Contas (cópia de hebron-suite/packages/suite/src/webhook.ts) ---
