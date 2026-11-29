@@ -242,7 +242,7 @@ packages/suite/   ← contratos: Zod dos payloads de API/webhook, assinar/verifi
    - os links da documentação da API.
 3. O cookie `auth_token` está preso ao host, então cada usuário entra uma vez de novo. Avisar antes.
 4. Links já enviados por e-mail continuam valendo pelo redirect.
-5. **Depois do Tarefas**, em fase própria: o FinControl passa a aceitar o login do Contas pela mesma troca de token da §2.3. Os usuários migram com `firebase auth:export/import` (preservando o hash da senha), e os `companyRoles` são mapeados para os papéis da suíte.
+5. **Depois do Tarefas**, em fase própria: o FinControl passa a aceitar o login do Contas pela mesma troca de token da §2.3. Os usuários migram por convite no Contas, com vínculo pelo e-mail verificado (todos entravam por Google, sem hash de senha para exportar; ver §8.4), e os `companyRoles` são mapeados para os papéis da suíte.
 
 ---
 
@@ -271,6 +271,64 @@ Cada etapa vai para `contas-dev.` / `tarefas-dev.` antes de prod. Código em `he
 | 6   | Webhooks `user.updated` / `user.disabled`: outbox no Contas, inbox + `revokeRefreshTokens` no Tarefas                                         | mudar o papel no Contas muda o que o Tarefas permite, sem novo login               | feito 28/11 (78631cc na `dev`, CI verde; function `deliverOutbox` no `hebron-contas-dev` com `TAREFAS_WEBHOOK_SECRET` no Secret Manager e `CONTAS_WEBHOOK_SECRET` no Preview do `hebron-tarefas`; o Tarefas guarda papéis e `revokedAt` em `users/{uid}` (substitui `revocations/{uid}`) e aplica só o evento mais recente, então não precisou de `inbox`; E2E 8/8 em `contas-dev.`/`tarefas-dev.`) |
 | 7   | Pedido de exclusão LGPD: tela do titular, fila com dono, anonimização + `user.disabled`                                                        | o pedido aparece para o responsável e, executado, o titular deixa de ser identificável | feito 28/11 (caf49a2 na `dev`, CI verde, no ar em `contas-dev.`/`tarefas-dev.`, conferido pelo usuário no navegador; E2E 32/32 local contra `hebron-contas-dev`/`hebron-tarefas-dev`): `/privacidade` (titular pede, `deletion_requests/{uid}`, prazo 15 dias), `/exclusoes` (fila do `super_admin`, contador pendente na home), execução troca nome/e-mail no `users`, no Auth (e-mail `<uid>@anonimizado.invalid`, desativado, sem claims nem TOTP), nos `audit_logs` e no `outbox`; `user.disabled` com `anonymized` faz o Tarefas apagar o nome/e-mail do histórico dele; anonimizado não pode ser editado nem reativado |
 | 8   | Prod: `hebron-contas` (já criado), chave e env de Production, Identity Platform, CNAME `contas.`, Auth do `hebron-tarefas`, merge em `main`  | a linha "Pronto quando" da F2 vale em `contas.` e `tarefas.`                        | feito 28/11 (conferido pelo usuário no navegador em prod: senha → TOTP → `tarefas.` → convite de diretor): `main` = caf49a2 (fast-forward da `dev`), Production Ready em `contas.` e `tarefas.`; `hebron-contas` com TOTP e link por e-mail (igual ao dev), `TAREFAS_WEBHOOK_SECRET` no Secret Manager e `deliverOutbox` no ar; `hebron-tarefas` com Auth inicializado sem provedor, app web "Tarefas", env de Production (Firebase, chave, `CONTAS_WEBHOOK_SECRET`); 1º `super_admin` (`filipe@hebronaseec.com.br`) criado em prod; smoke test ok (redirect ao login, cookie falso/dev recusado, webhook sem assinatura 401, headers). **F2 concluída.** |
+
+### 8.2 F3 (Tarefas T1)
+
+Código em `hebron-suite`, branch `dev` (bca11b8). Decisões tomadas na implementação:
+
+- A escrita usa o cookie da suíte (assinatura + revogação e papéis de `users/{uid}`, atualizados na hora pelo webhook) em vez de `verifyIdToken`: mesmo efeito, sem mandar token a cada action.
+- Pessoas só por uid em tarefa, comentário e histórico (sem `assignees[{uid,name}]`): o nome vem de `users/{uid}`, que o Contas anonimiza. Nada a apagar no Tarefas num pedido LGPD.
+- Pedir aprovação é opcional, por tarefa: com pedido pendente, o status só muda pela decisão do diretor (mover e excluir ficam bloqueados). "Aprovar pelo e-mail" = o e-mail leva ao painel da tarefa (`?tarefa=<id>`), com login e TOTP; sem link de um clique.
+- `needsManualAssignment` fica para a T4, quando existir tarefa automática.
+
+| # | Etapa | Situação |
+| - | ----- | -------- |
+| 1 | Modelo, rules por papel (97 testes no emulador), actions com histórico e auditoria, quadro com teclado, lista, painel, subtarefas, etiquetas, comentários com @menção, sino, fila do diretor | feito 28/11 (bca11b8 na `dev`, CI verde, Preview Ready em `tarefas-dev.`); rules e índice no `hebron-tarefas-dev`; E2E 47/47 + 3 no navegador, local contra os projetos dev |
+| 2 | E-mail dos avisos (function `sendNotificationEmail`, Resend) | feito 28/11 no dev: Blaze ativo, `RESEND_API_KEY` (chave só de envio) no Secret Manager do `hebron-tarefas-dev`, function no ar; E2E confere `emailedAt` em todos os avisos |
+| 3 | feito 28/11: usuário conferiu em `tarefas-dev.`; `hebron-tarefas` com rules, índice (READY), `RESEND_API_KEY` (chave só de envio) e `sendNotificationEmail`; `main` = bca11b8, CI verde, Production Ready em `tarefas.`; smoke test ok (redirect ao login do Contas, webhook sem assinatura 401, headers). **F3 concluída.** |
+
+### 8.3 F4 (Tarefas T2/T3)
+
+Código em `hebron-suite`, branch `dev` (10b238f). Decisões tomadas na implementação:
+
+- **Modelo = uma tarefa pronta.** Os "itens" do modelo viram as subtarefas da tarefa criada, e não várias tarefas. Isso cobre contas de consumo (luz, água etc.), IPTU, limpeza do flat e convite Capelowski.
+- **Repetição ancorada na 1ª data.** O usuário escolhe tipo, "a cada N" e a 1ª data. O dia da semana, o dia do mês e o mês saem dessa data. Por isso o dia 31/01 vira 28/02 e depois volta a 31/03. O cálculo é o `computeNextRun` do repo antigo, com os testes de aceite dele portados.
+- **Function `recurringTasks`.** Roda às 02:00 BRT e cria a tarefa no dia da ocorrência. O prazo é esse dia + N dias. O ID é `<modelo>_<aaaammdd>`, e a transação relê o modelo, então rodar de novo não duplica. Responsável que saiu ou virou diretor fica de fora. Se a function passar dias parada, ela cria as ocorrências que faltaram, até 31 por execução. Um modelo pausado e depois retomado segue da próxima data, sem criar as atrasadas.
+- **Anexos.** O navegador envia direto ao Storage, com progresso real em bytes. As `storage.rules` aceitam só `create` e conferem:
+  - staff que escreve;
+  - até 20 MB;
+  - tipo da lista (sem HTML/SVG);
+  - `uploadedBy` igual ao usuário;
+  - tarefa existente e não excluída, via `firestore.get`.
+
+  A action confere de novo e registra o anexo na tarefa. A remoção passa pelo servidor. O download só sai por `/api/anexos/...`, que verifica a sessão a cada pedido (sem URL assinada). Limite de 20 anexos por tarefa.
+- **Tempo.** Um cronômetro por pessoa, em `activeTimers/{uid}`, que sobrevive a recarregar a página. Ao parar, o tempo vira um lançamento em `tasks/{id}/timeEntries` e soma em `timeSeconds`. Cronômetro esquecido conta no máximo 12 h. Também há lançamento manual por dia e minutos.
+- **Modo foco.** Pomodoro de 25 min ligado ao cronômetro: o fim de cada pomodoro lança o tempo na tarefa e começa uma pausa de 5 min.
+- **Árvore e Ctrl/Cmd+K.** A árvore mostra workspace → tarefa → subtarefas com `<details>` nativo. O Ctrl/Cmd+K leva às telas, cria tarefa e abre qualquer tarefa pelo título.
+
+| # | Etapa | Situação |
+| - | ----- | -------- |
+| 1 | Tudo acima, com 141 testes no emulador (rules do Firestore e do Storage + recorrência) e 21 testes unitários | feito 29/11 (10b238f na `dev`). No `hebron-tarefas-dev`: Storage API ativada, bucket `hebron-tarefas-dev.firebasestorage.app` em southamerica-east1, papel `firebaserules.firestoreServiceAgent` para o agente do Storage (as rules leem a tarefa), rules, índice `templates(active, nextRunAt)` e functions. E2E de infra 11/11: o agendador disparado 2× gera 1 tarefa e o IPTU passa para o mesmo mês do ano seguinte. E2E no navegador 15/15. Falta o usuário conferir em `tarefas-dev.` |
+| 2 | Prod: no `hebron-tarefas`, ativar Storage API, criar bucket SP, dar o papel ao agente do Storage, deploy de rules, índice e functions, depois `main` | feito 29/11: usuário conferiu em `tarefas-dev.`; `hebron-tarefas` com Storage API, bucket `hebron-tarefas.firebasestorage.app` (SP), papel `firebaserules.firestoreServiceAgent` ao agente do Storage, rules (Firestore + Storage), índice e `recurringTasks` (1ª tentativa, sem erro do Eventarc); `main` = 10b238f, CI verde, Production Ready em `tarefas.`; agendador disparado à mão rodou sem erro (0 tarefas, nenhum modelo). Falta o 1º anexo real em prod. **F4 concluída.** |
+
+### 8.4 F5 (FinControl no SSO)
+
+Código: FinControl na branch `feat/f5-suite-sso` (b6741f2, também publicada como `dev` → `financeiro-dev.`) e `hebron-suite` na `dev` (f358fea). Decisões tomadas na implementação:
+
+- **Sem `auth:export/import`.** Os 3 usuários do Financeiro entram por Google, então não há hash de senha para levar. A migração é feita por convite no Contas, e o vínculo com a conta antiga sai do e-mail verificado.
+- **Vínculo `suite_users/{uidContas}.finUid`.** Na 1ª troca vale, nesta ordem: o vínculo já gravado, a conta do Financeiro com o mesmo e-mail verificado e, por último, uma conta nova com o uid do Contas, criada com nome e e-mail. Um vínculo manual cobre o e-mail diferente (o do usuário: `filipe@hebronaseec.com.br` → admin antigo).
+- **Papéis do Financeiro continuam no Financeiro.** O custom token não leva claims, e as rules seguem lendo `role`/`companyRoles` do usuário. O Contas só decide quem abre o app: `super_admin`, `diretor` e `colaborador`. Mapeamento dos atuais: admin → `super_admin`, `financial_manager` → `colaborador`.
+- **Proxy verifica o cookie da suíte**: assinatura, `revokedAt` e papéis da cópia, além do TOTP. A cópia fica até 30 s em memória só na navegação, porque o Firestore está em nam5. A troca por token e o webhook leem sempre fresco. O `auth_token` continua existindo para as rotas internas.
+- **Perder o acesso** (`user.disabled` ou papel sem Financeiro) gera `revokeRefreshTokens` na conta vinculada. As leituras e escritas pelo SDK do cliente caem quando o ID token expira, em até 1 h. As rules não checam revogação.
+- **Login e cadastro próprios removidos.** `/login` leva ao `/dashboard`, que leva ao Contas. O "Sair" limpa o cache local e vai para `/sair` do Contas, que pede um clique para nenhum link de terceiro derrubar a sessão. A troca de conta no Contas é detectada pelo uid devolvido na troca e limpa o cache antes de entrar.
+- **Fora de produção com o Firebase de prod**, o servidor recusa o cookie da suíte, para que o Contas de dev nunca abra dados reais. O dev local precisa do `.env.local` apontando para `hebron-financeiro-dev`.
+- `deliverOutbox` entrega a cada destino com o seu segredo e, numa nova tentativa, só aos que faltam (`deliveredTo.<app>`).
+- Pendente: anonimização LGPD nos registros do Financeiro. A cópia `suite_users` recebe o nome anonimizado, mas `users/{finUid}` e os nomes gravados em lançamentos e auditoria ficam; a retenção fiscal precisa ser decidida antes.
+
+| # | Etapa | Situação |
+| - | ----- | -------- |
+| 1 | Troca de token, proxy, webhook, `/sem-acesso`, `/sair`, Financeiro na lista do Contas, outbox com 2 destinos | feito 29/11 no dev: `deliverOutbox` no `hebron-contas-dev` com `FINANCEIRO_WEBHOOK_SECRET`, `CONTAS_WEBHOOK_SECRET` no Preview do `fin-control`, proteção de deploy do `fin-control` desligada (decisão do usuário), domínio `financeiro-dev.` ligado à branch `dev`, Google e e-mail desligados no Auth do `hebron-financeiro-dev`. E2E 27/27 contra o preview. Falta o CNAME de `financeiro-dev` e a conferência do usuário no navegador |
+| 2 | Prod: segredo novo nos dois lados, convite do Wendel (`colaborador`), vínculo `filipe@hebronaseec.com.br` → admin antigo, `hebron-suite` `dev` → `main`, merge do FinControl, `deliverOutbox` no `hebron-contas`, Google e e-mail desligados no `gestao-financeira-799e6` | a fazer |
 
 ---
 
