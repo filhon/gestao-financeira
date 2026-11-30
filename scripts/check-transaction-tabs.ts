@@ -16,7 +16,8 @@ import {
   tabFilter,
   type TabContext,
 } from "../src/lib/transactionTabs";
-import type { Transaction } from "../src/lib/types";
+import type { CostCenter, Transaction } from "../src/lib/types";
+import { ccFilterIds } from "../src/lib/costCenterTree";
 
 const today = new Date(2026, 9, 23); // 23/10/2026
 const ctx: TabContext = {
@@ -133,5 +134,21 @@ assert.equal(
   "01/10/26 a 15/10/26",
 );
 assert.equal(periodLabel(undefined), "todas as datas");
+
+// Filtro por centro: a raiz é "todos" (a subárvore dela passava de 30 e o
+// array-contains-any cortava centros); um pai leva os descendentes; um centro
+// cujo pai não está na lista (usuário que vê só os seus) continua filtrando.
+const cc = (id: string, parentId?: string) =>
+  ({ id, parentId }) as unknown as CostCenter;
+const tree = [
+  cc("global", "none"),
+  cc("sede", "global"),
+  cc("sede-rh", "sede"),
+  cc("missoes", "global"),
+];
+assert.equal(ccFilterIds("global", tree), undefined);
+assert.deepEqual(ccFilterIds("sede", tree), ["sede", "sede-rh"]);
+assert.deepEqual(ccFilterIds("sede-rh", [cc("sede-rh", "sede")]), ["sede-rh"]);
+assert.deepEqual(ccFilterIds("sumido", tree), ["sumido"]);
 
 console.log("transaction tabs: ok");

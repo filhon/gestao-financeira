@@ -26,8 +26,8 @@ import {
 const SUBMISSIONS = "expense_submissions";
 const MAX_BYTES = 8 * 1024 * 1024;
 const ALLOWED = /^(image\/(jpeg|png|webp|heic|heif)|application\/pdf)$/;
-// ponytail: limite por funcionário em 24 h, contado em memória; mover para
-// contador se o volume crescer.
+// ponytail: limite por funcionário em 24 h, contado nas notas gravadas (nota
+// removida libera vaga; o limitAi segura a rajada); contador próprio se alguém abusar.
 const DAILY_LIMIT = 60;
 
 type Link = {

@@ -42,7 +42,8 @@ const db = () => admin.firestore();
  *
  * O ping lê um documento: a 1ª operação no Firestore de cada instância levava
  * 4–6 s (as seguintes, ~1 s), e sem isso quem pagava era o clique do usuário.
- * ponytail: uma leitura por ping; se os logs não mostrarem ganho, remover.
+ * Uma leitura por ping; mantida pelos logs de 05/11 (1ª escrita depois do ping
+ * em 1,36 s, contra 4–6 s sem ele).
  *
  * O preflight CORS custava ~217 ms a cada clique: sem `Max-Age`, o navegador só
  * o guarda por 5 s. Com ele, guarda por até 2 h e quem paga é o ping da tela.

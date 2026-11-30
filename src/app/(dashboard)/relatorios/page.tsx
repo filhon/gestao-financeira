@@ -37,7 +37,11 @@ import { entityService } from "@/lib/services/entityService";
 import { reportService } from "@/lib/services/reportService";
 import { recurrenceService } from "@/lib/services/recurrenceService";
 import { dashboardService } from "@/lib/services/dashboardService";
-import { descendantIds, flattenTree } from "@/lib/costCenterTree";
+import {
+  ccFilterIds,
+  descendantIds,
+  flattenTree,
+} from "@/lib/costCenterTree";
 import {
   buildDre,
   DRE_MIN_COVERAGE,
@@ -376,7 +380,7 @@ function Reports() {
     () =>
       costCenterFilter === "all"
         ? undefined
-        : descendantIds(costCenterFilter, costCenters),
+        : ccFilterIds(costCenterFilter, costCenters),
     [costCenterFilter, costCenters],
   );
   const ccName = costCenters.find((c) => c.id === costCenterFilter)?.name;
