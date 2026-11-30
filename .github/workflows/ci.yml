@@ -27,6 +27,17 @@ jobs:
       - name: Run Lint
         run: npm run lint
 
+      - name: Setup Java (emulador do Firestore)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Test Firestore rules
+        run: |
+          npm i -g firebase-tools@15.37.0
+          npm run test:rules
+
       - name: Run Build
         run: npm run build
         env:
