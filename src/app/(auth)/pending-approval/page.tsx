@@ -87,10 +87,6 @@ export default function PendingApprovalPage() {
         Cookies.set("user_status", "active", { expires: 1 / 24 });
         router.push("/dashboard");
       }
-      // If user hasn't completed company setup, redirect back
-      if (effectiveStatus === "pending_company_setup") {
-        router.push("/company-setup");
-      }
     }
   }, [user, router]);
 

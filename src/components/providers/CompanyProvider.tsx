@@ -83,8 +83,8 @@ export function CompanyProvider({ children }: { children: React.ReactNode }) {
       try {
         const allCompanies: Company[] = await fetchCompanies(false);
 
-        // If no companies exist, create a default one (Migration Logic)
-        if (allCompanies.length === 0) {
+        // Banco vazio: o admin global cria a empresa padrão (rules: só ele cria empresa).
+        if (allCompanies.length === 0 && user.role === "admin") {
           const defaultCompany = await companyService.create(
             {
               name: "Minha Empresa",

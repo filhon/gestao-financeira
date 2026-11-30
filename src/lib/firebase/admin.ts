@@ -11,11 +11,12 @@
 import * as admin from "firebase-admin";
 import { readFileSync } from "fs";
 import { join } from "path";
+import { CONTAS_PROJECT_ID } from "@/lib/suite";
 
 function getAdminApp(): admin.app.App {
-  if (admin.apps.length > 0) {
-    return admin.apps[0]!;
-  }
+  // Pelo nome: o app "contas" (abaixo) também entra em admin.apps.
+  const existing = admin.apps.find((a) => a?.name === "[DEFAULT]");
+  if (existing) return existing;
 
   let credential: admin.credential.Credential;
 
@@ -73,5 +74,13 @@ export const adminStorage = new Proxy({} as admin.storage.Storage, {
     ];
   },
 });
+
+// Só o projectId do Contas: basta para verificar o cookie da suíte com as chaves
+// públicas do Google. O Financeiro não tem (nem deve ter) credencial do Contas.
+export const contasAuth = () =>
+  (
+    admin.apps.find((a) => a?.name === "contas") ??
+    admin.initializeApp({ projectId: CONTAS_PROJECT_ID }, "contas")
+  ).auth();
 
 export { admin };

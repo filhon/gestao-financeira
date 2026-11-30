@@ -122,8 +122,20 @@ export default function UsersPage() {
   const fetchUsers = async () => {
     try {
       setIsLoading(true);
-      const data = await trackLoad(userService.getAll(selectedCompany?.id));
-      setUsers(data);
+      // Membros da empresa + pendentes: quem aguarda liberação ainda não tem
+      // papel em empresa nenhuma (o filtro de getAll(companyId) os escondia).
+      const data = await trackLoad(userService.getAll());
+      const companyId = selectedCompany?.id;
+      setUsers(
+        data.filter(
+          (u) =>
+            !companyId ||
+            u.companyRoles?.[companyId] ||
+            u.status === "pending_approval" ||
+            u.status === "pending_company_setup" ||
+            (u.status as string) === "pending",
+        ),
+      );
     } catch (error) {
       console.error("Error fetching users:", error);
       toast.error("Erro ao carregar usuários.");
