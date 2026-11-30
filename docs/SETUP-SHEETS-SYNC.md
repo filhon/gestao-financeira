@@ -12,7 +12,7 @@
 1. Acesse [console.cloud.google.com/security/secret-manager?project=gestao-financeira-799e6](https://console.cloud.google.com/security/secret-manager?project=gestao-financeira-799e6)
 2. Clique em **Criar secret**
 3. Nome: `SHEETS_SERVICE_ACCOUNT`
-4. Abra o arquivo `serviceAccountKey.json`, copie todo o conteúdo e cole no campo **Valor do secret**
+4. Valor: o JSON de uma chave da conta `firebase-adminsdk-fbsvc` (IAM › Contas de serviço › Chaves). Hoje é a mesma chave da env `FIREBASE_SERVICE_ACCOUNT_KEY` do Production da Vercel; ao girar, troque nos dois lugares e faça deploy de `syncTransactionsToSheets`. Não guarde o arquivo em disco
 5. Clique em **Criar secret**
 
 ---

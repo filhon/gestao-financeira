@@ -4,13 +4,11 @@
  * Used exclusively in Next.js API Routes (server-side).
  * Never import this file in client components.
  *
- * Credentials are loaded from:
- *   1. FIREBASE_SERVICE_ACCOUNT_KEY env var (JSON string) — recommended for production
- *   2. serviceAccountKey.json at the project root — fallback for local development
+ * Credenciais só pela env FIREBASE_SERVICE_ACCOUNT_KEY (JSON): Vercel em
+ * produção/preview, .env.local (hebron-financeiro-dev) no dev local. Nada de
+ * arquivo de chave em disco (§6.9 do plano da suíte).
  */
 import * as admin from "firebase-admin";
-import { readFileSync } from "fs";
-import { join } from "path";
 import { CONTAS_PROJECT_ID } from "@/lib/suite";
 
 function getAdminApp(): admin.app.App {
@@ -18,33 +16,18 @@ function getAdminApp(): admin.app.App {
   const existing = admin.apps.find((a) => a?.name === "[DEFAULT]");
   if (existing) return existing;
 
-  let credential: admin.credential.Credential;
-
   const envKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-
-  if (envKey) {
-    // Production: JSON string in env var
-    const serviceAccount = JSON.parse(envKey) as admin.ServiceAccount;
-    credential = admin.credential.cert(serviceAccount);
-  } else {
-    // Development: read from serviceAccountKey.json at project root
-    const keyPath = join(process.cwd(), "serviceAccountKey.json");
-    const serviceAccount = JSON.parse(
-      readFileSync(keyPath, "utf-8"),
-    ) as admin.ServiceAccount;
-    credential = admin.credential.cert(serviceAccount);
-  }
+  if (!envKey) throw new Error("FIREBASE_SERVICE_ACCOUNT_KEY não definida");
 
   return admin.initializeApp({
-    credential,
+    credential: admin.credential.cert(JSON.parse(envKey) as admin.ServiceAccount),
     storageBucket: process.env.NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET,
   });
 }
 
 // Lazy getters — the Admin SDK is only initialised on the first actual
-// server-side request, never during Next.js build-time static analysis.
-// This prevents the build from failing when serviceAccountKey.json is absent
-// (e.g. on Vercel) and FIREBASE_SERVICE_ACCOUNT_KEY is not yet set.
+// server-side request, never during Next.js build-time static analysis,
+// so the build passes without FIREBASE_SERVICE_ACCOUNT_KEY.
 let _app: admin.app.App | null = null;
 function getApp(): admin.app.App {
   if (!_app) _app = getAdminApp();

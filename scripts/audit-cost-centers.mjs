@@ -16,10 +16,11 @@
  *   node scripts/audit-cost-centers.mjs --company=<companyId>
  *   node scripts/audit-cost-centers.mjs --out=auditoria.md
  *
- * Credenciais: FIREBASE_SERVICE_ACCOUNT_KEY, ou serviceAccountKey.json na raiz.
+ * Credenciais: ver scripts/admin-init.mjs.
  */
 import admin from "firebase-admin";
-import { readFileSync, writeFileSync } from "fs";
+import "./admin-init.mjs";
+import { writeFileSync } from "fs";
 import path from "path";
 import { fileURLToPath } from "url";
 
@@ -35,15 +36,6 @@ const getArg = (name) => {
 const onlyCompany = getArg("company");
 const outFile = getArg("out");
 
-// ─── Firebase Admin ──────────────────────────────────────────────────────────
-const envKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-const serviceAccount = envKey
-  ? JSON.parse(envKey)
-  : JSON.parse(
-      readFileSync(path.join(rootDir, "serviceAccountKey.json"), "utf-8"),
-    );
-
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 const db = admin.firestore();
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────

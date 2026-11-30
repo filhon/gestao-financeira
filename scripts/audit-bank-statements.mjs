@@ -12,17 +12,16 @@
  * Uso:
  *   node scripts/audit-bank-statements.mjs --company=<id> --ofx=<pasta> --pdf=<pasta> --out=<arquivo.xlsx>
  *
- * Credenciais: FIREBASE_SERVICE_ACCOUNT_KEY, ou serviceAccountKey.json na raiz.
+ * Credenciais: ver scripts/admin-init.mjs.
  */
 import admin from "firebase-admin";
+import "./admin-init.mjs";
 import ExcelJS from "exceljs";
 import currency from "currency.js";
 import { execFileSync } from "child_process";
 import { readFileSync, readdirSync } from "fs";
 import path from "path";
-import { fileURLToPath } from "url";
 
-const rootDir = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (name) =>
   process.argv.find((a) => a.startsWith(`--${name}=`))?.slice(name.length + 3);
 const companyId = arg("company");
@@ -168,16 +167,6 @@ if (pdfDir) {
 }
 
 // ─── Firestore ───────────────────────────────────────────────────────────────
-const envKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-admin.initializeApp({
-  credential: admin.credential.cert(
-    envKey
-      ? JSON.parse(envKey)
-      : JSON.parse(
-          readFileSync(path.join(rootDir, "serviceAccountKey.json"), "utf-8"),
-        ),
-  ),
-});
 const db = admin.firestore();
 db.settings({ preferRest: true });
 const snap = await db

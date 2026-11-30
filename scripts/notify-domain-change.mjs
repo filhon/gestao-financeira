@@ -8,17 +8,12 @@
  *   node --env-file=.env.local scripts/notify-domain-change.mjs --apply
  */
 import admin from "firebase-admin";
+import "./admin-init.mjs";
 
 const APPLY = process.argv.includes("--apply");
 const URL = "https://financeiro.fincontrol.ia.br";
 const FROM = `"Financeiro · Hebron" <notificacoes@${process.env.EMAIL_FROM_DOMAIN || "fincontrol.ia.br"}>`;
 const SUBJECT = "Financeiro: novo endereço, entre de novo uma vez";
-
-admin.initializeApp({
-  credential: admin.credential.cert(
-    JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY),
-  ),
-});
 
 const snap = await admin.firestore().collection("users").get();
 const users = snap.docs

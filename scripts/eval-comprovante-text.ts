@@ -14,9 +14,10 @@
  *        comprovante; GEMINI_API_KEY vem do .env.local.
  * --out  grava os casos em que as leituras divergem, para conferência.
  *
- * Credenciais: serviceAccountKey.json na raiz.
+ * Credenciais: ver scripts/admin-init.mjs.
  */
 import admin from "firebase-admin";
+import "./admin-init.mjs";
 import { readFileSync, writeFileSync } from "fs";
 import { pdfText } from "../src/lib/pdfText";
 import { ocrComprovante } from "../src/lib/comprovanteOcr";
@@ -48,11 +49,6 @@ if (withOcr && !geminiKey) {
   process.exit(1);
 }
 
-const key = JSON.parse(readFileSync("serviceAccountKey.json", "utf8"));
-admin.initializeApp({
-  credential: admin.credential.cert(key),
-  storageBucket: `${key.project_id}.firebasestorage.app`,
-});
 const db = admin.firestore();
 const bucket = admin.storage().bucket();
 
