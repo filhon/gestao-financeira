@@ -97,11 +97,17 @@ type ListFilter = {
 
 /** Um centro: array-contains. Vários (centro + descendentes): array-contains-any. */
 function costCenterConstraint(ids: string[]) {
-  // ponytail: array-contains-any aceita até 30 valores; acima disso o filtro
-  // corta os descendentes excedentes.
+  // ponytail: array-contains-any aceita até 30 valores. A raiz já chega aqui
+  // sem filtro (`ccFilterIds`); outra subárvore acima de 30 dá erro em vez de
+  // cortar centros sem aviso. Dividir em consultas se uma passar disso.
+  if (ids.length > 30) {
+    throw new Error(
+      "Este centro de custo tem mais de 30 subcentros; filtre por um deles.",
+    );
+  }
   return ids.length === 1
     ? where("costCenterIds", "array-contains", ids[0])
-    : where("costCenterIds", "array-contains-any", ids.slice(0, 30));
+    : where("costCenterIds", "array-contains-any", ids);
 }
 
 function listConstraints(companyId: string, filters: ListFilter) {

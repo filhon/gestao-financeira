@@ -33,6 +33,19 @@ export function descendantIds(rootId: string, all: CostCenter[]): string[] {
 }
 
 /**
+ * Ids para filtrar lançamentos por um centro. A raiz da empresa contém todos,
+ * então filtrar por ela é não filtrar (`undefined`): a subárvore inteira
+ * passava do limite de 30 valores do `array-contains-any`.
+ */
+export function ccFilterIds(
+  id: string,
+  all: CostCenter[],
+): string[] | undefined {
+  const cc = all.find((c) => c.id === id);
+  return cc && !parentOf(cc) ? undefined : descendantIds(id, all);
+}
+
+/**
  * Lista em ordem de árvore com a profundidade, para selects indentados.
  * Tolera lista parcial (usuário que só vê os próprios centros): quem não tem
  * o pai na lista vira raiz.

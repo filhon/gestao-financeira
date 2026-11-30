@@ -109,7 +109,7 @@ import { startBatchRun } from "@/lib/store/useBatchRunStore";
 import { reviveTransaction } from "@/hooks/useSearch";
 import { AddToBatchDialog } from "@/components/features/finance/AddToBatchDialog";
 import type { Transaction } from "@/lib/types";
-import { descendantIds } from "@/lib/costCenterTree";
+import { ccFilterIds } from "@/lib/costCenterTree";
 import {
   agingBucket,
   agingRange,
@@ -359,7 +359,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
   const costCenterIds = useMemo(
     () =>
       isPayable && prefs.costCenterId !== "all" && costCenters.length > 0
-        ? descendantIds(prefs.costCenterId, costCenters)
+        ? ccFilterIds(prefs.costCenterId, costCenters)
         : undefined,
     [isPayable, prefs.costCenterId, costCenters],
   );
