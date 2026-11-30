@@ -94,6 +94,7 @@ const nextConfig: NextConfig = {
           // Mesma política do Tarefas (PLANO_SUITE_HEBRON §6.5).
           // ponytail: sem script-src/connect-src; exige nonce por requisição
           // (scripts inline do Next) e lista de Firebase/Storage/Sentry.
+          // Pendente em PLANO_SUITE_HEBRON §8.5 item 9.
           {
             key: "Content-Security-Policy",
             value:
