@@ -33,6 +33,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NotificationBell } from "@/components/layout/NotificationBell";
+import { AppSwitcher } from "@/components/layout/AppSwitcher";
 import { useFeedbackPanelStore } from "@/lib/store/useFeedbackPanelStore";
 import { cn } from "@/lib/utils";
 
@@ -119,6 +120,7 @@ export function Header() {
         </button>
 
         <NotificationBell />
+        <AppSwitcher />
 
         <div className="ml-1 border-l pl-2">
           <DropdownMenu>
