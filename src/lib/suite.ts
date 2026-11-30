@@ -19,10 +19,21 @@ export const appUrl = (app: keyof typeof LOCAL_PORT) =>
       ? `https://${app}-dev.fincontrol.ia.br`
       : `http://localhost:${LOCAL_PORT[app]}`;
 
-// Mesma lista do SUITE_APPS da suíte para o Financeiro.
-export const FINANCEIRO_ROLES: readonly string[] = ["super_admin", "diretor", "colaborador"];
+// Cópia do SUITE_APPS/appsFor/switcherApps de hebron-suite/packages/suite/src/roles.ts.
+// O próprio Financeiro usa a mesma lista para barrar quem não tem papel.
+const SUITE_APPS = [
+  { id: "tarefas", name: "Tarefas", url: appUrl("tarefas"), roles: ["super_admin", "diretor", "colaborador"] },
+  { id: "financeiro", name: "Financeiro", url: appUrl("financeiro"), roles: ["super_admin", "diretor", "colaborador"] },
+] as const;
+const appsFor = (roles: readonly string[]) =>
+  SUITE_APPS.filter((a) => a.roles.some((r) => roles.includes(r)));
 export const canOpenFinanceiro = (roles: readonly string[]) =>
-  roles.some((r) => FINANCEIRO_ROLES.includes(r));
+  appsFor(roles).some((a) => a.id === "financeiro");
+// Seletor do header (AppSwitcher): o Contas, que todo usuário abre, mais os apps dos papéis.
+export const switcherApps = (roles: readonly string[]) => [
+  { id: "contas", name: "Minha conta", url: appUrl("contas") },
+  ...appsFor(roles),
+];
 
 // `<=`: auth_time e a revogação têm resolução de 1 s.
 export const isRevoked = (authTimeS: number, revokedAtS: number | undefined) =>
