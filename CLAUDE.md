@@ -8,9 +8,10 @@ Multi-tenant Brazilian financial management SaaS (FinControl). Always consider m
 npm run dev      # Start dev server (Next.js)
 npm run build    # Production build
 npm run lint     # ESLint
+npm run test:rules  # testes das firestore.rules no emulador (precisa de Java e firebase-tools)
 ```
 
-No test suite configured.
+Rules tests live in `firestore.rules.test.mjs` and run in CI; add a test whenever you change a rule.
 
 ## Architecture
 
