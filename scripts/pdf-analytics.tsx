@@ -14,6 +14,7 @@
  * lê pelo SDK do cliente (readBankCash e getBudgetProgressByCostCenter).
  */
 import admin from "firebase-admin";
+import "./admin-init.mjs";
 import { readFileSync, writeFileSync } from "fs";
 import path from "path";
 import currency from "currency.js";
@@ -55,12 +56,6 @@ const arg = (name: string) =>
     .find((a) => a.startsWith(`--${name}=`))
     ?.slice(name.length + 3) ?? null;
 
-const key = process.env.FIREBASE_SERVICE_ACCOUNT_KEY
-  ? JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_KEY)
-  : JSON.parse(
-      readFileSync(path.join(root, "serviceAccountKey.json"), "utf-8"),
-    );
-admin.initializeApp({ credential: admin.credential.cert(key) });
 const db = admin.firestore();
 
 const BRT = new Intl.DateTimeFormat("en-US", {

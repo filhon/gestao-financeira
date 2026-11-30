@@ -17,21 +17,10 @@
  *   node scripts/migrate-roadmap.mjs --apply   # escreve
  */
 import admin from "firebase-admin";
-import { readFileSync } from "fs";
-import path from "path";
-import { fileURLToPath } from "url";
+import "./admin-init.mjs";
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const rootDir = path.join(__dirname, "..");
 const APPLY = process.argv.includes("--apply");
 
-const envKey = process.env.FIREBASE_SERVICE_ACCOUNT_KEY;
-const serviceAccount = envKey
-  ? JSON.parse(envKey)
-  : JSON.parse(
-      readFileSync(path.join(rootDir, "serviceAccountKey.json"), "utf-8"),
-    );
-admin.initializeApp({ credential: admin.credential.cert(serviceAccount) });
 const db = admin.firestore();
 const { FieldValue } = admin.firestore;
 

@@ -14,10 +14,11 @@
  *     --by=<e-mail> --backup=<pasta> --apply
  *
  * Com `--apply`, salva o documento e o arquivo de cada removido em `--backup`
- * antes de apagar. Credenciais: serviceAccountKey.json na raiz.
+ * antes de apagar. Credenciais: ver scripts/admin-init.mjs.
  */
 import admin from "firebase-admin";
-import { mkdirSync, readFileSync, writeFileSync } from "fs";
+import "./admin-init.mjs";
+import { mkdirSync, writeFileSync } from "fs";
 import path from "path";
 import { extractControlNumber } from "../src/lib/matching/brazilian";
 
@@ -32,11 +33,6 @@ if (!companyId || (apply && (!by || !backupDir))) {
   process.exit(1);
 }
 
-const key = JSON.parse(readFileSync("serviceAccountKey.json", "utf8"));
-admin.initializeApp({
-  credential: admin.credential.cert(key),
-  storageBucket: `${key.project_id}.firebasestorage.app`,
-});
 const db = admin.firestore();
 
 const linksOf = (d: FirebaseFirestore.DocumentData): string[] =>
