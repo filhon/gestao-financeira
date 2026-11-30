@@ -18,6 +18,8 @@ const nextConfig: NextConfig = {
       process.env.NODE_ENV === "production" ? { exclude: ["error"] } : false,
   },
 
+  poweredByHeader: false,
+
   async headers() {
     return [
       // ── Magic-link de aprovação de lote ─────────────────────────────────
@@ -89,6 +91,14 @@ const nextConfig: NextConfig = {
             key: "X-Frame-Options",
             value: "DENY",
           },
+          // Mesma política do Tarefas (PLANO_SUITE_HEBRON §6.5).
+          // ponytail: sem script-src/connect-src; exige nonce por requisição
+          // (scripts inline do Next) e lista de Firebase/Storage/Sentry.
+          {
+            key: "Content-Security-Policy",
+            value:
+              "frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'",
+          },
           {
             key: "X-Content-Type-Options",
             value: "nosniff",
@@ -103,8 +113,7 @@ const nextConfig: NextConfig = {
           },
           {
             key: "Permissions-Policy",
-            value:
-              "camera=(), microphone=(), geolocation=(), interest-cohort=()",
+            value: "camera=(), microphone=(), geolocation=()",
           },
         ],
       },

@@ -59,14 +59,23 @@ async function companyCostCenters(companyId: string): Promise<CostCenter[]> {
  * O razão só conta com valor: o backfill criou documento zerado para todos os
  * centros, e esse não é histórico.
  */
-async function referencesTo(companyId: string, id: string) {
+async function referencesTo(
+  companyId: string,
+  id: string,
+  onlyType?: "payable",
+) {
   const transactions = collection(db, "transactions");
+  // Com tipo, o orderBy("dueDate") encaixa nos índices compostos que já existem.
+  const typed = onlyType
+    ? [where("type", "==", onlyType), orderBy("dueDate")]
+    : [];
   const [byIds, byLegacyId, ledger, templates] = await Promise.all([
     getDocs(
       query(
         transactions,
         where("companyId", "==", companyId),
         where("costCenterIds", "array-contains", id),
+        ...typed,
         limit(1),
       ),
     ),
@@ -75,6 +84,7 @@ async function referencesTo(companyId: string, id: string) {
         transactions,
         where("companyId", "==", companyId),
         where("costCenterId", "==", id),
+        ...typed,
         limit(1),
       ),
     ),
@@ -164,7 +174,9 @@ async function assertCanBeParent(
   const isLeaf = !all.some((cc) => parentKey(cc.parentId) === parentId);
   if (!isLeaf) return;
 
-  const refs = await referencesTo(companyId, parentId);
+  // Só despesa prende em último grau. Receita fica sempre na raiz, que é nó
+  // interno por definição: contá-la impediria a raiz de ganhar o 1º filho.
+  const refs = await referencesTo(companyId, parentId, "payable");
   if (refs.transactions || refs.recurrences.length > 0) {
     throw new Error(
       `${parent.name} tem despesas ou recorrências lançadas e deixaria de ser ` +
