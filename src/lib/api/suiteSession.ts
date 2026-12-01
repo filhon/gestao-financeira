@@ -141,6 +141,9 @@ export const userEventSchema = z.object({
     roles: z.array(z.string()),
     disabled: z.boolean(),
     anonymized: z.boolean().optional(),
+    // "Sair de todos os aparelhos" ou desativação (segundos): recusa todo cookie com
+    // auth_time até aqui. Faz parte do estado: um evento mais novo também o traz.
+    revokedAt: z.number().int().nonnegative().optional(),
   }),
 });
 export type UserEvent = z.infer<typeof userEventSchema>;
@@ -167,12 +170,25 @@ export function verifyWebhook(
 export function mirrorUpdate(currentAt: number | undefined, e: UserEvent) {
   if (currentAt !== undefined && e.at <= currentAt) return null;
   const { name, email, roles, disabled } = e.data;
+  const revokedAt = revokedAtOf(e);
   return {
     name,
     email,
     roles,
     disabled,
     eventAt: e.at,
-    ...(e.type === "user.disabled" && { revokedAt: Math.floor(e.at / 1000) }),
+    // Evento sem revokedAt (antigo) não mexe no que a cópia já tem (merge).
+    ...(revokedAt !== undefined && { revokedAt }),
   };
 }
+
+/** O do Contas (users/{uid}.revokedAt) ou, em desativação anterior a ele, a hora do evento. */
+function revokedAtOf(e: UserEvent) {
+  const disabledAt = e.type === "user.disabled" ? Math.floor(e.at / 1000) : undefined;
+  const all = [e.data.revokedAt, disabledAt].filter((s): s is number => s !== undefined);
+  return all.length ? Math.max(...all) : undefined;
+}
+
+/** Saiu de todos os aparelhos depois da última revogação que a cópia conhece. */
+export const newerRevocation = (currentRevokedAt: number | undefined, e: UserEvent) =>
+  (e.data.revokedAt ?? 0) > (currentRevokedAt ?? 0);

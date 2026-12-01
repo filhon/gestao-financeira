@@ -10,6 +10,7 @@ import { logger } from "@/lib/logger";
 import { canOpenFinanceiro } from "@/lib/suite";
 import {
   mirrorUpdate,
+  newerRevocation,
   SIGNATURE_HEADER,
   userEventSchema,
   verifyWebhook,
@@ -34,10 +35,16 @@ export async function POST(req: NextRequest) {
 
   try {
     const ref = adminDb.doc(`suite_users/${e.data.uid}`);
-    // Perdeu o Financeiro (desativado ou sem papel): derruba o login no Firebase daqui.
-    // Antes de gravar: se a gravação falhar, a nova tentativa revoga de novo (inofensivo).
-    if (e.type === "user.disabled" || !canOpenFinanceiro(e.data.roles)) {
-      const finUid = ((await ref.get()).get("finUid") as string | undefined) ?? e.data.uid;
+    // Perdeu o Financeiro (desativado ou sem papel) ou saiu de todos os aparelhos no Contas:
+    // derruba o login no Firebase daqui. Antes de gravar: se a gravação falhar, a nova
+    // tentativa revoga de novo (inofensivo); se só a resposta se perder, a cópia já bate.
+    const current = await ref.get();
+    if (
+      e.type === "user.disabled" ||
+      !canOpenFinanceiro(e.data.roles) ||
+      newerRevocation(current.get("revokedAt") as number | undefined, e)
+    ) {
+      const finUid = (current.get("finUid") as string | undefined) ?? e.data.uid;
       await adminAuth.revokeRefreshTokens(finUid).catch((err) => {
         // Nunca abriu o Financeiro: não há login aqui para derrubar.
         if (err?.code !== "auth/user-not-found") throw err;
