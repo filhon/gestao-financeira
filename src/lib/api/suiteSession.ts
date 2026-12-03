@@ -23,9 +23,10 @@ export type SuiteSession = {
   emailVerified: boolean;
   roles: string[];
   finUid?: string;
+  photoUrl?: string;
 };
 
-type Mirror = { roles?: string[]; revokedAt?: number; finUid?: string };
+type Mirror = { roles?: string[]; revokedAt?: number; finUid?: string; photoUrl?: string };
 const mirrors = new Map<string, { at: number; data: Mirror | undefined }>();
 
 async function readMirror(uid: string, maxAgeMs: number) {
@@ -76,7 +77,22 @@ export async function readSuiteSession(
     emailVerified: decoded.email_verified === true,
     roles,
     finUid: mirror?.finUid,
+    photoUrl: mirror?.photoUrl,
   };
+}
+
+/**
+ * Foto do Contas no perfil daqui (`users/{finUid}.photoURL`: header, Usuários, Perfil).
+ * Perfil que ainda não existe (1º acesso em curso) é ignorado: ele nasce com a foto
+ * da conta do Firebase, que `linkFinUid` cria com ela.
+ */
+async function setProfilePhoto(finUid: string, photoUrl: string) {
+  await adminDb
+    .doc(`users/${finUid}`)
+    .update({ photoURL: photoUrl })
+    .catch((err) => {
+      if (err?.code !== 5) throw err; // 5 = NOT_FOUND
+    });
 }
 
 /**
@@ -91,14 +107,18 @@ export async function linkFinUid(s: SuiteSession): Promise<string> {
       ? await adminAuth.getUserByEmail(s.email).catch(() => null)
       : null;
   const finUid = byEmail?.uid ?? s.contasUid;
-  // Conta nova já nasce com nome e e-mail: o 1º acesso cria o perfil a partir deles.
+  // Conta nova já nasce com nome, e-mail e foto: o 1º acesso cria o perfil a partir deles.
   if (!byEmail && !(await adminAuth.getUser(finUid).catch(() => null))) {
     await adminAuth.createUser({
       uid: finUid,
       displayName: s.name || undefined,
       ...(s.emailVerified && s.email && { email: s.email, emailVerified: true }),
+      ...(s.photoUrl && { photoURL: s.photoUrl }),
     });
     await notifyAdminsOfNewUser(s.name || s.email || finUid);
+  } else if (s.photoUrl) {
+    // Conta antiga: a foto que a pessoa já tinha no Contas entra no perfil agora.
+    await setProfilePhoto(finUid, s.photoUrl);
   }
   await adminDb.doc(`suite_users/${s.contasUid}`).set({ finUid }, { merge: true });
   mirrors.delete(s.contasUid);
@@ -141,6 +161,8 @@ export const userEventSchema = z.object({
     roles: z.array(z.string()),
     disabled: z.boolean(),
     anonymized: z.boolean().optional(),
+    // Foto do perfil (URL com token do Storage do Contas). "" = sem foto. Opcional: evento antigo não tem.
+    photoUrl: z.string().optional(),
     // "Sair de todos os aparelhos" ou desativação (segundos): recusa todo cookie com
     // auth_time até aqui. Faz parte do estado: um evento mais novo também o traz.
     revokedAt: z.number().int().nonnegative().optional(),
@@ -169,13 +191,15 @@ export function verifyWebhook(
 /** Vale só o evento mais recente: repetido ou fora de ordem devolve null. */
 export function mirrorUpdate(currentAt: number | undefined, e: UserEvent) {
   if (currentAt !== undefined && e.at <= currentAt) return null;
-  const { name, email, roles, disabled } = e.data;
+  const { name, email, roles, disabled, photoUrl } = e.data;
   const revokedAt = revokedAtOf(e);
   return {
     name,
     email,
     roles,
     disabled,
+    // Evento sem foto (antigo ou foto removida) apaga a cópia: vale o estado mais recente do Contas.
+    photoUrl: photoUrl ?? "",
     eventAt: e.at,
     // Evento sem revokedAt (antigo) não mexe no que a cópia já tem (merge).
     ...(revokedAt !== undefined && { revokedAt }),
