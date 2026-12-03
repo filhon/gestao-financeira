@@ -219,6 +219,17 @@
   [data-slot="alert-dialog-title"] {
     font-family: var(--font-heading);
   }
+
+  /* Regra da suíte (cópia de hebron-suite/packages/ui/src/globals.css): todo toque tem resposta visual no
+     instante em que o dedo desce (não no fim do clique). Rede de segurança para o que não tem estado próprio;
+     os componentes (Button, menu, abas) trazem o seu e vencem esta regra, que está na camada base e tem
+     especificidade zero (:where). */
+  :where(a[href], button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], label:has(input, [role="checkbox"], [role="radio"])):where(:not(:disabled, [aria-disabled="true"])) {
+    cursor: pointer;
+  }
+  :where(a[href], button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], label:has(input, [role="checkbox"], [role="radio"])):where(:not(:disabled, [aria-disabled="true"])):active {
+    opacity: 0.7;
+  }
 }
 
 /* Quem pede menos movimento no sistema operacional não recebe animação. */
