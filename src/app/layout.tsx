@@ -3,6 +3,7 @@ import { Parkinsans, Titillium_Web, IBM_Plex_Sans } from "next/font/google";
 import "./globals.css";
 import { ToastProvider } from "@/components/providers/ToastProvider";
 import { ThemeProvider } from "@/components/theme-provider";
+import { ThemeCookieScript } from "@/components/theme-cookie-script";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
@@ -66,6 +67,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
+      <head>
+        <ThemeCookieScript />
+      </head>
       <body
         className={`${parkinsans.variable} ${titillium.variable} ${ibmPlexSans.variable} font-sans`}
       >
