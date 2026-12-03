@@ -51,9 +51,16 @@ export async function POST(req: NextRequest) {
       });
     }
     await adminDb.runTransaction(async (tx) => {
-      const update = mirrorUpdate((await tx.get(ref)).get("eventAt"), e);
-      if (update)
-        tx.set(ref, { ...update, eventId: e.id, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      const mirror = await tx.get(ref);
+      const update = mirrorUpdate(mirror.get("eventAt"), e);
+      if (!update) return;
+      // Foto do Contas no perfil daqui (header, Usuários, Perfil), se a pessoa já abriu o
+      // Financeiro. Sem foto no Contas (removida ou anonimizada), sai daqui também.
+      const finUid = mirror.get("finUid") as string | undefined;
+      const profile = finUid ? await tx.get(adminDb.doc(`users/${finUid}`)) : null;
+      tx.set(ref, { ...update, eventId: e.id, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+      if (profile?.exists)
+        tx.update(profile.ref, { photoURL: update.photoUrl || FieldValue.delete() });
     });
     return reply(200, { ok: true });
   } catch (err) {
