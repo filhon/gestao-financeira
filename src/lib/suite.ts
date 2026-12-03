@@ -31,7 +31,7 @@ export const canOpenFinanceiro = (roles: readonly string[]) =>
   appsFor(roles).some((a) => a.id === "financeiro");
 // Seletor do header (AppSwitcher): o Contas, que todo usuário abre, mais os apps dos papéis.
 export const switcherApps = (roles: readonly string[]) => [
-  { id: "contas", name: "Minha conta", url: appUrl("contas") },
+  { id: "contas", name: "Contas", url: appUrl("contas") },
   ...appsFor(roles),
 ];
 

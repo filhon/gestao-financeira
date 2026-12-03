@@ -10,7 +10,7 @@ export default function SemAcesso() {
         </h1>
         <p className="text-sm text-muted-foreground">
           Seus papéis na suíte Hebron não incluem o Financeiro, ou seu acesso foi
-          recusado. Se precisar dele, fale com a secretaria.
+          recusado. Se precisar dele, fale com a administração.
         </p>
         <a
           href={appUrl("contas")}
