@@ -113,6 +113,7 @@ import currency from "currency.js";
 import { reconciliationSessionService } from "@/lib/services/reconciliationSessionService";
 import {
   applyRules,
+  clearRelease,
   dailyBalances,
   dayKey,
   groupByDay,
@@ -599,6 +600,10 @@ export function ReconciliationDashboard() {
   const [searchTerm, setSearchTerm] = useState("");
   const [tab, setTab] = useState<Tab>("all");
   const [clearConfirmOpen, setClearConfirmOpen] = useState(false);
+  const clearOpenTitles =
+    clearConfirmOpen && account
+      ? clearRelease(account, accounts, allItems).titleIds.length
+      : 0;
   const [closeConfirmOpen, setCloseConfirmOpen] = useState(false);
   const [reopenConfirmOpen, setReopenConfirmOpen] = useState(false);
   const [undoTx, setUndoTx] = useState<BankTransaction | null>(null);
@@ -1880,9 +1885,32 @@ export function ReconciliationDashboard() {
   };
 
   const handleClearSession = async () => {
-    if (!canManageReconciliation || !companyId || !account) return;
+    if (!canManageReconciliation || !companyId || !account || !user) return;
     setClearPhase("Lendo as linhas…");
     try {
+      // Solta antes de apagar: se parar no meio, refazer solta de novo (sem
+      // efeito no que já saiu) e as linhas continuam lá para tentar.
+      const release = clearRelease(account, accounts, allItems);
+      let released = 0;
+      await Promise.all(
+        release.titleIds.map(async (id) => {
+          await transactionService.unreconcile(id, {
+            companyId,
+            userId: user!.uid,
+            userEmail: user!.email,
+          });
+          setClearPhase(
+            `Soltando ${++released} de ${release.titleIds.length} títulos…`,
+          );
+        }),
+      );
+      if (release.updates.length || release.deletes.length) {
+        await reconciliationSessionService.commitItems(
+          companyId,
+          release.updates,
+          release.deletes,
+        );
+      }
       await reconciliationSessionService.clearSession(
         companyId,
         account.id,
@@ -2737,7 +2765,7 @@ export function ReconciliationDashboard() {
         open={clearConfirmOpen}
         onOpenChange={setClearConfirmOpen}
         title={`Limpar o extrato de ${account.name}?`}
-        description={`${plural(transactions.length, "linha importada", "linhas importadas")} desta conta saem da tela, incluindo ${summary?.pending ?? 0} ainda pendentes. Lançamentos já conciliados continuam conciliados no sistema, e os períodos fechados não mudam.`}
+        description={`${plural(transactions.length, "linha importada", "linhas importadas")} desta conta saem da tela, incluindo ${summary?.pending ?? 0} ainda pendentes. ${clearOpenTitles > 0 ? `${plural(clearOpenTitles, "título conciliado", "títulos conciliados")} no período aberto ${clearOpenTitles === 1 ? "perde" : "perdem"} a conciliação, mas ${clearOpenTitles === 1 ? "continua pago e volta" : "continuam pagos e voltam"} a casar quando você importar o extrato de novo. ` : ""}Os períodos fechados não mudam.`}
         confirmText="Limpar extrato"
         variant="destructive"
         workingLabel={clearPhase}

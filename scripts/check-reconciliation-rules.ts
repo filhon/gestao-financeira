@@ -6,6 +6,7 @@
 import assert from "node:assert/strict";
 import {
   applyRules,
+  clearRelease,
   dailyBalances,
   findRule,
   groupByDay,
@@ -357,6 +358,51 @@ assert.equal(
     .other.id,
   `${aplic.id}~t`,
 );
+
+// Limpar o extrato: período aberto solta títulos e a outra ponta; fechado fica.
+{
+  const settled = {
+    ...at(22, "PIX RECEBIDO", 500, "matched"),
+    matchedTransactionId: "t1",
+  };
+  const bundle = {
+    ...at(22, "SISPAG", -300, "matched"),
+    matchedTransactionIds: ["t2", "t3"],
+  };
+  const old = {
+    ...at(21, "PIX RECEBIDO", 50, "matched"),
+    matchedTransactionId: "t0",
+  };
+  const apl = {
+    ...at(22, "APL APLIC AUT", -100, "matched"),
+    ...transferPair(at(22, "APL APLIC AUT", -100), account, cdb, []).origin,
+  };
+  const mirrorSide = {
+    ...(transferPair(apl, account, cdb, []).other as BankTransaction),
+  };
+  const importedSide = {
+    ...at(22, "TED", 70, "matched"),
+    bankAccountId: "cdb",
+    resolution: "transfer" as const,
+    transferId: "x",
+  };
+  const ted = {
+    ...at(22, "TED ENVIADA", -70, "matched"),
+    resolution: "transfer" as const,
+    transferId: importedSide.id,
+  };
+  const r = clearRelease(
+    closed,
+    [closed, cdb],
+    [settled, bundle, old, apl, mirrorSide, importedSide, ted],
+  );
+  assert.deepEqual(r.titleIds, ["t1", "t2", "t3"]);
+  assert.deepEqual(r.deletes, [mirrorSide.id]);
+  assert.deepEqual(
+    r.updates.map((u) => [u.id, u.status]),
+    [[importedSide.id, "unmatched"]],
+  );
+}
 
 // Saldo bruto acima do sistema, tudo tratado: a diferença é o rendimento.
 const mirror = { ...(pair.other as BankTransaction) };
