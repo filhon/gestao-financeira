@@ -1285,7 +1285,9 @@ export function TransactionForm({
 
       const { data, matchedEntity } = result;
       const filled: string[] = [];
-      const recurring = form.getValues("recurrence.isRecurring");
+      // Só na criação do modelo. A ocorrência gerada também traz
+      // `isRecurring: true`, mas tem boleto, nº e competência próprios.
+      const recurring = isCreate && form.getValues("recurrence.isRecurring");
 
       if (!form.getValues("supplierOrClient")) {
         if (matchedEntity) {
@@ -1456,7 +1458,7 @@ export function TransactionForm({
   const installmentsCount = form.watch("installmentsCount");
   const repetition: Repetition = useInstallments
     ? "installment"
-    : isRecurring
+    : isCreate && isRecurring
       ? "recurring"
       : "single";
 
