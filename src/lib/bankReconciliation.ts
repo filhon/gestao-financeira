@@ -452,6 +452,63 @@ export function transferPair(
 }
 
 /**
+ * O que soltar antes de limpar o extrato de uma conta. No período aberto, a
+ * conciliação sai junto com a linha: o título continua pago, mas volta a casar
+ * na próxima importação (deixá-lo conciliado o escondia do extrato novo), e a
+ * outra ponta de uma transferência sai (criada pelo sistema) ou volta a
+ * pendente. Período fechado fica como está.
+ */
+export function clearRelease(
+  account: BankAccount,
+  accounts: BankAccount[],
+  items: BankTransaction[],
+) {
+  const open = items.filter(
+    (tx) =>
+      tx.bankAccountId === account.id &&
+      tx.status === "matched" &&
+      !isLocked(tx, account),
+  );
+  const titleIds = [
+    ...new Set(
+      open.flatMap((tx) =>
+        tx.matchedTransactionIds?.length
+          ? tx.matchedTransactionIds
+          : tx.matchedTransactionId
+            ? [tx.matchedTransactionId]
+            : [],
+      ),
+    ),
+  ];
+  const others = open
+    .filter((tx) => tx.resolution === "transfer" && tx.transferId)
+    .map((tx) => items.find((o) => o.id === tx.transferId))
+    .filter(
+      (o): o is BankTransaction =>
+        !!o &&
+        o.bankAccountId !== account.id &&
+        !isLocked(
+          o,
+          accounts.find((a) => a.id === o.bankAccountId),
+        ),
+    );
+  return {
+    titleIds,
+    deletes: others.filter((o) => o.origin === "transfer").map((o) => o.id),
+    updates: others
+      .filter((o) => o.origin !== "transfer")
+      .map((o) => ({
+        id: o.id,
+        status: "unmatched" as const,
+        resolution: undefined,
+        transferId: undefined,
+        transferAccountId: undefined,
+        confidence: undefined,
+      })),
+  };
+}
+
+/**
  * Aplicação: com tudo tratado, o que o saldo bruto do banco tem a mais que o
  * sistema é o rendimento do período. Entra como receita ao fechar; conferir o
  * saldo todo dia só mostra quanto já rendeu.
