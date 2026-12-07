@@ -370,12 +370,12 @@ export default function ReembolsosPage() {
   // ── Render ───────────────────────────────────────────────────────────────
   return (
     <div className="space-y-5">
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-end justify-between gap-4">
         <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Reembolsos
         </h1>
         {canManage && (
-          <Button onClick={() => openCreate()}>
+          <Button className="h-10 px-4" onClick={() => openCreate()}>
             <Plus className="mr-2 h-4 w-4" />
             Novo relatório
           </Button>
@@ -384,9 +384,9 @@ export default function ReembolsosPage() {
 
       {/* Resumo: quanto o financeiro deve aos funcionários, por etapa */}
       {isPending ? (
-        <Skeleton className="h-[68px] w-full rounded-lg" />
+        <Skeleton className="h-[92px] w-full rounded-2xl" />
       ) : (
-        <div className="grid grid-cols-2 divide-x divide-y rounded-lg border md:grid-cols-5 md:divide-y-0">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {(
             [
               {
@@ -433,19 +433,19 @@ export default function ReembolsosPage() {
               type="button"
               onClick={s.onClick}
               className={cn(
-                "px-4 py-3 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
-                s.active && "bg-muted/70",
+                "rounded-2xl border bg-card shadow-xs px-4 py-4 text-left transition-colors hover:border-foreground/15 active:bg-muted/60 active:duration-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                s.active && "border-primary/40 ring-1 ring-primary/40",
               )}
             >
               <p
                 className={cn(
-                  "text-xs text-muted-foreground",
+                  "text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
                   "warn" in s && s.warn && "text-amber-700 dark:text-amber-400",
                 )}
               >
                 {s.label}
               </p>
-              <p className="font-financial text-lg font-semibold tabular-nums">
+              <p className="mt-2 font-financial text-xl font-semibold tabular-nums">
                 {formatCurrency(s.value.total)}
               </p>
               <p className="text-xs text-muted-foreground tabular-nums">
@@ -457,7 +457,10 @@ export default function ReembolsosPage() {
       )}
 
       {/* Abas */}
-      <div className="flex items-center gap-1 border-b" role="tablist">
+      <div
+        className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1"
+        role="tablist"
+      >
         {(
           [
             ["queue", "A reembolsar", queueCount],
@@ -470,14 +473,14 @@ export default function ReembolsosPage() {
             aria-selected={activeView === key}
             onClick={() => setView(key)}
             className={cn(
-              "-mb-px border-b-2 px-3 py-2 text-sm transition-colors",
+              "flex h-8 shrink-0 items-center rounded-full px-3.5 text-sm font-medium transition-colors active:duration-0",
               activeView === key
-                ? "border-foreground font-medium text-foreground"
-                : "border-transparent text-muted-foreground hover:text-foreground",
+                ? "bg-card text-foreground shadow-sm"
+                : "text-muted-foreground hover:text-foreground",
             )}
           >
             {label}
-            <span className="ml-1.5 text-xs text-muted-foreground tabular-nums">
+            <span className="ml-1.5 rounded-full bg-foreground/[0.06] px-1.5 text-[11px] text-muted-foreground tabular-nums">
               {count}
             </span>
           </button>
@@ -487,7 +490,7 @@ export default function ReembolsosPage() {
       {isPending ? (
         <div className="space-y-2">
           {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full rounded-md" />
+            <Skeleton key={i} className="h-12 w-full rounded-xl" />
           ))}
         </div>
       ) : activeView === "queue" ? (
@@ -508,21 +511,21 @@ export default function ReembolsosPage() {
           {/* ── Notas enviadas pelo link, a conferir ──────────────────── */}
           {submissions.length > 0 && (
             <section>
-              <h2 className="mb-2 text-sm font-medium">
+              <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
                 Enviadas pelos funcionários
-                <span className="ml-1.5 text-xs font-normal text-muted-foreground tabular-nums">
+                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                   {submissions.length}
                 </span>
               </h2>
-              <ul className="divide-y rounded-lg border">
+              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-xs">
                 {submissions.map((s) => (
                   <li key={s.id}>
                     <button
                       type="button"
                       onClick={() => setReviewId(s.id)}
-                      className="flex w-full items-center gap-3 px-4 py-2.5 text-left hover:bg-muted/30"
+                      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 active:bg-muted active:duration-0"
                     >
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded bg-muted">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
                         {s.attachment.type.startsWith("image/") ? (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img
@@ -561,7 +564,7 @@ export default function ReembolsosPage() {
           {/* ── Fila: despesas lançadas sem relatório, por funcionário ───── */}
           {queueRows.length === 0 ? (
             submissions.length === 0 && (
-              <div className="py-14 text-center">
+              <div className="rounded-2xl border bg-card shadow-xs px-4 py-14 text-center">
                 <p className="font-medium">Nada a reembolsar</p>
                 <p className="mx-auto mt-1 max-w-prose text-sm text-muted-foreground">
                   Toda despesa marcada como reembolso já está em um relatório.
@@ -574,14 +577,14 @@ export default function ReembolsosPage() {
           ) : (
             <section>
               {submissions.length > 0 && (
-                <h2 className="mb-2 text-sm font-medium">
+                <h2 className="mb-3 text-base font-semibold">
                   Lançadas, sem relatório
                 </h2>
               )}
-              <div className="overflow-x-auto rounded-lg border">
+              <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
+                    <tr className="border-b text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                       <th className="px-4 py-2.5 text-left font-medium">
                         Funcionário
                       </th>
@@ -671,14 +674,14 @@ export default function ReembolsosPage() {
       ) : (
         /* ── Relatórios ─────────────────────────────────────────────────── */
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
             <div className="relative w-full sm:w-64">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Nº, nome ou CPF"
-                className="pl-8"
+                className="h-10 rounded-full pl-9"
                 aria-label="Buscar relatório"
               />
             </div>
@@ -736,7 +739,7 @@ export default function ReembolsosPage() {
           </div>
 
           {visibleRows.length === 0 ? (
-            <div className="py-14 text-center">
+            <div className="rounded-2xl border bg-card shadow-xs px-4 py-14 text-center">
               <p className="font-medium">
                 {reports.length === 0
                   ? "Nenhum relatório ainda"
@@ -749,10 +752,10 @@ export default function ReembolsosPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b bg-muted/40 text-xs text-muted-foreground">
+                  <tr className="border-b text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                     {canManage && (
                       <th className="w-10 px-4 py-2.5">
                         <Checkbox
