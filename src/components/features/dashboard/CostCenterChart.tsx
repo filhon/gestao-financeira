@@ -286,7 +286,7 @@ export function CostCenterChart({
             <CardTitle
               role="heading"
               aria-level={2}
-              className="text-sm md:text-base font-medium leading-tight"
+              className="text-base font-semibold leading-tight"
             >
               Envelope por centro de custo
             </CardTitle>

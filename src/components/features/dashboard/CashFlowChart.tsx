@@ -201,7 +201,7 @@ export function CashFlowChart({ year }: { year?: number }) {
           <CardTitle
             role="heading"
             aria-level={2}
-            className="text-sm md:text-base font-medium"
+            className="text-base font-semibold"
           >
             Fluxo de caixa projetado
           </CardTitle>

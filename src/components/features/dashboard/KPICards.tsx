@@ -51,16 +51,18 @@ function Kpi({
     <Link
       href={href}
       className={cn(
-        "block bg-card px-4 py-3 sm:px-5 sm:py-4 transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+        "block rounded-2xl border bg-card px-4 py-4 shadow-xs transition-colors hover:border-foreground/15 active:bg-muted/60 active:duration-0 sm:px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      <p className="text-xs text-muted-foreground leading-none">{label}</p>
-      <div className="mt-2 text-lg font-semibold font-financial leading-none">
+      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground leading-none">
+        {label}
+      </p>
+      <div className="mt-3 text-xl font-semibold font-financial leading-none md:text-2xl">
         {value}
       </div>
       {children && (
-        <div className="mt-2 space-y-0.5 text-xs leading-snug text-muted-foreground font-financial">
+        <div className="mt-3 space-y-0.5 text-xs leading-snug text-muted-foreground font-financial">
           {children}
         </div>
       )}
@@ -117,7 +119,7 @@ export function KPICards({
     : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
       <Kpi
         label="Saldo pelas baixas"
         href="/financeiro/conciliacao"
