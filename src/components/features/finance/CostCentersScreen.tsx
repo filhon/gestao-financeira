@@ -364,7 +364,7 @@ function PendingRequests({
   return (
     <section
       aria-labelledby="pedidos-title"
-      className="rounded-lg border border-amber-500/40 bg-amber-500/5"
+      className="rounded-2xl border border-amber-500/40 bg-amber-500/5"
     >
       <h2
         id="pedidos-title"
@@ -892,7 +892,7 @@ export function CostCentersScreen({
       <div className="space-y-6" role="status">
         <span className="sr-only">Carregando centros de custo…</span>
         <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-28 w-full rounded-lg" />
+        <Skeleton className="h-28 w-full rounded-2xl" />
         <div className="space-y-2 pt-2">
           {Array.from({ length: 9 }).map((_, i) => (
             <Skeleton key={i} className="h-10 w-full" />
@@ -905,7 +905,9 @@ export function CostCentersScreen({
   if (!centersQuery.isError && costCenters.length === 0) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <h1 className="text-xl font-bold tracking-tight">Centros de Custo</h1>
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
+          Centros de Custo
+        </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Comece pelo centro raiz. Ele recebe todas as receitas da empresa, e
           dele o recurso desce para os demais centros em envelopes anuais.
@@ -930,7 +932,7 @@ export function CostCentersScreen({
 
   if (loadError || !tree || !balances) {
     return (
-      <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6">
+      <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-6">
         <div className="flex items-start gap-3">
           <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
           <div>
@@ -970,9 +972,9 @@ export function CostCentersScreen({
 
   return (
     <div className="w-full space-y-6 pb-4" onKeyDown={onScreenKeyDown}>
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Centros de Custo
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -986,7 +988,10 @@ export function CostCentersScreen({
             onValueChange={(v) => changeYear(Number(v))}
             disabled={isSaving}
           >
-            <SelectTrigger className="w-[150px]" aria-label="Exercício">
+            <SelectTrigger
+              className="h-10! w-[150px] rounded-full"
+              aria-label="Exercício"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -1030,7 +1035,7 @@ export function CostCentersScreen({
       */}
       {/* Número em tom neutro: dinheiro parado em {rootCc.name} não é bom nem
           ruim. Cor só quando negativo, que é o único estado que exige ação. */}
-      <section className="rounded-lg border bg-card px-6 py-5">
+      <section className="rounded-2xl border bg-card shadow-xs px-6 py-5">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
             <p className="text-sm text-muted-foreground">
@@ -1535,7 +1540,7 @@ export function CostCentersScreen({
       {/* ── Barra de commit ─────────────────────────────────────────────── */}
       {hasDrafts && (
         <div
-          className="sticky bottom-4 z-10 rounded-lg border bg-card px-4 py-3 shadow-lg"
+          className="sticky bottom-4 z-10 rounded-2xl border bg-card px-4 py-3 shadow-lg"
           role="region"
           aria-label="Distribuição pendente"
         >
