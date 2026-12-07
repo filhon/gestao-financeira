@@ -125,18 +125,18 @@ export function StatusBadge({ status }: { status: BankTransaction["status"] }) {
     case "matched":
       return (
         <Badge
-          variant="outline"
-          className="gap-1 border-emerald-300 bg-emerald-50 text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+          variant="secondary"
+          className="gap-1"
         >
-          <CheckCircle2 className="h-3 w-3" />
+          <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
           Conciliado
         </Badge>
       );
     case "potential_match":
       return (
         <Badge
-          variant="outline"
-          className="gap-1 border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950 dark:text-amber-300"
+          variant="secondary"
+          className="gap-1 bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
         >
           <Zap className="h-3 w-3" />
           Sugestão
@@ -144,14 +144,14 @@ export function StatusBadge({ status }: { status: BankTransaction["status"] }) {
       );
     case "ignored":
       return (
-        <Badge variant="outline" className="gap-1 text-muted-foreground">
+        <Badge variant="secondary" className="gap-1 text-muted-foreground">
           <MinusCircle className="h-3 w-3" />
           Ignorado
         </Badge>
       );
     default:
       return (
-        <Badge variant="outline" className="gap-1">
+        <Badge variant="secondary" className="gap-1">
           <Circle className="h-3 w-3" />
           Pendente
         </Badge>
@@ -586,10 +586,10 @@ function DayHeaderRow({
     balance.computed !== null &&
     currency(amount).value === balance.computed;
   return (
-    <TableRow className="bg-muted/30 hover:bg-muted/30">
+    <TableRow className="hover:bg-transparent">
       <TableCell
         colSpan={cols}
-        className="py-1.5 text-xs text-muted-foreground"
+        className="py-3 text-xs text-muted-foreground"
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {group.total > 0 ? (
@@ -597,7 +597,7 @@ function DayHeaderRow({
               type="button"
               onClick={onToggle}
               aria-expanded={!collapsed}
-              className="-mx-1 inline-flex items-center gap-1 rounded-sm px-1 font-medium text-foreground outline-none hover:bg-muted focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              className="-mx-1 inline-flex items-center gap-1.5 rounded-md px-1 text-sm font-semibold text-foreground outline-none hover:bg-muted active:bg-muted active:duration-0 focus-visible:ring-[3px] focus-visible:ring-ring/50"
             >
               <ChevronRight
                 className={cn(
@@ -611,7 +611,7 @@ function DayHeaderRow({
               </span>
             </button>
           ) : (
-            <span className="pl-[18px] font-medium text-foreground">
+            <span className="pl-[18px] text-sm font-semibold text-foreground">
               <span className="tabular-nums">{dmy(group.date)}</span>
               <span className="font-normal text-muted-foreground">
                 {" "}
