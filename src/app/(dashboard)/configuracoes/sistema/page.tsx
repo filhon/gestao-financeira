@@ -117,7 +117,7 @@ export default function SystemSettingsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Sistema e Ferramentas
         </h1>
         <p className="text-sm text-muted-foreground">

@@ -513,7 +513,7 @@ function AuditLogsContent() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+            <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
               Logs de Auditoria
             </h1>
             <p className="text-sm text-muted-foreground">

@@ -145,7 +145,7 @@ export default function DashboardPage() {
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Dashboard
           </h1>
           <p className="text-xs md:text-sm text-muted-foreground mt-0.5 first-letter:uppercase">

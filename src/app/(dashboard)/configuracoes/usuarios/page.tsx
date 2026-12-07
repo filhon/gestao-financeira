@@ -310,7 +310,7 @@ export default function UsersPage() {
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+            <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
               Gerenciamento de Usuários
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">

@@ -340,7 +340,7 @@ export default function PaymentBatchesPage() {
     <div className="space-y-4 md:space-y-6">
       {/* ── Cabeçalho ──────────────────────────────────────────────────── */}
       <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Lotes de Pagamento
         </h1>
 

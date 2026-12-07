@@ -472,7 +472,7 @@ export default function EntityPage() {
           </Button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+              <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
                 {entity.name}
               </h1>
               <CategoryBadge category={entity.category} />

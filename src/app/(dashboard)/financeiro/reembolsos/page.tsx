@@ -371,7 +371,7 @@ export default function ReembolsosPage() {
   return (
     <div className="space-y-5">
       <div className="flex items-center justify-between gap-4">
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Reembolsos
         </h1>
         {canManage && (

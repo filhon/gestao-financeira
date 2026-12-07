@@ -525,7 +525,7 @@ export default function EntitiesPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-2 md:items-center">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Entidades
           </h1>
           {isLoading ? (

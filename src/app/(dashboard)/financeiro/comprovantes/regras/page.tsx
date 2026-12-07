@@ -108,7 +108,7 @@ export default function ComprovanteRulesPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Comprovantes
         </Link>
-        <h1 className="mt-1 text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Regras de comprovantes
         </h1>
       </div>

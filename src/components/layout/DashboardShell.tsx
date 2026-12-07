@@ -91,10 +91,10 @@ export default function DashboardShell({
   if (!mounted) {
     return (
       <div className="flex h-screen bg-background">
-        <div className="hidden md:block w-64 border-r bg-card" />
+        <div className="hidden md:block w-64 border-r bg-sidebar" />
         <div className="flex flex-1 flex-col overflow-hidden">
-          <div className="h-14 border-b bg-card" />
-          <main className="relative flex-1 overflow-y-auto bg-muted/10 p-4 md:p-6">
+          <div className="h-16" />
+          <main className="relative flex-1 overflow-y-auto p-4 md:px-8 md:pt-2">
             {children}
           </main>
         </div>
@@ -109,11 +109,11 @@ export default function DashboardShell({
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="flex flex-1 flex-col overflow-hidden bg-muted/10">
+        <main className="flex flex-1 flex-col overflow-hidden">
           {/* `relative`: sem ancestral posicionado, um `absolute` aqui dentro
               (ex.: `sr-only`) escapa da rolagem e estica a página inteira. */}
-          <div className="relative flex-1 overflow-y-auto p-4 md:p-6 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-6 min-h-0">
-            {/* Colado ao h1 da tela: os dois formam um cabeçalho só. */}
+          <div className="relative flex-1 overflow-y-auto p-4 md:px-8 md:pt-2 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-8 min-h-0">
+            {/* Pílula de localização acima do título grande da tela. */}
             <div className="hidden md:block">
               <Breadcrumbs />
             </div>

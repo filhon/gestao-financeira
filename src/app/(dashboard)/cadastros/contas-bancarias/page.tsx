@@ -106,7 +106,7 @@ export default function BankAccountsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Contas Bancárias
           </h1>
           {!isEmpty && !isLoading && (

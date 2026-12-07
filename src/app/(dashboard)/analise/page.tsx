@@ -261,7 +261,7 @@ function AnalyticsContent() {
       {/* ── Cabeçalho e filtros ─────────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Análise
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">

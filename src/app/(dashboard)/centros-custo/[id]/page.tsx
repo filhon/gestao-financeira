@@ -589,7 +589,7 @@ export default function CostCenterDashboard() {
             </Link>
           </Button>
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 truncate text-xl font-bold tracking-tight md:text-2xl">
+            <h1 className="flex items-center gap-2 truncate text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
               {costCenter.name}
               {costCenter.archived && (
                 <Badge variant="secondary">Arquivado</Badge>
