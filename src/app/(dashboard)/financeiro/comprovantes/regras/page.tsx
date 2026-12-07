@@ -103,12 +103,13 @@ export default function ComprovanteRulesPage() {
       <div>
         <Link
           href="/financeiro/comprovantes"
-          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+          // No desktop a pílula de localização já leva de volta.
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground md:hidden"
         >
           <ArrowLeft className="h-3.5 w-3.5" />
           Comprovantes
         </Link>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
+        <h1 className="mt-1 text-2xl font-bold md:mt-0 tracking-tight md:text-[2rem] md:leading-tight">
           Regras de comprovantes
         </h1>
       </div>
@@ -442,7 +443,7 @@ function LearnedSection({
         </p>
       </div>
 
-      <div className="rounded-xl border bg-card">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
         <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
           <div className="relative min-w-0 flex-1 md:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -543,7 +544,7 @@ function LearnedSection({
                           (e.receiptAliases?.[kind] ?? []).map((value) => (
                             <span
                               key={`${kind}:${value}`}
-                              className="inline-flex max-w-full items-center gap-1.5 rounded-md border bg-muted/40 py-0.5 pl-2 pr-0.5 text-xs"
+                              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-muted py-0.5 pl-2.5 pr-0.5 text-xs"
                             >
                               <span className="text-muted-foreground">
                                 {KIND_LABEL[kind]}

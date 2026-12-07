@@ -46,9 +46,13 @@ const pathNames: Record<string, string> = {
 export function Breadcrumbs() {
   const pathname = usePathname();
   const segments = pathname.split("/").filter(Boolean);
-  const crumbs = segments.filter(
-    (s, i) => i < segments.length - 1 || pathNames[s],
-  );
+  const last = segments.length - 1;
+  // "financeiro" no meio do caminho repetiria o nome do app, que abre a pílula.
+  const crumbs = segments
+    .map((segment, i) => ({ segment, i }))
+    .filter(({ segment, i }) =>
+      i < last ? segment !== "financeiro" : !!pathNames[segment],
+    );
 
   return (
     <nav aria-label="Breadcrumb" className="mb-6">
@@ -61,12 +65,11 @@ export function Breadcrumbs() {
             Financeiro
           </Link>
         </li>
-        {crumbs.map((segment, index) => {
+        {crumbs.map(({ segment, i }) => {
           const name =
             pathNames[segment] ||
             segment.charAt(0).toUpperCase() + segment.slice(1);
-          const isCurrent =
-            index === crumbs.length - 1 && crumbs.length === segments.length;
+          const isCurrent = i === last;
           return (
             <Fragment key={segment}>
               <li aria-hidden className="text-muted-foreground/50">
@@ -79,7 +82,7 @@ export function Breadcrumbs() {
                   </span>
                 ) : (
                   <Link
-                    href={"/" + segments.slice(0, index + 1).join("/")}
+                    href={"/" + segments.slice(0, i + 1).join("/")}
                     className="transition-colors hover:text-foreground active:opacity-60 active:duration-0"
                   >
                     {name}
