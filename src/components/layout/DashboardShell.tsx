@@ -90,7 +90,7 @@ export default function DashboardShell({
   // Avoid hydration mismatch with Radix UI components that generate dynamic IDs
   if (!mounted) {
     return (
-      <div className="flex h-screen bg-background">
+      <div className="flex h-screen bg-canvas">
         <div className="hidden md:block w-64 border-r bg-sidebar" />
         <div className="flex flex-1 flex-col overflow-hidden">
           <div className="h-16" />
@@ -103,7 +103,7 @@ export default function DashboardShell({
   }
 
   return (
-    <div className="flex h-screen bg-background">
+    <div className="flex h-screen bg-canvas">
       <QueryActivityBar />
       <BatchRunTray />
       <Sidebar />

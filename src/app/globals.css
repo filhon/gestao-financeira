@@ -6,6 +6,7 @@
 
 @theme inline {
   --color-background: var(--background);
+  --color-canvas: var(--canvas);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-titillium), system-ui, sans-serif;
   --font-heading: var(--font-parkinsans), var(--font-titillium), sans-serif;
@@ -87,9 +88,12 @@
 
 :root {
   /* Estrutura neutra (cinza quente) com o azul Hebron como única cor de
-     destaque e o laranja para alerta/andamento: docs/referencia-design. */
+     destaque e o laranja para alerta/andamento: docs/referencia-design.
+     O cinza é só o fundo da moldura (canvas); background segue branco
+     porque diálogos, painéis e cabeçalhos fixos o usam como superfície. */
   --radius: 0.75rem;
-  --background: oklch(0.966 0.002 95);
+  --canvas: oklch(0.966 0.002 95);
+  --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.145 0 0);
@@ -156,6 +160,7 @@
   /* Fundo azul-marinho da marca; o azul #202C85 some sobre ele (1.4:1),
      então o azul claro assume o papel de primária. */
   --background: oklch(0.17 0.03 270.5);
+  --canvas: var(--background);
   --foreground: oklch(0.985 0 0);
   --card: oklch(0.22 0.035 270.5);
   --card-foreground: oklch(0.985 0 0);

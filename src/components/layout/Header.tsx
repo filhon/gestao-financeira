@@ -86,7 +86,7 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:border-b-0 md:bg-background md:px-8 gap-3">
+    <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:border-b-0 md:bg-canvas md:px-8 gap-3">
       {/* Mobile: Compact logo | Desktop: Search bar */}
       <div className="flex items-center gap-2 md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
