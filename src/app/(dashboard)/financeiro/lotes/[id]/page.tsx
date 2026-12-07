@@ -74,8 +74,6 @@ import {
 } from "@/components/features/finance/batchWorkflow";
 
 const MISSING_LIMIT = 50;
-const TH = "text-xs font-medium text-muted-foreground";
-
 type SortKey =
   | "dueDate"
   | "description"
@@ -106,7 +104,7 @@ function SortHead({
       : ArrowDown;
   return (
     <TableHead
-      className={cn(TH, alignRight && "text-right", className)}
+      className={cn(alignRight && "text-right", className)}
       aria-sort={
         active
           ? sort?.direction === "asc"
@@ -435,7 +433,7 @@ export default function PaymentBatchPage() {
             {batch.name}
           </h1>
           <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-sm text-muted-foreground">
-            <span className="text-xl font-semibold font-financial tabular-nums text-foreground">
+            <span className="text-2xl font-semibold font-financial tabular-nums text-foreground">
               {txQuery.isLoading
                 ? formatCurrency(batch.totalAmount)
                 : formatCurrency(liveTotal)}
@@ -500,7 +498,7 @@ export default function PaymentBatchPage() {
       </header>
 
       {batch.status === "open" && batch.returnReason && (
-        <p className="rounded-md border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
           <span className="font-medium">Devolvido pelo aprovador:</span>{" "}
           {batch.returnReason}
         </p>
@@ -512,7 +510,7 @@ export default function PaymentBatchPage() {
           {txQuery.isLoading ? (
             <Skeleton className="h-96 w-full" />
           ) : txQuery.isError ? (
-            <div className="flex flex-col items-center rounded-lg border py-14 text-center">
+            <div className="flex flex-col items-center rounded-2xl border bg-card shadow-xs py-14 text-center">
               <AlertCircle className="mb-3 h-8 w-8 text-destructive" />
               <p className="text-sm">
                 Não foi possível carregar as transações do lote.
@@ -540,9 +538,9 @@ export default function PaymentBatchPage() {
               {missing.length > 0 && (
                 <Collapsible
                   defaultOpen
-                  className="rounded-lg border border-amber-200 dark:border-amber-900"
+                  className="overflow-hidden rounded-2xl border border-amber-200 bg-card shadow-xs dark:border-amber-900"
                 >
-                  <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 rounded-lg bg-amber-50 px-4 py-3 text-left transition-colors hover:bg-amber-100/60 dark:bg-amber-950/20 dark:hover:bg-amber-950/40">
+                  <CollapsibleTrigger className="group flex w-full items-center justify-between gap-3 bg-amber-50 px-4 py-3.5 text-left transition-colors hover:bg-amber-100/60 dark:bg-amber-950/20 dark:hover:bg-amber-950/40">
                     <span>
                       <span className="block text-sm font-medium text-amber-900 dark:text-amber-200">
                         {plural(
@@ -561,14 +559,12 @@ export default function PaymentBatchPage() {
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead className={cn(TH, "w-[110px]")}>
+                          <TableHead className="w-[110px]">
                             Vencimento
                           </TableHead>
-                          <TableHead className={TH}>Descrição</TableHead>
-                          <TableHead className={TH}>Fornecedor</TableHead>
-                          <TableHead className={cn(TH, "text-right")}>
-                            Valor
-                          </TableHead>
+                          <TableHead>Descrição</TableHead>
+                          <TableHead>Fornecedor</TableHead>
+                          <TableHead className="text-right">Valor</TableHead>
                           <TableHead className="w-[110px]">
                             <span className="sr-only">Ações</span>
                           </TableHead>
@@ -629,9 +625,9 @@ export default function PaymentBatchPage() {
                 </Collapsible>
               )}
 
-              <div className="rounded-lg border">
+              <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
                 {selectedIds.size > 0 && (
-                  <div className="flex items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2">
+                  <div className="flex items-center justify-between gap-2 border-b bg-muted px-4 py-2.5">
                     <span className="text-sm font-medium">
                       {plural(
                         selectedIds.size,
@@ -817,16 +813,16 @@ export default function PaymentBatchPage() {
         </div>
 
         {/* ── Lateral: próximo passo e histórico ──────────────────────── */}
-        <aside className="space-y-6 xl:sticky xl:top-4 xl:self-start">
+        <aside className="space-y-6 rounded-2xl border bg-card shadow-xs p-5 xl:sticky xl:top-4 xl:self-start">
           <section>
-            <h2 className="mb-1.5 text-xs font-medium text-muted-foreground">
+            <h2 className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
               Próximo passo
             </h2>
             <StepCell step={step} batch={batch} />
           </section>
           {history.length > 0 && (
             <section>
-              <h2 className="mb-2 text-xs font-medium text-muted-foreground">
+              <h2 className="mb-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                 Histórico
               </h2>
               <ol className="space-y-3 border-l pl-4">
@@ -834,7 +830,7 @@ export default function PaymentBatchPage() {
                   <li key={e.label} className="relative">
                     <span
                       aria-hidden
-                      className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-border ring-2 ring-background"
+                      className="absolute -left-[21px] top-1.5 h-2 w-2 rounded-full bg-border ring-2 ring-card"
                     />
                     <p className="text-sm">{e.label}</p>
                     <p className="text-xs tabular-nums text-muted-foreground">

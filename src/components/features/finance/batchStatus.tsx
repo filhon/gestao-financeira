@@ -1,46 +1,25 @@
 import { cn } from "@/lib/utils";
 
 /**
- * Status de lote e de transação dentro do lote. Mesma paleta da lista de
+ * Status de lote e de transação dentro do lote. Mesmos pontos da lista de
  * contas (TransactionList), para a cor de "Pago" ser a mesma em todo lugar.
  */
-const STATUS: Record<string, { label: string; className: string }> = {
-  open: {
-    label: "Aberto",
-    className: "bg-muted text-foreground/80",
-  },
-  draft: {
-    label: "Rascunho",
-    className: "bg-muted text-foreground/80",
-  },
-  pending_approval: {
-    label: "Aguardando aprovação",
-    className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
-  },
-  approved: {
-    label: "Aprovado",
-    className:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
-  },
+const STATUS: Record<
+  string,
+  { label: string; dot?: string; className?: string }
+> = {
+  open: { label: "Aberto", dot: "bg-muted-foreground" },
+  draft: { label: "Rascunho", dot: "bg-muted-foreground" },
+  pending_approval: { label: "Aguardando aprovação", dot: "bg-amber-500" },
+  approved: { label: "Aprovado", dot: "bg-emerald-500" },
   pending_authorization: {
     label: "Aguardando autorização",
-    className:
-      "bg-brand-100 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300",
+    dot: "bg-brand-400",
   },
-  authorized: {
-    label: "Autorizado",
-    className:
-      "bg-brand-700 text-white dark:bg-brand-600 dark:text-white",
-  },
-  paid: {
-    label: "Pago",
-    className: "bg-info-100 text-info-800 dark:bg-info-950/60 dark:text-info-300",
-  },
-  received: {
-    label: "Recebido",
-    className: "bg-info-100 text-info-800 dark:bg-info-950/60 dark:text-info-300",
-  },
+  authorized: { label: "Autorizado", dot: "bg-primary" },
+  paid: { label: "Pago", dot: "bg-info-500" },
+  received: { label: "Recebido", dot: "bg-info-500" },
+  // Só o que pede ação de volta ganha fundo, como o "Urgente" da referência.
   rejected: {
     label: "Rejeitado",
     className: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
@@ -54,10 +33,13 @@ export function BatchStatusBadge({ status }: { status: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center whitespace-nowrap rounded-md px-2 py-0.5 text-xs font-medium",
+        "inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium",
         STATUS[status]?.className ?? "bg-muted text-foreground/80",
       )}
     >
+      {STATUS[status]?.dot && (
+        <span className={cn("size-1.5 rounded-full", STATUS[status].dot)} />
+      )}
       {batchStatusLabel(status)}
     </span>
   );
