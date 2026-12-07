@@ -11,7 +11,7 @@ export const CONTAS_PROJECT_ID = prod ? "hebron-contas" : "hebron-contas-dev";
 // Contas de dev aqui deixaria qualquer conta de teste entrar em dados reais.
 export const FINANCEIRO_PROD_PROJECT_ID = "gestao-financeira-799e6";
 
-const LOCAL_PORT = { contas: 3001, tarefas: 3000, financeiro: 3002 } as const;
+const LOCAL_PORT = { contas: 3001, tarefas: 3000, financeiro: 3002, projetos: 3003 } as const;
 export const appUrl = (app: keyof typeof LOCAL_PORT) =>
   prod
     ? `https://${app}.fincontrol.ia.br`
@@ -23,6 +23,8 @@ export const appUrl = (app: keyof typeof LOCAL_PORT) =>
 // O próprio Financeiro usa a mesma lista para barrar quem não tem papel.
 const SUITE_APPS = [
   { id: "tarefas", name: "Tarefas", url: appUrl("tarefas"), roles: ["super_admin", "diretor", "colaborador"] },
+  // Submissor entra na F1 do Projetos (hebron-suite/docs/projetos/PLANO_PROJETOS.md §14).
+  { id: "projetos", name: "Projetos", url: appUrl("projetos"), roles: ["super_admin", "diretor", "colaborador"] },
   { id: "financeiro", name: "Financeiro", url: appUrl("financeiro"), roles: ["super_admin", "diretor", "colaborador"] },
 ] as const;
 const appsFor = (roles: readonly string[]) =>
