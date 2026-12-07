@@ -122,20 +122,24 @@ const STATUS_LABEL = { active: "Ativa", paused: "Pausada", ended: "Encerrada" };
 function StatusBadge({ t }: { t: RecurringTransactionTemplate }) {
   const s = statusOf(t);
   return (
-    <Badge
-      variant={s === "active" ? "default" : "secondary"}
-      className={cn(
-        s === "active" &&
-          "bg-emerald-100 text-emerald-700 hover:bg-emerald-200 dark:bg-emerald-900/30 dark:text-emerald-400",
-      )}
-    >
+    <Badge variant="secondary" className="gap-1.5">
+      <span
+        className={cn(
+          "size-1.5 rounded-full",
+          s === "active"
+            ? "bg-emerald-500"
+            : s === "paused"
+              ? "bg-amber-500"
+              : "bg-muted-foreground",
+        )}
+      />
       {STATUS_LABEL[s]}
     </Badge>
   );
 }
 
 const FLAG_STYLE =
-  "h-5 px-1.5 text-[10px] font-medium border-amber-300 bg-amber-50 text-amber-800 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-400";
+  "h-5 px-2 text-[10px] font-medium border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300";
 
 function Flags({
   t,
@@ -154,7 +158,7 @@ function Flags({
       {t.lastError && (
         <Badge
           variant="outline"
-          className="h-5 px-1.5 text-[10px] font-medium border-red-300 bg-red-50 text-red-800 dark:border-red-800 dark:bg-red-950/40 dark:text-red-400"
+          className="h-5 px-2 text-[10px] font-medium border-transparent bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
           title={t.lastError.message}
         >
           falhou
@@ -179,14 +183,14 @@ function Flags({
         </Badge>
       )}
       {t.amountIsEstimate && (
-        <Badge variant="outline" className="h-5 px-1.5 text-[10px] font-medium">
+        <Badge variant="secondary" className="h-5 px-2 text-[10px] font-medium">
           valor varia
         </Badge>
       )}
       {t.adjustmentRule && (
         <Badge
-          variant="outline"
-          className="h-5 px-1.5 text-[10px] font-medium"
+          variant="secondary"
+          className="h-5 px-2 text-[10px] font-medium"
           title={
             adjustedThisYear
               ? `Reajustada em ${t.lastAdjustment!.year}: de ${formatCurrency(t.lastAdjustment!.from)} para ${formatCurrency(t.lastAdjustment!.to)}`
@@ -254,12 +258,12 @@ function DueDate({ t }: { t: RecurringTransactionTemplate }) {
         {format(t.nextDueDate, "dd/MM/yyyy")}
       </span>
       {urgency === "overdue" && (
-        <Badge variant="destructive" className="h-4 px-1 text-[10px]">
+        <Badge className="h-4 bg-red-100 px-1.5 text-[10px] text-red-800 dark:bg-red-950/60 dark:text-red-300">
           Atrasada
         </Badge>
       )}
       {urgency === "critical" && (
-        <Badge className="h-4 bg-orange-100 px-1 text-[10px] text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
+        <Badge className="h-4 bg-orange-100 px-1.5 text-[10px] text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
           {Math.max(0, differenceInDays(t.nextDueDate, startOfDay(new Date())))}{" "}
           d
         </Badge>
@@ -410,12 +414,12 @@ function Kpi({
   hint?: React.ReactNode;
 }) {
   return (
-    <div className="bg-card px-4 py-3.5 md:px-5 md:py-4">
-      <div className="text-xs font-medium text-muted-foreground">{label}</div>
+    <div className="rounded-2xl border bg-card shadow-xs px-4 py-4 md:px-5">
+      <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
       {loading ? (
         <div className="mt-2 h-7 w-24 animate-pulse rounded bg-muted" />
       ) : (
-        <div className="mt-1 text-xl font-bold tabular-nums md:text-2xl">
+        <div className="mt-2.5 text-xl font-semibold tabular-nums md:text-2xl">
           {children}
         </div>
       )}
@@ -848,18 +852,18 @@ function Recorrencias() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Recorrências
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="mt-1 text-muted-foreground">
             Contas que se repetem e geram lançamentos sozinhas.
           </p>
         </div>
         <Button
           variant="outline"
-          size="sm"
+          className="h-10 px-4"
           onClick={exportCsv}
           disabled={filteredTemplates.length === 0}
         >
@@ -868,7 +872,7 @@ function Recorrencias() {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border bg-border md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <Kpi
           label="Compromisso mensal"
           loading={isLoading}
@@ -896,23 +900,23 @@ function Recorrencias() {
         </Kpi>
         <div
           className={cn(
-            "px-4 py-3.5 md:px-5 md:py-4",
+            "rounded-2xl border px-4 py-4 shadow-xs md:px-5",
             attentionItems.length > 0
-              ? "bg-amber-50 dark:bg-amber-950/20"
+              ? "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/20"
               : "bg-card",
           )}
         >
-          <div className="text-xs font-medium text-muted-foreground">
+          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
             Atenção
           </div>
           {isLoading ? (
             <div className="mt-2 h-7 w-16 animate-pulse rounded bg-muted" />
           ) : attentionItems.length === 0 ? (
-            <div className="mt-1 text-xl font-bold text-muted-foreground md:text-2xl">
+            <div className="mt-2.5 text-xl font-semibold text-muted-foreground md:text-2xl">
               Em dia
             </div>
           ) : (
-            <ul className="mt-1 space-y-0.5">
+            <ul className="mt-2 space-y-0.5">
               {attentionItems.map((i) => (
                 <li key={i.filter}>
                   <button
@@ -942,15 +946,15 @@ function Recorrencias() {
                   : `${filteredTemplates.length} de ${allTemplates.length} modelos`}
               </CardDescription>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
               <div className="relative flex-1 max-w-sm">
-                <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
                   placeholder="Descrição ou fornecedor"
                   aria-label="Buscar recorrências"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-8 w-[260px]"
+                  className="h-10 w-[260px] rounded-full pl-9"
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
@@ -1008,7 +1012,7 @@ function Recorrencias() {
                 aria-label="Buscar recorrências"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="pl-9 pr-8 h-10"
+                className="h-10 rounded-full pl-9 pr-8"
               />
               {searchTerm && (
                 <button
@@ -1027,10 +1031,10 @@ function Recorrencias() {
               onClick={() => setMobileFiltersOpen(true)}
               aria-label="Abrir filtros"
               className={cn(
-                "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-md border transition-colors",
+                "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-xs transition-colors active:duration-0",
                 hasActiveFilters
                   ? "border-primary bg-primary/10 text-primary"
-                  : "border-input bg-background text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+                  : "border-input bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
               )}
             >
               <SlidersHorizontal className="h-4 w-4" />
@@ -1055,7 +1059,7 @@ function Recorrencias() {
 
         <CardContent className="p-0">
           {canManageRecurrences && selected.size > 0 && (
-            <div className="flex items-center gap-2 border-y bg-muted/40 px-6 py-2 text-sm">
+            <div className="flex items-center gap-2 border-y bg-muted px-6 py-2.5 text-sm">
               <span className="font-medium tabular-nums">
                 {selected.size} selecionada(s)
               </span>
@@ -1178,13 +1182,17 @@ function Recorrencias() {
                         return (
                           <Fragment key={t.id}>
                             {showGroup && totals && (
-                              <TableRow className="bg-muted/40 hover:bg-muted/40">
+                              <TableRow className="hover:bg-transparent">
                                 <TableCell
                                   colSpan={colCount}
-                                  className="px-6 py-2 text-xs font-semibold"
+                                  className="px-6 py-3 text-sm font-semibold"
                                 >
+                                  <span
+                                    aria-hidden
+                                    className="mr-2 inline-block size-1.5 rounded-full bg-foreground/70 align-middle"
+                                  />
                                   {group}
-                                  <span className="ml-2 font-normal text-muted-foreground tabular-nums">
+                                  <span className="ml-2 text-xs font-normal text-muted-foreground tabular-nums">
                                     {totals.count} recorrência(s)
                                     {totals.monthly.value > 0 &&
                                       ` · ${formatCurrency(totals.monthly.value)} por mês`}
