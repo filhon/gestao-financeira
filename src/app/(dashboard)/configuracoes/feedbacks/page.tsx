@@ -56,7 +56,7 @@ function AdminFeedbacks() {
           ))}
         </div>
       ) : isError || !feedbacks ? (
-        <div className="rounded-md border p-6 text-center" role="alert">
+        <div className="rounded-2xl border bg-card shadow-xs p-6 text-center" role="alert">
           <p className="mb-3 font-medium">
             Não foi possível carregar os chamados.
           </p>

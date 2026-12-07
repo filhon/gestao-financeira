@@ -57,37 +57,32 @@ import { cn } from "@/lib/utils";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useRouter } from "next/navigation";
 
-const roleBadgeConfig: Record<UserRole, { label: string; className: string }> =
+// Função não é situação: chip neutro, a cor fica só no ponto.
+const roleBadgeConfig: Record<UserRole, { label: string; dot: string }> =
   {
     admin: {
       label: "Administrador",
-      className:
-        "bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-950/50 dark:text-brand-400 dark:border-brand-800",
+      dot: "bg-primary",
     },
     financial_manager: {
       label: "Gerente Financeiro",
-      className:
-        "bg-info-50 text-info-700 border-info-200 dark:bg-info-950/50 dark:text-info-400 dark:border-info-800",
+      dot: "bg-info-500",
     },
     approver: {
       label: "Aprovador",
-      className:
-        "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800",
+      dot: "bg-emerald-500",
     },
     releaser: {
       label: "Pagador/Baixador",
-      className:
-        "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-800",
+      dot: "bg-amber-500",
     },
     auditor: {
       label: "Auditor",
-      className:
-        "bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/50 dark:text-orange-400 dark:border-orange-800",
+      dot: "bg-orange-500",
     },
     user: {
       label: "Usuário",
-      className:
-        "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700",
+      dot: "bg-muted-foreground/50",
     },
   };
 
@@ -338,7 +333,7 @@ export default function UsersPage() {
 
       {/* Pending alert callout */}
       {pendingUsers.length > 0 && (
-        <div className="flex items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
+        <div className="flex items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 dark:border-amber-900/50 dark:bg-amber-950/30 px-4 py-3 text-sm text-amber-800 dark:text-amber-300">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>
             <strong>{pendingUsers.length}</strong> solicitaç
@@ -352,7 +347,7 @@ export default function UsersPage() {
         <TabsList>
           <TabsTrigger value="active" className="gap-2">
             Ativos
-            <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums leading-none">
+            <span className="rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-xs font-medium tabular-nums leading-none">
               {activeUsers.length}
             </span>
           </TabsTrigger>
@@ -363,7 +358,7 @@ export default function UsersPage() {
                 {pendingUsers.length}
               </Badge>
             ) : (
-              <span className="rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums leading-none">
+              <span className="rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-xs font-medium tabular-nums leading-none">
                 0
               </span>
             )}
@@ -464,13 +459,14 @@ export default function UsersPage() {
                                 Sem Acesso
                               </Badge>
                             ) : (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  "font-medium",
-                                  roleConfig?.className,
-                                )}
-                              >
+                              <Badge variant="secondary" className="gap-1.5">
+                                <span
+                                  aria-hidden
+                                  className={cn(
+                                    "size-1.5 rounded-full",
+                                    roleConfig?.dot,
+                                  )}
+                                />
                                 {roleConfig?.label ?? currentRole}
                               </Badge>
                             )}
@@ -485,7 +481,7 @@ export default function UsersPage() {
                                 isCurrentUser || updatingUid === user.uid
                               }
                             >
-                              <SelectTrigger className="w-full sm:w-[180px] ml-auto">
+                              <SelectTrigger className="ml-auto w-full rounded-full sm:w-[180px]">
                                 {updatingUid === user.uid && (
                                   <Loader2 className="h-4 w-4 animate-spin" />
                                 )}
@@ -584,13 +580,14 @@ export default function UsersPage() {
                         </TableCell>
                         <TableCell>
                           {user.pendingRole ? (
-                            <Badge
-                              variant="outline"
-                              className={cn(
-                                "font-medium",
-                                roleBadgeConfig[user.pendingRole]?.className,
-                              )}
-                            >
+                            <Badge variant="secondary" className="gap-1.5">
+                              <span
+                                aria-hidden
+                                className={cn(
+                                  "size-1.5 rounded-full",
+                                  roleBadgeConfig[user.pendingRole]?.dot,
+                                )}
+                              />
                               {roleBadgeConfig[user.pendingRole]?.label ??
                                 user.pendingRole}
                             </Badge>

@@ -2,6 +2,7 @@ import { format } from "date-fns";
 import { Badge } from "@/components/ui/badge";
 import {
   FEEDBACK_STATUS_CLASS,
+  FEEDBACK_STATUS_DOT,
   feedbackStatusLabel,
   timelineOf,
 } from "@/lib/feedback";
@@ -18,7 +19,14 @@ export function FeedbackStatusBadge({
   viewer: "user" | "team";
 }) {
   return (
-    <Badge className={cn("text-xs", FEEDBACK_STATUS_CLASS[status])}>
+    <Badge
+      variant="secondary"
+      className={cn("gap-1.5 text-xs", FEEDBACK_STATUS_CLASS[status])}
+    >
+      <span
+        aria-hidden
+        className={cn("size-1.5 rounded-full", FEEDBACK_STATUS_DOT[status])}
+      />
       {feedbackStatusLabel(status, viewer)}
     </Badge>
   );
@@ -37,7 +45,7 @@ export function FeedbackTimeline({
 
   return (
     <ol className="space-y-3">
-      <li className="rounded-md border p-3">
+      <li className="rounded-xl border p-3">
         <p className="mb-1 text-xs text-muted-foreground">
           {author("user", feedback.userName)} · {stamp(feedback.createdAt)}
         </p>
@@ -55,7 +63,7 @@ export function FeedbackTimeline({
           <li
             key={event.id}
             className={cn(
-              "rounded-md border p-3",
+              "rounded-xl border p-3",
               event.from === "team" && "bg-muted/50",
             )}
           >

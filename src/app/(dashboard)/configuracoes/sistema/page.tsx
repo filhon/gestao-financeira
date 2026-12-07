@@ -126,7 +126,7 @@ export default function SystemSettingsPage() {
       </div>
 
       {/* Section label */}
-      <h2 className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+      <h2 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         Ferramentas de Manutenção
       </h2>
 
@@ -147,7 +147,7 @@ export default function SystemSettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-md bg-amber-50 dark:bg-amber-950/40 p-3.5 border border-amber-100 dark:border-amber-900/50">
+            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3.5 border border-amber-100 dark:border-amber-900/50">
               <div className="flex gap-2.5">
                 <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                 <p className="text-sm text-amber-800 dark:text-amber-300">
@@ -183,7 +183,7 @@ export default function SystemSettingsPage() {
             </div>
 
             {lastResult && (
-              <div className="rounded-md bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="rounded-xl bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
@@ -223,7 +223,7 @@ export default function SystemSettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-md bg-muted p-3.5 border">
+            <div className="rounded-xl bg-muted p-3.5 border">
               <div className="flex gap-2.5">
                 <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-sm text-foreground">
@@ -259,7 +259,7 @@ export default function SystemSettingsPage() {
             </div>
 
             {migrationResult && (
-              <div className="rounded-md bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="rounded-xl bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">

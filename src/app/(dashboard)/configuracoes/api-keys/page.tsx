@@ -186,7 +186,7 @@ function PermissionToggle({
     <label
       htmlFor={`perm-${permKey}`}
       className={cn(
-        "flex cursor-pointer items-center gap-3 rounded-md border px-3 py-2 transition-colors duration-150",
+        "flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition-colors duration-150",
         checked
           ? "border-primary/40 bg-primary/5"
           : "border-border hover:bg-muted/50",
@@ -482,7 +482,7 @@ export default function ApiKeysPage() {
         <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" disabled={docsBusy}>
+              <Button variant="outline" className="h-10 px-4" disabled={docsBusy}>
                 {docsBusy ? (
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 ) : (
@@ -502,7 +502,7 @@ export default function ApiKeysPage() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button onClick={() => setShowCreateDialog(true)}>
+          <Button className="h-10 px-4" onClick={() => setShowCreateDialog(true)}>
             <Plus className="mr-2 h-4 w-4" />
             Nova chave
           </Button>
@@ -515,7 +515,7 @@ export default function ApiKeysPage() {
       ) : loadError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/40 bg-destructive/5 px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3"
         >
           <p className="text-sm">
             Não foi possível carregar as chaves. Elas podem existir; não crie
@@ -542,7 +542,7 @@ export default function ApiKeysPage() {
               Nenhuma chave ativa.
             </p>
           ) : (
-            <div className="rounded-lg border bg-card">
+            <div className="rounded-2xl border bg-card shadow-xs">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -632,7 +632,7 @@ export default function ApiKeysPage() {
                 Revogadas ({revokedKeys.length})
               </button>
               {showRevoked && (
-                <div className="mt-2 rounded-lg border bg-card">
+                <div className="mt-2 rounded-2xl border bg-card shadow-xs">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -870,7 +870,7 @@ export default function ApiKeysPage() {
                 Copiar as duas para o .env
               </Button>
 
-              <div className="space-y-1 rounded-md border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <div className="space-y-1 rounded-xl border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
                 <p>
                   Cada requisição leva os headers{" "}
                   <code className="text-foreground">x-api-key</code>,{" "}
