@@ -186,7 +186,7 @@ export function RiskSection({
               >
                 <SelectTrigger
                   id="analise-mantenedora"
-                  className="h-8 w-72 text-xs"
+                  className="h-8 w-72 rounded-full text-xs"
                 >
                   <SelectValue placeholder="Escolher…" />
                 </SelectTrigger>

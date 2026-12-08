@@ -177,7 +177,7 @@ export function ProjectionSection({
         kicker="Projeção e simulação"
         title="Projeção do caixa"
       >
-        <p className="rounded-xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           {cash.isError
             ? "Não foi possível ler o caixa de hoje. Use Atualizar para tentar de novo."
             : "A projeção parte do caixa disponível de hoje. Cadastre as contas correntes em Cadastros, Contas Bancárias."}

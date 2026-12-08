@@ -105,13 +105,12 @@ export function AskSection({
           maxLength={MAX}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ex.: quanto da receita veio da mantenedora?"
-          className="h-9 text-sm"
+          className="h-10 rounded-full px-4 text-sm"
           autoComplete="off"
         />
         <Button
           type="submit"
-          size="sm"
-          className="h-9 shrink-0"
+          className="h-10 shrink-0 px-4"
           disabled={!question.trim() || ask.isPending || !companyId}
         >
           {ask.isPending ? (
