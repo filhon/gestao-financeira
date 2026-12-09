@@ -482,7 +482,7 @@ function ReviewBody({
           />
 
           {c.matchStatus === "needs_manual" && (
-            <p className="rounded-md border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-sm text-amber-800 dark:text-amber-300">
               Não foi possível ler o texto deste arquivo. Confira a prévia e
               vincule o título abaixo.
             </p>
@@ -492,7 +492,7 @@ function ReviewBody({
           {shownTxs.length > 0 && (
             <section className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="flex items-center gap-1.5 text-sm font-semibold">
+                <h3 className="flex items-center gap-1.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   {c.matchStatus === "matched"
                     ? "Associado a"
                     : shownTxs.length > 1
@@ -513,7 +513,7 @@ function ReviewBody({
               </div>
               <ul
                 className={cn(
-                  "divide-y rounded-md border",
+                  "divide-y rounded-xl border bg-card",
                   manualTxs.length > 0 && "opacity-50",
                 )}
               >
@@ -527,7 +527,7 @@ function ReviewBody({
 
           {(c.matchReasons?.length ?? 0) > 0 && c.matchStatus !== "matched" && (
             <section className="space-y-1">
-              <h3 className="text-sm font-semibold">Por que esta sugestão</h3>
+              <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Por que esta sugestão</h3>
               <ul className="space-y-1 text-xs text-muted-foreground">
                 {c.matchReasons!.map((reason, i) => {
                   const warn = reason.startsWith("⚠");
@@ -554,7 +554,7 @@ function ReviewBody({
 
           {actionable && alternatives.length > 0 && (
             <section className="space-y-2">
-              <h3 className="text-sm font-semibold">Outras possibilidades</h3>
+              <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Outras possibilidades</h3>
               <div className="space-y-1">
                 {alternatives.map((alt) => {
                   const key = [...alt.transactionIds].sort().join(",");
@@ -569,7 +569,7 @@ function ReviewBody({
                           setManualTxs(selected ? [] : alt.transactions)
                         }
                         className={cn(
-                          "w-full rounded-md border px-3 py-2 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                          "w-full rounded-xl border bg-card px-3 py-2 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                           selected
                             ? "border-primary bg-primary/5"
                             : "border-border",
@@ -612,7 +612,7 @@ function ReviewBody({
           {actionable && (
             <section className="space-y-2">
               <div className="flex items-baseline justify-between gap-2">
-                <h3 className="text-sm font-semibold">
+                <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Vincular a outro título
                 </h3>
                 {manualTxs.length > 0 && (
@@ -645,7 +645,7 @@ function ReviewBody({
                   {DATE_TOLERANCE_DAYS} dias)
                 </label>
               )}
-              <Command shouldFilter={false} className="rounded-md border">
+              <Command shouldFilter={false} className="rounded-xl border">
                 <CommandInput
                   placeholder="Descrição, fornecedor ou valor…"
                   value={txSearch}
@@ -756,7 +756,7 @@ function ReviewBody({
               variant="outline"
               onClick={handleReject}
               disabled={isProcessing}
-              className="gap-1.5 text-destructive hover:text-destructive"
+              className="h-10 gap-1.5 px-4 text-destructive hover:text-destructive"
             >
               <XCircle className="h-4 w-4" />
               Rejeitar sugestão
@@ -768,7 +768,7 @@ function ReviewBody({
           <Button
             onClick={handleConfirm}
             disabled={isProcessing || !hasConfirmTarget}
-            className="gap-1.5"
+            className="h-10 gap-1.5 px-4"
           >
             {isProcessing ? (
               <Loader2 className="h-4 w-4 animate-spin" />

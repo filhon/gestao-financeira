@@ -143,7 +143,7 @@ export function ReadFieldsEditor({ c, insight, canEdit, onPatch }: Props) {
     return (
       <section className="space-y-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold">Lido no comprovante</h3>
+          <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Lido no comprovante</h3>
           {editable && (
             <Button
               variant="ghost"
@@ -198,8 +198,8 @@ export function ReadFieldsEditor({ c, insight, canEdit, onPatch }: Props) {
   }
 
   return (
-    <form onSubmit={submit} className="space-y-3 rounded-md border p-3">
-      <h3 className="text-sm font-semibold">Corrigir leitura</h3>
+    <form onSubmit={submit} className="space-y-3 rounded-xl border bg-card p-3">
+      <h3 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Corrigir leitura</h3>
       <div className="grid grid-cols-2 gap-2">
         <div className="space-y-1">
           <Label htmlFor="cal-amount" className="text-xs text-muted-foreground">
