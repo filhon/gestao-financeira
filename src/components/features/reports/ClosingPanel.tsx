@@ -135,7 +135,7 @@ export function ClosingPanel({
   if (closings.isLoading) return <Skeleton className="h-12 w-full" />;
   if (closings.error) {
     return (
-      <div className="flex flex-wrap items-center gap-3 rounded-lg border px-4 py-2.5 text-sm text-muted-foreground">
+      <div className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card shadow-xs px-4 py-2.5 text-sm text-muted-foreground">
         <AlertCircle className="h-4 w-4" />
         Não foi possível ler o fechamento deste mês.
         <Button
@@ -155,7 +155,7 @@ export function ClosingPanel({
     <section
       aria-label="Fechamento do mês"
       className={cn(
-        "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-lg border px-4 py-2.5 text-sm",
+        "flex flex-wrap items-center gap-x-4 gap-y-2 rounded-2xl border bg-card shadow-xs px-4 py-2.5 text-sm",
         changed &&
           "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100",
       )}
@@ -511,7 +511,7 @@ function CloseForm({
         {step.kind === "missing" && (
           <div
             role="alert"
-            className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+            className="space-y-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
           >
             <p className="font-medium">
               {plural(
@@ -677,7 +677,7 @@ function SendPanel({
         {changed && (
           <div
             role="status"
-            className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+            className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
           >
             <p>
               Houve mudanças depois do fechamento. O link entrega a versão{" "}
@@ -787,7 +787,7 @@ function SendPanel({
               Ninguém recebeu este fechamento ainda.
             </p>
           ) : (
-            <ul className="divide-y rounded-lg border">
+            <ul className="divide-y rounded-2xl border bg-card shadow-xs">
               {ofPeriod.map((l) => {
                 const state = linkState(l, now);
                 return (

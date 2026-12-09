@@ -186,16 +186,21 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-          {copy.title}
-        </h1>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
+            {copy.title}
+          </h1>
+          <p className="mt-1 truncate text-muted-foreground">
+            {selectedCompany?.name}
+          </p>
+        </div>
         {canCreate && (
           <div className="flex shrink-0 gap-2">
             <Button
               variant="outline"
               size="sm"
-              className="h-9"
+              className="h-10 px-4"
               aria-label="Importar transações"
               onClick={() => setIsImportOpen(true)}
             >
@@ -204,7 +209,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
             </Button>
             <Button
               size="sm"
-              className="h-9"
+              className="h-10 px-4"
               aria-label={copy.modalTitle}
               onClick={() => setIsFormOpen(true)}
             >

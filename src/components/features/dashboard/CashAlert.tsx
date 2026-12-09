@@ -147,7 +147,7 @@ export function CashAlert({
   ).value;
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl border border-red-200 bg-red-50 px-4 py-3 sm:flex-row sm:items-start sm:justify-between dark:border-red-900 dark:bg-red-950/30">
+    <div className="flex flex-col gap-2 rounded-2xl border border-red-200 bg-red-50 px-4 py-3.5 sm:flex-row sm:items-start sm:justify-between dark:border-red-900 dark:bg-red-950/30">
       <div className="flex min-w-0 gap-3">
         <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-red-700 dark:text-red-400" />
         <div className="min-w-0 space-y-0.5 text-xs text-muted-foreground font-financial">

@@ -54,7 +54,7 @@ export function Segmented<T extends string>({
       <div
         role="radiogroup"
         aria-labelledby={id}
-        className="inline-flex h-8 min-w-0 items-center overflow-x-auto rounded-md border bg-muted/40 p-0.5 [scrollbar-width:none]"
+        className="inline-flex h-9 min-w-0 items-center overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none]"
       >
         {options.map((o) => (
           <button
@@ -64,9 +64,9 @@ export function Segmented<T extends string>({
             aria-checked={value === o.value}
             onClick={() => onChange(o.value)}
             className={cn(
-              "h-full rounded-[5px] px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+              "h-full rounded-full px-3 text-xs font-medium whitespace-nowrap transition-colors active:duration-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
               value === o.value
-                ? "bg-background text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -83,8 +83,8 @@ export function Segmented<T extends string>({
  * linhas rolam, e os filtros acima continuam à vista numa DRE longa.
  */
 export const SCROLL =
-  "max-h-[calc(100dvh-14rem)] min-h-64 overflow-auto rounded-lg border";
-export const HEAD = "sticky top-0 z-10 bg-muted";
+  "max-h-[calc(100dvh-14rem)] min-h-64 overflow-auto rounded-2xl border bg-card shadow-xs";
+export const HEAD = "sticky top-0 z-10 bg-card";
 const FOOT = "sticky bottom-0 z-10 bg-muted";
 
 const money = (v: number) => formatCurrency(v);
@@ -146,7 +146,7 @@ function Delta({ current, previous }: { current: number; previous: number }) {
 }
 
 export const TH =
-  "px-3 py-2 text-xs font-medium text-muted-foreground whitespace-nowrap";
+  "px-3 py-2.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground whitespace-nowrap";
 export const TD = "px-3 py-1.5 whitespace-nowrap";
 
 // ─── Drill-down ───────────────────────────────────────────────────────────────
@@ -376,10 +376,10 @@ export function CashFlowView({
 
   return (
     <div className="space-y-6">
-      <dl className="flex flex-wrap gap-px overflow-hidden rounded-lg border bg-border">
+      <dl className="flex flex-wrap gap-3">
         {summary.map((s) => (
-          <div key={s.label} className="min-w-40 flex-1 bg-card px-4 py-3">
-            <dt className="text-xs text-muted-foreground">{s.label}</dt>
+          <div key={s.label} className="min-w-40 flex-1 rounded-2xl border bg-card shadow-xs px-4 py-4">
+            <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{s.label}</dt>
             <dd
               className={cn(
                 "mt-1 font-financial text-lg font-semibold",
@@ -396,8 +396,8 @@ export function CashFlowView({
           </div>
         ))}
         {lowestIsNews ? (
-          <div className="min-w-40 flex-1 bg-card px-4 py-3">
-            <dt className="text-xs text-muted-foreground">Menor saldo</dt>
+          <div className="min-w-40 flex-1 rounded-2xl border bg-card shadow-xs px-4 py-4">
+            <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Menor saldo</dt>
             <dd
               className={cn(
                 "mt-1 font-financial text-lg font-semibold",
@@ -411,8 +411,8 @@ export function CashFlowView({
             </span>
           </div>
         ) : biggest ? (
-          <div className="min-w-40 flex-1 bg-card px-4 py-3">
-            <dt className="text-xs text-muted-foreground">Maior saída</dt>
+          <div className="min-w-40 flex-1 rounded-2xl border bg-card shadow-xs px-4 py-4">
+            <dt className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">Maior saída</dt>
             <dd className="mt-1 font-financial text-lg font-semibold">
               <DrillValue
                 label="Maior saída"
@@ -433,7 +433,7 @@ export function CashFlowView({
       {report.pending.lines.length > 0 && (
         <div
           role="status"
-          className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+          className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
         >
           <p className="font-medium">
             {closedPeriod
@@ -595,9 +595,9 @@ export function CashFlowView({
               </button>
             )}
           </p>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
             <table className="w-full text-sm">
-              <thead className="bg-muted/40">
+              <thead>
                 <tr className="border-b text-left">
                   <th className={TH}>Situação</th>
                   <th className={cn(TH, "text-right")}>Lançamentos</th>

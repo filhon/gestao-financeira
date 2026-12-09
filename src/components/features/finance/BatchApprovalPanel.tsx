@@ -43,8 +43,6 @@ const parseAmount = (value: string) => {
   return /^\d+(\.\d{1,2})?$/.test(normalized) ? Number(normalized) : NaN;
 };
 
-const TH = "text-xs font-medium text-muted-foreground";
-
 /**
  * Envelope dos centros de custo do lote, no exercício de cada vencimento.
  * As despesas já reservaram saldo desde o rascunho: isto é a situação atual,
@@ -83,8 +81,8 @@ function BatchEnvelopes({
   if (rows.length === 0) return null;
 
   return (
-    <div className="rounded-lg border px-4 py-3">
-      <p className="mb-1.5 text-xs font-medium text-muted-foreground">
+    <div className="rounded-2xl border bg-card shadow-xs px-4 py-3.5">
+      <p className="mb-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
         Centros de custo deste lote
       </p>
       <ul className="space-y-1 text-sm">
@@ -231,14 +229,14 @@ export function BatchApprovalPanel({
     <section aria-label="Aprovação do lote" className="space-y-4">
       <BatchEnvelopes companyId={batch.companyId} transactions={transactions} />
 
-      <div className="rounded-lg border">
+      <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className={cn(TH, "w-[110px]")}>Vencimento</TableHead>
-              <TableHead className={TH}>Descrição</TableHead>
-              <TableHead className={TH}>Fornecedor</TableHead>
-              <TableHead className={cn(TH, "text-right")}>Valor</TableHead>
+              <TableHead className="w-[110px]">Vencimento</TableHead>
+              <TableHead>Descrição</TableHead>
+              <TableHead>Fornecedor</TableHead>
+              <TableHead className="text-right">Valor</TableHead>
               <TableHead className="w-24">
                 <span className="sr-only">Ações</span>
               </TableHead>
@@ -277,7 +275,7 @@ export function BatchApprovalPanel({
                           {t.description}
                         </button>
                         {t.budgetExceeded && !reason && (
-                          <span className="mt-0.5 inline-flex items-center gap-1 rounded bg-amber-50 px-1.5 py-0.5 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+                          <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
                             <AlertTriangle
                               className="h-3 w-3 shrink-0"
                               aria-hidden
@@ -376,7 +374,7 @@ export function BatchApprovalPanel({
                                 inputMode="decimal"
                                 value={editValue}
                                 onChange={(e) => setEditValue(e.target.value)}
-                                className="h-8 text-right tabular-nums"
+                                className="h-8 rounded-full text-right tabular-nums"
                                 autoFocus
                               />
                             </div>
@@ -389,7 +387,7 @@ export function BatchApprovalPanel({
                                 value={editReason}
                                 onChange={(e) => setEditReason(e.target.value)}
                                 placeholder="Ex.: pagar só a 1ª parcela"
-                                className="h-8"
+                                className="h-8 rounded-full"
                               />
                             </div>
                             <div className="flex shrink-0 gap-2">
@@ -428,7 +426,7 @@ export function BatchApprovalPanel({
                                 if (e.key === "Escape") setRejectingId(null);
                               }}
                               placeholder="Ex.: boleto em duplicidade"
-                              className="h-8"
+                              className="h-8 rounded-full"
                               autoFocus
                             />
                             <div className="flex shrink-0 gap-2">
@@ -461,7 +459,7 @@ export function BatchApprovalPanel({
       </div>
 
       {returning ? (
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-2xl border bg-card shadow-xs p-4">
           <Label htmlFor="return-reason">Motivo da devolução</Label>
           <Textarea
             id="return-reason"
@@ -477,7 +475,7 @@ export function BatchApprovalPanel({
           </p>
         </div>
       ) : (
-        <div className="space-y-2">
+        <div className="space-y-2 rounded-2xl border bg-card shadow-xs p-4">
           <Label htmlFor="approval-comment">
             Comentário{" "}
             <span className="font-normal text-muted-foreground">
@@ -494,7 +492,7 @@ export function BatchApprovalPanel({
       )}
 
       {/* Barra de decisão: fica à vista enquanto a lista rola */}
-      <div className="sticky -bottom-4 z-10 -mx-1 flex flex-wrap items-center justify-between gap-3 border-t bg-background px-1 py-3 md:-bottom-6">
+      <div className="sticky bottom-3 z-10 flex flex-wrap items-center justify-between gap-3 rounded-2xl border bg-card/95 px-4 py-3 shadow-md backdrop-blur-sm">
         <p className="text-sm">
           <span className="font-medium">
             {plural(kept.length, "transação", "transações")}
@@ -517,6 +515,7 @@ export function BatchApprovalPanel({
             <>
               <Button
                 variant="outline"
+                className="h-10 px-4"
                 onClick={() => setReturning(false)}
                 disabled={isSubmitting}
               >
@@ -524,6 +523,7 @@ export function BatchApprovalPanel({
               </Button>
               <Button
                 variant="destructive"
+                className="h-10 px-4"
                 onClick={handleReturn}
                 disabled={isSubmitting || !returnReason.trim()}
               >
@@ -537,12 +537,14 @@ export function BatchApprovalPanel({
             <>
               <Button
                 variant="outline"
+                className="h-10 px-4"
                 onClick={() => setReturning(true)}
                 disabled={isSubmitting}
               >
                 Devolver ao gestor
               </Button>
               <Button
+                className="h-10 px-4"
                 onClick={handleApprove}
                 disabled={isSubmitting || kept.length === 0 || !!editingId}
               >

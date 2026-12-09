@@ -357,7 +357,7 @@ export function PlanSection({ report }: { report: AnalyticsReport }) {
             Nenhum desvio: tudo saiu pelo valor previsto.
           </p>
         ) : (
-          <ul className="mt-2 divide-y rounded-md border">
+          <ul className="mt-2 divide-y rounded-xl border">
             {plan.deviations.map((d) => {
               const up = d.deviation > 0;
               const Icon = up ? ArrowUpRight : ArrowDownRight;

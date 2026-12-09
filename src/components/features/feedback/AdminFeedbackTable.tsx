@@ -181,7 +181,7 @@ function AdminFeedbackDetail({
 
             <div className="space-y-5 px-5 py-5">
               {feedback.blocksPayment && (
-                <p className="flex items-center gap-2 rounded-md bg-destructive/10 p-3 text-sm font-medium text-destructive">
+                <p className="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
                   <AlertTriangle className="size-4 shrink-0" />O usuário disse
                   que isso pode atrasar um pagamento hoje.
                 </p>
@@ -241,7 +241,7 @@ function AdminFeedbackDetail({
               </dl>
 
               {(errors.length > 0 || feedback.errorContext) && (
-                <div className="rounded-md bg-muted/50 p-3">
+                <div className="rounded-xl bg-muted/50 p-3">
                   <p className="mb-1 text-sm font-medium">Erros na sessão</p>
                   <ul className="space-y-1 font-mono text-xs">
                     {errors.map((e) => (
@@ -275,7 +275,7 @@ function AdminFeedbackDetail({
               <FeedbackTimeline feedback={feedback} viewer="team" />
 
               {feedback.mergedInto ? (
-                <p className="rounded-md bg-muted/50 p-3 text-sm">
+                <p className="rounded-xl bg-muted/50 p-3 text-sm">
                   Unido a {feedback.mergedIntoProtocol ?? "outro chamado"}.
                   Responda por lá.
                 </p>
@@ -450,7 +450,10 @@ export function AdminFeedbackTable({
           <TabsList>
             {TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value}>
-                {t.label} ({count(t.value)})
+                {t.label}
+                <span className="ml-1.5 rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-xs tabular-nums leading-none">
+                  {count(t.value)}
+                </span>
               </TabsTrigger>
             ))}
           </TabsList>
@@ -463,7 +466,7 @@ export function AdminFeedbackTable({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 md:flex-row">
+      <div className="flex flex-col gap-2 md:flex-row [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -471,7 +474,7 @@ export function AdminFeedbackTable({
             aria-label="Buscar chamados"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="pl-9"
+            className="h-10 rounded-full pl-9"
           />
         </div>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
@@ -502,7 +505,7 @@ export function AdminFeedbackTable({
         </Select>
       </div>
 
-      <div className="rounded-md border bg-card">
+      <div className="rounded-2xl border bg-card shadow-xs">
         <Table>
           <TableHeader>
             <TableRow>

@@ -35,11 +35,14 @@ import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 
 function KPICardsSkeleton() {
   return (
-    <div className="grid grid-cols-2 gap-px overflow-hidden rounded-xl border bg-border lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
       {Array.from({ length: 4 }).map((_, i) => (
-        <div key={i} className="space-y-2 bg-card px-4 py-3 sm:px-5 sm:py-4">
+        <div
+          key={i}
+          className="space-y-3 rounded-2xl border bg-card px-4 py-4 shadow-xs sm:px-5"
+        >
           <Skeleton className="h-3 w-24" />
-          <Skeleton className="h-5 w-32" />
+          <Skeleton className="h-6 w-32" />
           <Skeleton className="h-3 w-20" />
         </div>
       ))}
@@ -143,12 +146,12 @@ export default function DashboardPage() {
   return (
     <div className="flex flex-col gap-6">
       {/* ── Header ─────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-start justify-between gap-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-            Dashboard
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
+            Início
           </h1>
-          <p className="text-xs md:text-sm text-muted-foreground mt-0.5 first-letter:uppercase">
+          <p className="mt-1 text-sm text-muted-foreground first-letter:uppercase md:text-base">
             {todayLabel}
             {Number.isFinite(updatedAt) &&
               ` · atualizado às ${format(updatedAt, "HH:mm")}`}
@@ -156,9 +159,8 @@ export default function DashboardPage() {
         </div>
         <div className="flex items-center gap-2 shrink-0">
           <Button
-            variant="ghost"
-            size="sm"
-            className="h-9 w-9 p-0"
+            variant="outline"
+            size="icon-lg"
             onClick={handleRefreshAll}
             disabled={isFetching}
             aria-label="Atualizar dados"
@@ -172,7 +174,10 @@ export default function DashboardPage() {
             value={String(selectedYear)}
             onValueChange={(v) => setSelectedYear(Number(v))}
           >
-            <SelectTrigger className="h-9 w-[150px]" aria-label="Exercício">
+            <SelectTrigger
+              className="h-10! w-[160px] rounded-full"
+              aria-label="Exercício"
+            >
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -188,7 +193,7 @@ export default function DashboardPage() {
 
       {/* ── Fila do dia ────────────────────────────────────────────── */}
       <section aria-labelledby="fila-titulo" className="space-y-3">
-        <h2 id="fila-titulo" className="text-sm font-semibold">
+        <h2 id="fila-titulo" className="text-base font-semibold">
           Para resolver hoje
         </h2>
         <CashAlert
@@ -201,7 +206,7 @@ export default function DashboardPage() {
         />
         {queue.isLoading ? (
           // Uma faixa só: o número de seções só se sabe depois de carregar.
-          <Skeleton className="h-44 rounded-xl" />
+          <Skeleton className="h-44 rounded-2xl" />
         ) : queue.isError ? (
           <SectionError
             onRetry={() => queue.refetch()}

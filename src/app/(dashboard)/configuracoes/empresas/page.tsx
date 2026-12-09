@@ -148,7 +148,7 @@ export default function CompaniesPage() {
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+            <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
               Gerenciamento de Empresas
             </h1>
             <p className="text-muted-foreground text-sm mt-0.5">
@@ -166,7 +166,7 @@ export default function CompaniesPage() {
             </p>
           </div>
         </div>
-        <Button onClick={openCreateDialog}>
+        <Button className="h-10 px-4" onClick={openCreateDialog}>
           <Plus className="mr-2 h-4 w-4" /> Nova Empresa
         </Button>
       </div>
@@ -221,7 +221,7 @@ export default function CompaniesPage() {
                     <TableCell>
                       <div className="flex items-center gap-3">
                         {company.logoUrl ? (
-                          <div className="h-8 w-8 shrink-0 overflow-hidden rounded-md border bg-white">
+                          <div className="h-8 w-8 shrink-0 overflow-hidden rounded-lg border bg-white">
                             <Image
                               src={company.logoUrl}
                               alt={`Logo ${company.name}`}
@@ -236,7 +236,7 @@ export default function CompaniesPage() {
                             />
                           </div>
                         ) : (
-                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-muted">
+                          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-muted">
                             <Building2 className="h-4 w-4 text-muted-foreground" />
                           </div>
                         )}

@@ -68,8 +68,8 @@ function writePref(key: string, value: unknown) {
 const BADGE_TONE: Record<NavBadge, string> = {
   overdue: "bg-destructive/10 text-destructive",
   queue: "bg-primary/10 text-primary",
-  comprovantes: "bg-muted text-muted-foreground",
-  feedbacks: "bg-muted text-muted-foreground",
+  comprovantes: "bg-foreground/[0.06] text-muted-foreground",
+  feedbacks: "bg-foreground/[0.06] text-muted-foreground",
 };
 
 // Ponto do rail e do grupo: só vencidas e fila pedem ação agora; o resto é aviso quieto.
@@ -81,10 +81,10 @@ const DOT_TONE: Record<NavBadge, string> = {
 };
 const DOT_ORDER: NavBadge[] = ["overdue", "queue", "comprovantes", "feedbacks"];
 
-const ACTIVE = "bg-primary/12 text-foreground";
+const ACTIVE = "bg-sidebar-accent text-foreground [&>svg]:text-primary";
 // `active:` antecipa o item selecionado já ao pressionar, sem esperar a transição.
 const IDLE =
-  "text-muted-foreground hover:bg-muted hover:text-foreground active:bg-primary/12 active:text-foreground active:duration-0";
+  "text-foreground/80 [&>svg]:text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground active:bg-sidebar-accent active:text-foreground active:duration-0";
 
 const BADGE_LABEL: Record<NavBadge, string> = {
   overdue: "vencidas",
@@ -234,7 +234,7 @@ export function Sidebar() {
           aria-label={hint}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "relative flex h-9 w-9 items-center justify-center rounded-md transition-colors",
+            "relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors",
             isActive ? ACTIVE : IDLE,
           )}
         >
@@ -252,8 +252,8 @@ export function Sidebar() {
           title={item.shortcut ? `g ${item.shortcut}` : undefined}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "flex items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm transition-colors",
-            isActive ? cn(ACTIVE, "font-medium") : IDLE,
+            "flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] transition-colors",
+            isActive ? cn(ACTIVE, "font-semibold") : IDLE,
           )}
         >
           <item.icon className="h-4 w-4 shrink-0" />
@@ -262,7 +262,7 @@ export function Sidebar() {
             <span
               aria-label={`${count} ${BADGE_LABEL[item.badge!]}`}
               className={cn(
-                "rounded px-1.5 py-0.5 text-[11px] font-medium leading-none tabular-nums transition-opacity",
+                "rounded-full px-2 py-0.5 text-[11px] font-medium leading-none tabular-nums transition-opacity",
                 opts.pinnable && "group-hover/item:opacity-0",
                 BADGE_TONE[item.badge!],
               )}
@@ -334,7 +334,7 @@ export function Sidebar() {
             title={g.title}
             aria-label={g.title}
             className={cn(
-              "relative flex h-9 w-9 items-center justify-center rounded-md transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
+              "relative flex h-9 w-9 items-center justify-center rounded-lg transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
               g.items.some((i) => i.href === current) ? ACTIVE : IDLE,
             )}
           >
@@ -358,28 +358,33 @@ export function Sidebar() {
   };
 
   const footerButton =
-    "relative flex items-center rounded-md text-sm transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
+    "relative flex items-center rounded-lg text-[0.9375rem] transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50";
 
   return (
     <div
       className={cn(
-        "hidden md:flex h-full flex-col border-r bg-card transition-[width] duration-200 ease-out",
+        "hidden md:flex h-full flex-col border-r bg-sidebar transition-[width] duration-200 ease-out",
         collapsed ? "w-14" : "w-64",
       )}
     >
       {/* Marca + recolher */}
       <div
         className={cn(
-          "flex h-14 items-center border-b",
-          collapsed ? "justify-center" : "gap-2.5 pl-5 pr-2",
+          "flex h-16 items-center",
+          collapsed ? "justify-center" : "gap-3 pl-5 pr-3",
         )}
       >
         {!collapsed && (
           <>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/favicon.svg" alt="" className="h-7 w-7" />
-            <span className="flex-1 text-base font-semibold tracking-tight">
-              Financeiro
+            <img src="/favicon.svg" alt="" className="h-9 w-9" />
+            <span className="flex min-w-0 flex-1 flex-col">
+              <span className="font-heading text-lg font-bold leading-tight tracking-tight">
+                Financeiro
+              </span>
+              <span className="text-xs leading-tight text-muted-foreground">
+                Suíte Hebron
+              </span>
             </span>
           </>
         )}
@@ -400,7 +405,10 @@ export function Sidebar() {
 
       {/* Empresa: recolhido, a sigla abre a lista ao lado (sem expandir o menu) */}
       <div
-        className={cn("pt-3 pb-1", collapsed ? "flex justify-center" : "px-3")}
+        className={cn(
+          "pb-3",
+          collapsed ? "flex justify-center" : "mx-4 border-b pb-4",
+        )}
       >
         <CompanySwitcher compact={collapsed} />
       </div>
@@ -429,7 +437,7 @@ export function Sidebar() {
           <>
             {pinned.length > 0 && (
               <div className="mb-3">
-                <p className="px-2.5 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground/70">
+                <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
                   Fixados
                 </p>
                 <div className="space-y-0.5">
@@ -447,19 +455,18 @@ export function Sidebar() {
                     key={e.title}
                     open={isOpen}
                     onOpenChange={() => toggleGroup(e.title)}
-                    className="pt-2"
+                    className="pt-4"
                   >
                     <CollapsibleTrigger asChild>
                       <button
                         type="button"
                         className={cn(
-                          "flex w-full items-center gap-2.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors hover:bg-muted",
+                          "group/sec flex w-full items-center gap-2 rounded-md px-3 py-1 text-[11px] font-medium uppercase tracking-wider transition-colors active:opacity-60 active:duration-0",
                           activeGroup === e.title
-                            ? "text-foreground"
+                            ? "text-foreground/70"
                             : "text-muted-foreground hover:text-foreground",
                         )}
                       >
-                        <e.icon className="h-4 w-4 shrink-0" />
                         <span className="flex-1 text-left">{e.title}</span>
                         {/* Fechado, o grupo avisa que tem pendência dentro. */}
                         {!isOpen && dot && (
@@ -472,14 +479,14 @@ export function Sidebar() {
                         )}
                         <ChevronRight
                           className={cn(
-                            "h-3.5 w-3.5 transition-transform duration-200",
-                            isOpen && "rotate-90",
+                            "h-3 w-3 transition-[transform,opacity] duration-200",
+                            isOpen && "rotate-90 opacity-0 group-hover/sec:opacity-100",
                           )}
                         />
                       </button>
                     </CollapsibleTrigger>
                     <CollapsibleContent>
-                      <div className="ml-4.25 mt-0.5 space-y-0.5 border-l pl-2">
+                      <div className="mt-1 space-y-0.5">
                         {e.items.map((item) => link(item, { pinnable: true }))}
                       </div>
                     </CollapsibleContent>
@@ -494,7 +501,7 @@ export function Sidebar() {
       {/* Configurações, novidades, roadmap e documentos: fora do caminho do trabalho */}
       <div
         className={cn(
-          "space-y-0.5 border-t py-2",
+          "space-y-0.5 border-t py-3",
           collapsed ? "flex flex-col items-center px-2" : "px-3",
         )}
       >
@@ -512,7 +519,7 @@ export function Sidebar() {
                     : IDLE,
                   collapsed
                     ? "h-9 w-9 justify-center"
-                    : "w-full gap-2.5 px-2.5 py-1.5",
+                    : "w-full gap-3 px-3 py-2",
                 )}
               >
                 <settings.icon className="h-4 w-4 shrink-0" />
@@ -549,7 +556,7 @@ export function Sidebar() {
                 IDLE,
                 collapsed
                   ? "h-9 w-9 justify-center"
-                  : "w-full gap-2.5 px-2.5 py-1.5",
+                  : "w-full gap-3 px-3 py-2",
               )}
             >
               <Megaphone className="h-4 w-4 shrink-0" />

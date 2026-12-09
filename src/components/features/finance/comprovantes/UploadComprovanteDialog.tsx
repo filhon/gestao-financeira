@@ -109,7 +109,7 @@ export function UploadComprovanteDialog({ onSuccess, onReview }: Props) {
             <button
               type="button"
               className={cn(
-                "flex w-full flex-col items-center justify-center gap-4 rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex w-full flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isDragging
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/50 hover:bg-muted/30",
@@ -394,7 +394,7 @@ function ResultView({
         {upload.failures.length > 0 && (
           <div
             role="alert"
-            className="rounded-md border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
+            className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-medium text-destructive">
@@ -513,7 +513,7 @@ function ResultView({
                     {done.length}
                   </span>
                 </summary>
-                <ul className="mt-2 divide-y rounded-lg border">
+                <ul className="mt-2 divide-y rounded-xl border">
                   {[...done].sort(byPage).map((r) => (
                     <ReceiptRow
                       key={r.id}
@@ -573,7 +573,7 @@ function Section({
         </div>
         {action}
       </div>
-      <ul className="divide-y rounded-lg border">{children}</ul>
+      <ul className="divide-y rounded-xl border">{children}</ul>
     </section>
   );
 }

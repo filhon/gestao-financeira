@@ -21,7 +21,7 @@ export function Segmented<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="inline-flex h-8 shrink-0 items-center rounded-lg bg-muted p-0.5"
+      className="inline-flex h-9 shrink-0 items-center rounded-full bg-muted p-1"
     >
       {options.map((o) => (
         <button
@@ -30,9 +30,9 @@ export function Segmented<T extends string>({
           aria-pressed={value === o.value}
           onClick={() => onChange(o.value)}
           className={cn(
-            "h-7 rounded-md px-2.5 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+            "h-7 rounded-full px-3 text-xs font-medium transition-colors active:duration-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
             value === o.value
-              ? "bg-background text-foreground shadow-sm"
+              ? "bg-card text-foreground shadow-sm"
               : "text-muted-foreground hover:text-foreground",
           )}
         >

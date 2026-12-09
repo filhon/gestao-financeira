@@ -9,12 +9,12 @@ import { cn } from "@/lib/utils";
 function EntidadesCard() {
   return (
     <Link href="/cadastros/entidades" className="group block h-full">
-      <div className="relative h-full rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 hover:border-brand-200 dark:hover:border-brand-900 overflow-hidden">
+      <div className="relative h-full rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 active:translate-y-0 active:duration-0 hover:border-brand-200 dark:hover:border-brand-900 overflow-hidden">
         {/* accent strip */}
         <div className="absolute top-0 left-0 h-1 w-full rounded-t-xl bg-linear-to-r from-brand-500 to-info-400" />
 
         <div className="flex items-start justify-between mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-50 dark:bg-brand-950">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 dark:bg-brand-950">
             <Users className="h-5 w-5 text-brand-600 dark:text-brand-400" />
           </div>
           <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-brand-500" />
@@ -48,11 +48,11 @@ function EntidadesCard() {
 function PlanoDeContasCard() {
   return (
     <Link href="/cadastros/plano-de-contas" className="group block h-full">
-      <div className="relative h-full rounded-xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 hover:border-emerald-200 dark:hover:border-emerald-900 overflow-hidden">
+      <div className="relative h-full rounded-2xl border border-border bg-card p-6 shadow-xs transition-all duration-300 hover:-translate-y-1 hover:shadow-lg hover:shadow-black/5 active:translate-y-0 active:duration-0 hover:border-emerald-200 dark:hover:border-emerald-900 overflow-hidden">
         <div className="absolute top-0 left-0 h-1 w-full rounded-t-xl bg-linear-to-r from-emerald-500 to-teal-400" />
 
         <div className="flex items-start justify-between mb-6">
-          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-50 dark:bg-emerald-950">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 dark:bg-emerald-950">
             <LayoutGrid className="h-5 w-5 text-emerald-600 dark:text-emerald-400" />
           </div>
           <ArrowUpRight className="h-4 w-4 text-muted-foreground transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-emerald-500" />
@@ -92,11 +92,11 @@ function PlannedCard({
   bg,
 }: (typeof plannedModules)[0]) {
   return (
-    <div className="h-full rounded-xl border border-border border-dashed bg-card/50 p-5 opacity-60">
+    <div className="h-full rounded-2xl border border-border border-dashed bg-card/50 p-5 opacity-60">
       <div className="flex items-start justify-between mb-4">
         <div
           className={cn(
-            "flex h-9 w-9 items-center justify-center rounded-lg",
+            "flex h-9 w-9 items-center justify-center rounded-xl",
             bg,
           )}
         >
@@ -123,7 +123,7 @@ export default function CadastrosPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Cadastros
         </h1>
         <p className="text-muted-foreground mt-1">

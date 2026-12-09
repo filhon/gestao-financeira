@@ -153,35 +153,36 @@ const COPY = {
 
 const STATUS: Record<
   string,
-  { label: string; receivable?: string; className: string }
+  { label: string; receivable?: string; className: string; dot?: string }
 > = {
   // Rascunho é o estado comum: texto apagado, sem badge (ver StatusBadge).
   draft: { label: "Rascunho", className: "" },
   pending_approval: {
     label: "Pendente",
-    className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    className: "",
+    dot: "bg-amber-500",
   },
   approved: {
     label: "Aprovado",
     receivable: "Ag. Recebimento",
-    className:
-      "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300",
+    className: "",
+    dot: "bg-emerald-500",
   },
   pending_authorization: {
     label: "Ag. Autorização",
-    className:
-      "bg-brand-100 text-brand-800 dark:bg-brand-950/60 dark:text-brand-300",
+    className: "",
+    dot: "bg-brand-400",
   },
   authorized: {
     label: "Autorizado",
-    className:
-      "bg-brand-700 text-white dark:bg-brand-600 dark:text-white",
+    className: "",
+    dot: "bg-primary",
   },
   paid: {
     label: "Pago",
     receivable: "Recebido",
-    className: "bg-info-100 text-info-800 dark:bg-info-950/60 dark:text-info-300",
+    className: "",
+    dot: "bg-info-500",
   },
   rejected: {
     label: "Rejeitado",
@@ -202,8 +203,13 @@ export function StatusBadge({ status, type }: { status: string; type: Kind }) {
       </span>
     );
   }
+  const s = STATUS[status];
   return (
-    <Badge className={cn("font-medium border-0", STATUS[status]?.className)}>
+    <Badge
+      variant="secondary"
+      className={cn("gap-1.5 font-medium", s?.className)}
+    >
+      {s?.dot && <span className={cn("size-1.5 rounded-full", s.dot)} />}
       {statusLabel(status, type)}
     </Badge>
   );
@@ -1397,7 +1403,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         onClick={() => openPanel(t)}
         onFocus={() => setActiveId(t.id)}
         className={cn(
-          "group relative cursor-pointer border-b outline-none transition-colors hover:bg-muted/40",
+          "group relative cursor-pointer border-b outline-none transition-colors hover:bg-muted/50 active:bg-muted active:duration-0",
           selected && "bg-primary/5",
           active && "bg-muted/60 ring-1 ring-inset ring-primary/40",
         )}
@@ -1405,7 +1411,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         {/* Desktop */}
         <div
           className={cn(
-            "hidden md:grid items-center gap-3 px-4 py-2.5 text-sm",
+            "hidden md:grid items-center gap-3 px-4 py-3 text-sm",
             gridCols,
           )}
         >
@@ -1427,7 +1433,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             {dueLabel}
           </div>
           <div className="min-w-0">
-            <p className="truncate font-medium" title={t.description}>
+            <p className="truncate font-semibold" title={t.description}>
               {description}
             </p>
             <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 empty:hidden">
@@ -1559,7 +1565,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
   };
 
   return (
-    <div className="flex flex-col rounded-xl border bg-card">
+    <div className="flex flex-col gap-4">
       {/* ── Abas por situação ─────────────────────────────────────────── */}
       <SituationTabs
         tabs={tabs}
@@ -1574,8 +1580,8 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
       />
 
       {/* ── Busca e filtros secundários ───────────────────────────────── */}
-      <div className="flex flex-wrap items-center gap-2 border-b px-3 py-2.5 md:px-4">
-        <div className="relative min-w-0 flex-1 md:max-w-[280px]">
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-0 flex-1 md:max-w-[300px]">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={searchRef}
@@ -1588,7 +1594,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
                 e.currentTarget.blur();
               }
             }}
-            className="h-10 pl-9 pr-8 md:h-9"
+            className="h-10 rounded-full pl-9 pr-8 shadow-xs"
           />
           {searchTerm && (
             <button
@@ -1601,7 +1607,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             </button>
           )}
         </div>
-        <div className="hidden flex-wrap items-center gap-2 md:flex">
+        <div className="hidden flex-wrap items-center gap-2 md:flex [&_[data-slot=select-trigger]]:h-10 [&_[data-slot=select-trigger]]:rounded-full [&_[data-slot=button]]:h-10">
           {filterControls(false)}
           {activeFilterCount > 0 && (
             <Button
@@ -1620,7 +1626,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
           onClick={() => setMobileFiltersOpen(true)}
           aria-label="Abrir filtros"
           className={cn(
-            "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-md border md:hidden",
+            "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-card shadow-xs active:bg-muted active:duration-0 md:hidden",
             activeFilterCount > 0
               ? "border-primary bg-primary/10 text-primary"
               : "border-input text-muted-foreground",
@@ -1640,11 +1646,13 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         )}
       </div>
 
+      <div className="flex flex-col rounded-2xl border bg-card shadow-xs">
+
       {/* ── Caixa negativo previsto ───────────────────────────────────── */}
       {showProjection && firstNegative && (
         <div
           role="status"
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300"
+          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-t-2xl border-b bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300"
         >
           <AlertTriangle className="h-4 w-4 shrink-0" />
           <span>
@@ -1690,7 +1698,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
       {/* ── Cabeçalho das colunas ─────────────────────────────────────── */}
       <div
         className={cn(
-          "hidden md:grid items-center gap-3 border-b bg-muted/30 px-4 py-2 text-xs font-medium text-muted-foreground",
+          "hidden md:grid items-center gap-3 border-b px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
           gridCols,
           listEmpty && "md:hidden",
         )}
@@ -1799,11 +1807,9 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
                     {/* Mesma grade das linhas: o total cai sob a coluna Valor. */}
                     <div
                       className={cn(
-                        "flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b px-4 py-1.5 text-xs md:grid md:gap-3",
+                        "flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b px-4 py-2.5 text-xs md:grid md:gap-3",
                         gridCols,
-                        negative
-                          ? "bg-red-50 dark:bg-red-950/30"
-                          : "bg-muted/20",
+                        negative && "bg-red-50 dark:bg-red-950/30",
                       )}
                     >
                       <div className="hidden md:flex">
@@ -1824,10 +1830,20 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
                           aria-label={`Selecionar ${g.label}`}
                         />
                       </div>
-                      <span className="font-medium text-foreground md:col-[2/5]">
+                      <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-foreground md:col-[2/5]">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            "size-1.5 rounded-full",
+                            negative ? "bg-red-500" : "bg-foreground/70",
+                          )}
+                        />
                         {g.label}
-                        <span className="ml-1.5 font-normal text-muted-foreground">
-                          {count} {count === 1 ? "conta" : "contas"}
+                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+                          {count}
+                        </span>
+                        <span className="text-xs font-normal text-muted-foreground">
+                          {count === 1 ? "conta" : "contas"}
                           {isPayable && tab !== "future" && drafts > 0 && (
                             <>
                               {" · "}
@@ -1845,7 +1861,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
                           )}
                         </span>
                       </span>
-                      <span className="ml-auto font-financial font-medium tabular-nums text-foreground md:ml-0 md:text-right">
+                      <span className="ml-auto font-financial text-sm font-semibold tabular-nums text-foreground md:ml-0 md:text-right">
                         {formatCurrency(total)}
                       </span>
                       {(corrected !== undefined || g.balance !== undefined) && (
@@ -1889,10 +1905,10 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
 
       {/* ── Rodapé fixo: totais, seleção e ações em lote ──────────────────
           O `sticky` conta a partir do padding da área de rolagem
-          (DashboardShell: pb-6 no desktop, 5.5rem + safe-area no celular);
+          (DashboardShell: pb-8 no desktop, 5.5rem + safe-area no celular);
           o deslocamento negativo encosta a barra na borda (ou no topo da
           barra de navegação do celular), sem linhas passando por baixo. */}
-      <div className="sticky -bottom-4 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-xl border-t bg-card/95 px-4 py-2.5 backdrop-blur-sm md:-bottom-6">
+      <div className="sticky -bottom-4 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-2xl border-t bg-card/95 px-4 py-2.5 backdrop-blur-sm md:-bottom-8">
         {selectedIds.size > 0 ? (
           <>
             <span className="flex items-center gap-1.5 text-sm">
@@ -1985,6 +2001,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             </span>
           </>
         )}
+      </div>
       </div>
 
       {/* ── Painel lateral ────────────────────────────────────────────── */}
@@ -2171,7 +2188,7 @@ function SituationTabs({
     <div
       role="tablist"
       aria-label="Situação das contas"
-      className="flex overflow-x-auto border-b px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-2xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {tabs.map((t, i) => {
         const selected = t.id === shown;
@@ -2192,10 +2209,9 @@ function SituationTabs({
               })
             }
             className={cn(
-              "relative flex shrink-0 flex-col items-start gap-0.5 px-3 py-2.5 text-left transition-colors",
-              "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full",
+              "flex shrink-0 flex-col items-start gap-0.5 rounded-xl px-3.5 py-2 text-left transition-colors active:bg-card/60 active:duration-0",
               selected
-                ? "after:bg-primary"
+                ? "bg-card text-foreground shadow-sm"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -2214,7 +2230,7 @@ function SituationTabs({
                     "rounded-full px-1.5 text-[11px] tabular-nums",
                     late
                       ? "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
-                      : "bg-muted text-muted-foreground",
+                      : "bg-foreground/[0.06] text-muted-foreground",
                   )}
                 >
                   {count}

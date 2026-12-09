@@ -37,7 +37,7 @@ function AdminFeedbacks() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Chamados
         </h1>
         <p className="text-sm text-muted-foreground">
@@ -56,7 +56,7 @@ function AdminFeedbacks() {
           ))}
         </div>
       ) : isError || !feedbacks ? (
-        <div className="rounded-md border p-6 text-center" role="alert">
+        <div className="rounded-2xl border bg-card shadow-xs p-6 text-center" role="alert">
           <p className="mb-3 font-medium">
             Não foi possível carregar os chamados.
           </p>

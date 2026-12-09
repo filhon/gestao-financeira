@@ -62,6 +62,19 @@ Uma plataforma completa de gestão financeira desenvolvida com **Next.js 16**, *
 
 ---
 
+## 🎨 Padrão visual
+
+Mesmo padrão dos apps da suíte Hebron (README do `hebron-suite`, "Padrões de interface"): o vídeo de referência com as fontes da Hebron (Parkinsans nos títulos, Titillium no texto, IBM Plex nos valores) e o azul `#202C85` no lugar do preto como única cor de destaque; laranja, âmbar e vermelho só para o que é urgente ou pede ação. Em tela nova:
+
+- o cinza fica só na moldura (`bg-canvas`, em `src/app/globals.css`); `--background` segue branco porque diálogos, painéis e cabeçalhos fixos o usam;
+- título `text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight`, com a pílula de localização (`Breadcrumbs`) acima;
+- blocos de conteúdo em cartão `rounded-2xl border bg-card shadow-xs`, caixas internas `rounded-xl`;
+- rótulo de seção e cabeçalho de tabela `text-[11px] font-medium uppercase tracking-wider text-muted-foreground` (o `TableHead` base já vem assim), sem fundo cinza no `thead` nem em linha de grupo;
+- ações do topo, busca e selects de filtro em pílula de altura 10 (`h-10 px-4`; busca `h-10 rounded-full pl-9`; selects pelo invólucro `[&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full`);
+- abas e alternâncias como controle segmentado (`rounded-full bg-muted p-1`, ativo `bg-card shadow-sm`; `TabsList` base ou `Segmented`), contadores em pílula `bg-foreground/[0.06]`;
+- situação e papel em chip neutro `bg-muted` com ponto colorido `size-1.5`; só o que pede ação (rejeitado, devolvido, aguardando, sem saldo) fica com fundo tingido;
+- rodapé fixo de lista acompanha o padding do `main` (`-bottom-4 md:-bottom-8`).
+
 ## 🏁 Como Iniciar
 
 ### Pré-requisitos

@@ -1113,7 +1113,7 @@ function Reports() {
       {/* ── Cabeçalho ─────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-3">
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Relatórios
           </h1>
           <Tabs value={kind} onValueChange={(v) => setKind(v as ReportKind)}>
@@ -1180,7 +1180,7 @@ function Reports() {
       {!isAccuracy && (
         <section
           aria-label="Filtros do relatório"
-          className="flex flex-col gap-3 rounded-lg border bg-card p-3"
+          className="flex flex-col gap-3 rounded-2xl border bg-card shadow-xs p-4"
         >
           <div className="flex flex-wrap items-center gap-2">
             <Popover
@@ -1500,7 +1500,7 @@ function Reports() {
 
       {/* ── Relatório ─────────────────────────────────────────────────── */}
       {isAccuracy ? null : loadError ? (
-        <div className="flex flex-col items-center gap-3 rounded-lg border py-16 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card shadow-xs py-16 text-center">
           <AlertCircle className="h-6 w-6 text-muted-foreground" />
           <p className="text-sm">Não foi possível carregar os lançamentos.</p>
           <Button
@@ -1520,7 +1520,7 @@ function Reports() {
           <Skeleton className="h-72 w-full" />
         </div>
       ) : isEmpty ? (
-        <div className="rounded-lg border py-16 text-center">
+        <div className="rounded-2xl border bg-card shadow-xs py-16 text-center">
           <p className="text-sm">
             Nenhum lançamento no período com esses filtros.
           </p>
@@ -1592,7 +1592,7 @@ function Reports() {
             }
             table={
               !hasMatrix ? undefined : matrixError ? (
-                <div className="flex flex-col items-center gap-3 rounded-lg border py-12 text-center">
+                <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card shadow-xs py-12 text-center">
                   <AlertCircle className="h-6 w-6 text-muted-foreground" />
                   <p className="text-sm">
                     Não foi possível carregar os dados da matriz.
@@ -1628,7 +1628,7 @@ function Reports() {
           {current.data?.competenceMissing && (
             <div
               role="status"
-              className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
             >
               <p className="font-medium">Esta DRE pode estar incompleta.</p>
               <p className="mt-1 text-amber-900 dark:text-amber-200">
@@ -1642,7 +1642,7 @@ function Reports() {
           {lowCoverage && (
             <div
               role="status"
-              className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
             >
               <p className="font-medium">
                 Só {formatPercent(dre.coverage)} do movimento do período tem

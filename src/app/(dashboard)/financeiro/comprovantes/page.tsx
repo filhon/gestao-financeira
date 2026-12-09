@@ -1080,7 +1080,7 @@ export default function ComprovantesPage() {
       {/* ── Header ──────────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Comprovantes
           </h1>
           <div className="mt-1 text-sm text-muted-foreground tabular-nums">
@@ -1101,7 +1101,7 @@ export default function ComprovantesPage() {
         <div className="flex shrink-0 gap-2">
           <Button
             variant="outline"
-            size="icon"
+            size="icon-lg"
             onClick={() => {
               refresh();
               invalidateCounts();
@@ -1110,7 +1110,7 @@ export default function ComprovantesPage() {
           >
             <RefreshCw className="h-4 w-4" />
           </Button>
-          <Button variant="outline" className="gap-2" asChild>
+          <Button variant="outline" className="h-10 gap-2 px-4" asChild>
             <Link href="/financeiro/comprovantes/regras">
               <Settings2 className="h-4 w-4" />
               <span className="hidden sm:inline">Regras</span>
@@ -1119,7 +1119,7 @@ export default function ComprovantesPage() {
           {canUpload && (stats?.pendingReview ?? 0) > 0 && (
             <Button
               variant="outline"
-              className="gap-2"
+              className="h-10 gap-2 px-4"
               onClick={() => setAutoConfirmOpen(true)}
               disabled={autoBusy}
             >
@@ -1132,7 +1132,7 @@ export default function ComprovantesPage() {
             </Button>
           )}
           {canUpload && (
-            <Button onClick={() => setUploadOpen(true)} className="gap-2">
+            <Button onClick={() => setUploadOpen(true)} className="h-10 gap-2 px-4">
               {uploadStatus === "processing" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1154,7 +1154,7 @@ export default function ComprovantesPage() {
       </div>
 
       {/* ── Work surface ─────────────────────────────────────────────────── */}
-      <div className="rounded-xl border bg-card">
+      <div className="flex flex-col gap-4">
         <Tabs
           value={batchId ? "" : tab}
           onValueChange={(v) => {
@@ -1162,7 +1162,7 @@ export default function ComprovantesPage() {
             setTab(v as TabKey);
           }}
         >
-          <TabsList className="h-auto w-full justify-start gap-1 overflow-x-auto rounded-none rounded-t-xl border-b bg-transparent px-2 py-0 [scrollbar-width:none]">
+          <TabsList className="max-w-full justify-start overflow-x-auto [scrollbar-width:none]">
             {tabs.map(({ key, label }) => {
               const n = tabCounts[key];
               const urgent = key === "pending" && (n ?? 0) > 0;
@@ -1170,7 +1170,7 @@ export default function ComprovantesPage() {
                 <TabsTrigger
                   key={key}
                   value={key}
-                  className="h-11 flex-none rounded-none border-0 border-b-2 border-transparent px-3 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none dark:data-[state=active]:bg-transparent"
+                  className="flex-none"
                 >
                   {label}
                   {n !== undefined && (
@@ -1179,7 +1179,7 @@ export default function ComprovantesPage() {
                         "rounded-full px-1.5 text-xs tabular-nums",
                         urgent
                           ? "bg-amber-500/15 font-semibold text-amber-800 dark:text-amber-300"
-                          : "text-muted-foreground",
+                          : "bg-foreground/[0.06] text-muted-foreground",
                       )}
                     >
                       {n}
@@ -1191,8 +1191,9 @@ export default function ComprovantesPage() {
           </TabsList>
         </Tabs>
 
+        <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
         {batchId && (
-          <div className="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-4 py-2.5 text-sm">
+          <div className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2.5 text-sm">
             <span>
               Só o último envio
               {resultCount !== undefined &&
@@ -1233,7 +1234,7 @@ export default function ComprovantesPage() {
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 pr-8"
+              className="h-10 rounded-full pl-9 pr-8"
               aria-label="Buscar comprovantes"
             />
             {searchTerm && (
@@ -1260,7 +1261,7 @@ export default function ComprovantesPage() {
             onClick={() => setMobileFiltersOpen(true)}
             aria-label="Filtrar por período"
             className={cn(
-              "flex h-9 w-9 shrink-0 items-center justify-center rounded-md border transition-colors md:hidden",
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-card shadow-xs transition-colors active:bg-muted active:duration-0 md:hidden",
               dateRange?.from
                 ? "border-primary bg-primary/10 text-primary"
                 : "border-input text-muted-foreground",
@@ -1289,7 +1290,7 @@ export default function ComprovantesPage() {
 
         {/* Bulk bar */}
         {selectable && (selected.size > 0 || safeIds.length > 0) && (
-          <div className="flex flex-wrap items-center gap-3 border-b bg-muted/40 px-4 py-2 text-sm">
+          <div className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2.5 text-sm">
             {selected.size > 0 ? (
               <>
                 <span className="font-medium tabular-nums">
@@ -1594,6 +1595,7 @@ export default function ComprovantesPage() {
             </div>
           </>
         )}
+      </div>
       </div>
 
       {/* ── Panels & dialogs ─────────────────────────────────────────────── */}

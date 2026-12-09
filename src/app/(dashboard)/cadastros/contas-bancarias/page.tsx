@@ -106,7 +106,7 @@ export default function BankAccountsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Contas Bancárias
           </h1>
           {!isEmpty && !isLoading && (
@@ -131,7 +131,7 @@ export default function BankAccountsPage() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-lg border divide-y">
+        <div className="rounded-2xl border bg-card shadow-xs divide-y">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex items-center gap-4 px-4 py-3">
               <Skeleton className="h-4 w-48" />
@@ -140,7 +140,7 @@ export default function BankAccountsPage() {
           ))}
         </div>
       ) : isEmpty ? (
-        <div className="rounded-lg border px-6 py-12 text-center">
+        <div className="rounded-2xl border bg-card shadow-xs px-6 py-12 text-center">
           <Landmark className="mx-auto h-8 w-8 text-muted-foreground" />
           <h2 className="mt-3 font-semibold">Nenhuma conta cadastrada</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -159,11 +159,11 @@ export default function BankAccountsPage() {
           )}
         </div>
       ) : (
-        <div className="rounded-lg border overflow-hidden">
+        <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
           <div
             className={cn(
               COLS,
-              "hidden md:grid px-4 py-2.5 border-b bg-muted/40 text-xs font-medium uppercase tracking-wide text-muted-foreground",
+              "hidden md:grid px-4 py-2.5 border-b text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
             )}
           >
             <span>Conta</span>

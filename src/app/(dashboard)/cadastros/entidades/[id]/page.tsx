@@ -472,7 +472,7 @@ export default function EntityPage() {
           </Button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+              <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
                 {entity.name}
               </h1>
               <CategoryBadge category={entity.category} />
@@ -498,7 +498,7 @@ export default function EntityPage() {
 
         <div className="flex shrink-0 flex-wrap gap-2">
           {kinds.filter(canCreate).map((k) => (
-            <Button key={k} size="sm" className="h-9" asChild>
+            <Button key={k} className="h-10 px-4" asChild>
               <Link href={newTransactionHref(k)}>
                 <Plus className="h-4 w-4" />
                 Conta {k === "payable" ? "a pagar" : "a receber"}
@@ -508,9 +508,8 @@ export default function EntityPage() {
           {canManageEntities && (
             <>
               <Button
-                size="sm"
                 variant="outline"
-                className="h-9"
+                className="h-10 px-4"
                 onClick={() => setEditOpen(true)}
               >
                 <Pencil className="h-4 w-4" /> Editar
@@ -547,7 +546,7 @@ export default function EntityPage() {
 
       {/* ── Troca bancária pendente ── */}
       {pending && (
-        <section className="rounded-lg border border-amber-300 bg-amber-50/60 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+        <section className="rounded-2xl border border-amber-300 bg-amber-50/60 p-4 dark:border-amber-900 dark:bg-amber-950/30">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-200">
@@ -654,7 +653,7 @@ export default function EntityPage() {
             {txQuery.isLoading ? (
               <Skeleton className="h-24 w-full" />
             ) : txQuery.isError ? (
-              <div className="flex items-center justify-between rounded-lg border p-4 text-sm">
+              <div className="flex items-center justify-between rounded-2xl border bg-card shadow-xs p-4 text-sm">
                 <span className="text-destructive">
                   Não foi possível carregar os lançamentos.
                 </span>
@@ -667,9 +666,9 @@ export default function EntityPage() {
                 </Button>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-lg border">
+              <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
                 <table className="w-full text-sm">
-                  <thead className="bg-muted/40 text-xs text-muted-foreground">
+                  <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
                     <tr>
                       <th className="px-4 py-2 text-left font-medium">
                         <span className="sr-only">Tipo</span>
@@ -750,7 +749,7 @@ export default function EntityPage() {
           </section>
 
           {/* ── Movimento mensal ── */}
-          <section className="rounded-lg border p-4">
+          <section className="rounded-2xl border bg-card shadow-xs p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold">Movimento por mês</h2>
@@ -867,7 +866,7 @@ export default function EntityPage() {
           </section>
 
           {/* ── Lançamentos ── */}
-          <section className="rounded-lg border">
+          <section className="rounded-2xl border bg-card shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
               <h2 className="text-sm font-semibold">
                 Lançamentos
@@ -916,7 +915,7 @@ export default function EntityPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-xs text-muted-foreground">
+                    <tr className="border-b text-[11px] uppercase tracking-wider text-muted-foreground">
                       <th className="px-4 py-2 text-left font-medium">
                         {listTab === "paid" ? "Pagamento" : "Vencimento"}
                       </th>
@@ -1005,7 +1004,7 @@ export default function EntityPage() {
         </div>
 
         {/* ── Cadastro ── */}
-        <aside className="h-fit rounded-lg border px-4 xl:sticky xl:top-4">
+        <aside className="h-fit rounded-2xl border bg-card shadow-xs px-4 xl:sticky xl:top-4">
           <Panel
             title="Dados de pagamento"
             action={

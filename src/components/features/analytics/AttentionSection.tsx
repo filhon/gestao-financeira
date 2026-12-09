@@ -112,7 +112,7 @@ export function AttentionSection({
     <section
       id="atencao"
       aria-labelledby="atencao-title"
-      className="scroll-mt-24"
+      className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-xs md:p-6"
     >
       <h2
         id="atencao-title"

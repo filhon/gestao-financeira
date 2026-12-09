@@ -263,8 +263,6 @@ export default function PaymentBatchesPage() {
           : null;
   const colCount =
     5 + (showSelect ? 1 : 0) + (showStatus ? 1 : 0) + (stepHeader ? 1 : 0);
-  const TH = "text-xs font-medium text-muted-foreground";
-
   const onTabKey = (e: KeyboardEvent) => {
     const i = TABS.findIndex((t) => t.id === tab);
     const target = (
@@ -339,15 +337,15 @@ export default function PaymentBatchesPage() {
   return (
     <div className="space-y-4 md:space-y-6">
       {/* ── Cabeçalho ──────────────────────────────────────────────────── */}
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+      <div className="flex items-end justify-between gap-2">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Lotes de Pagamento
         </h1>
 
         {canManageBatches && (
           <ResponsiveModal open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <ResponsiveModalTrigger asChild>
-              <Button size="sm" className="h-9">
+              <Button className="h-10 px-4">
                 <Plus className="h-4 w-4" />
                 <span className="ml-2 hidden sm:inline">Novo lote</span>
                 <span className="sr-only sm:hidden">Novo lote</span>
@@ -424,13 +422,13 @@ export default function PaymentBatchesPage() {
         )}
       </div>
 
-      <div className="rounded-xl border bg-card">
+      <div className="flex flex-col gap-4">
         {/* ── Abas: de quem é a vez, com contagem e total ──────────────── */}
         <div
           role="tablist"
           aria-label="Lotes por responsável"
           onKeyDown={onTabKey}
-          className="flex overflow-x-auto border-b px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-2xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TABS.map((t) => {
             const selected = t.id === tab;
@@ -451,11 +449,10 @@ export default function PaymentBatchesPage() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => changeTab(t.id)}
                 className={cn(
-                  "relative flex shrink-0 flex-col items-start gap-0.5 px-3 py-2.5 text-left transition-colors",
-                  "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full",
-                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset rounded-md",
+                  "flex shrink-0 flex-col items-start gap-0.5 rounded-xl px-3.5 py-2 text-left transition-colors active:duration-0",
+                  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   selected
-                    ? "after:bg-primary"
+                    ? "bg-card text-foreground shadow-sm"
                     : empty
                       ? "text-muted-foreground/70 hover:text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -471,7 +468,7 @@ export default function PaymentBatchesPage() {
                     <span
                       className={cn(
                         "rounded-full px-1.5 text-xs tabular-nums",
-                        !empty && "bg-muted text-foreground",
+                        !empty && "bg-foreground/[0.06] text-foreground",
                       )}
                     >
                       {totals.count}
@@ -501,10 +498,11 @@ export default function PaymentBatchesPage() {
           role="tabpanel"
           id="batch-panel"
           aria-labelledby={`batch-tab-${tab}`}
+          className="overflow-hidden rounded-2xl border bg-card shadow-xs"
         >
           {/* ── Ação em massa ─────────────────────────────────────────── */}
           {selectedRows.length > 0 && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/40 px-4 py-2">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted px-4 py-2.5">
               <span className="text-sm">
                 <span className="font-medium">
                   {plural(
@@ -641,18 +639,12 @@ export default function PaymentBatchesPage() {
                       />
                     </TableHead>
                   )}
-                  <TableHead className={TH}>Lote</TableHead>
-                  <TableHead className={TH}>Vencimento</TableHead>
-                  {showStatus && <TableHead className={TH}>Status</TableHead>}
-                  {stepHeader && (
-                    <TableHead className={TH}>{stepHeader}</TableHead>
-                  )}
-                  <TableHead className={cn(TH, "text-right")}>
-                    Transações
-                  </TableHead>
-                  <TableHead className={cn(TH, "text-right")}>
-                    Valor total
-                  </TableHead>
+                  <TableHead>Lote</TableHead>
+                  <TableHead>Vencimento</TableHead>
+                  {showStatus && <TableHead>Status</TableHead>}
+                  {stepHeader && <TableHead>{stepHeader}</TableHead>}
+                  <TableHead className="text-right">Transações</TableHead>
+                  <TableHead className="text-right">Valor total</TableHead>
                   <TableHead className="w-px text-right">
                     <span className="sr-only">Ações</span>
                   </TableHead>

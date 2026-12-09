@@ -40,13 +40,22 @@ export const feedbackStatusLabel = (
     ? "Aguardando você"
     : STATUS_LABEL[status];
 
+// Chip neutro com ponto colorido; só "aguardando usuário" pede ação e fica tingido.
 export const FEEDBACK_STATUS_CLASS: Record<FeedbackStatus, string> = {
-  pending: "bg-muted text-foreground",
-  in_review: "bg-info-100 text-info-800 dark:bg-info-900 dark:text-info-200",
+  pending: "",
+  in_review: "",
   waiting_user:
     "bg-amber-100 text-amber-900 dark:bg-amber-900 dark:text-amber-100",
-  resolved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-  wont_fix: "bg-muted text-muted-foreground",
+  resolved: "",
+  wont_fix: "text-muted-foreground",
+};
+
+export const FEEDBACK_STATUS_DOT: Record<FeedbackStatus, string> = {
+  pending: "bg-muted-foreground/50",
+  in_review: "bg-info-500",
+  waiting_user: "bg-amber-500",
+  resolved: "bg-emerald-500",
+  wont_fix: "bg-muted-foreground/30",
 };
 
 /** Só para chamados antigos, que perguntavam a função relacionada. */

@@ -2,11 +2,12 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ChevronRight, Home } from "lucide-react";
 import { Fragment } from "react";
 
 // Map of paths to display names
 const pathNames: Record<string, string> = {
+  dashboard: "Início",
+  analise: "Análise",
   financeiro: "Financeiro",
   "contas-pagar": "Contas a Pagar",
   "contas-receber": "Contas a Receber",
@@ -31,47 +32,66 @@ const pathNames: Record<string, string> = {
   perfil: "Perfil",
   "documentos-legais": "Documentos Legais",
   feedbacks: "Chamados",
+  feedback: "Meus chamados",
+  sistema: "Sistema",
+  "api-keys": "Chaves de API",
+  manual: "Manual",
+  roadmap: "Roadmap",
 };
 
 /**
- * Só o caminho até a tela: onde ela está é o h1 dela. Por isso o último
- * segmento (inclusive o id de um registro) nunca aparece, e telas de primeiro
- * nível não têm breadcrumb.
+ * Pílula no topo da tela: "Financeiro / seção / tela". A tela atual só entra
+ * quando tem nome conhecido; id de registro nunca vira migalha.
  */
 export function Breadcrumbs() {
   const pathname = usePathname();
-  const ancestors = pathname.split("/").filter(Boolean).slice(0, -1);
-
-  if (ancestors.length === 0) return null;
+  const segments = pathname.split("/").filter(Boolean);
+  const last = segments.length - 1;
+  // "financeiro" no meio do caminho repetiria o nome do app, que abre a pílula.
+  const crumbs = segments
+    .map((segment, i) => ({ segment, i }))
+    .filter(({ segment, i }) =>
+      i < last ? segment !== "financeiro" : !!pathNames[segment],
+    );
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-1.5">
-      <ol className="flex items-center gap-1 text-sm text-muted-foreground">
+    <nav aria-label="Breadcrumb" className="mb-6">
+      <ol className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3.5 py-1 text-sm text-muted-foreground shadow-xs">
         <li>
           <Link
             href="/dashboard"
-            aria-label="Início"
-            className="flex items-center hover:text-foreground transition-colors"
+            className="transition-colors hover:text-foreground active:opacity-60 active:duration-0"
           >
-            <Home className="h-4 w-4" />
+            Financeiro
           </Link>
         </li>
-        {ancestors.map((segment, index) => (
-          <Fragment key={segment}>
-            <li aria-hidden>
-              <ChevronRight className="h-4 w-4" />
-            </li>
-            <li>
-              <Link
-                href={"/" + ancestors.slice(0, index + 1).join("/")}
-                className="hover:text-foreground transition-colors"
-              >
-                {pathNames[segment] ||
-                  segment.charAt(0).toUpperCase() + segment.slice(1)}
-              </Link>
-            </li>
-          </Fragment>
-        ))}
+        {crumbs.map(({ segment, i }) => {
+          const name =
+            pathNames[segment] ||
+            segment.charAt(0).toUpperCase() + segment.slice(1);
+          const isCurrent = i === last;
+          return (
+            <Fragment key={segment}>
+              <li aria-hidden className="text-muted-foreground/50">
+                /
+              </li>
+              <li>
+                {isCurrent ? (
+                  <span aria-current="page" className="font-medium text-foreground">
+                    {name}
+                  </span>
+                ) : (
+                  <Link
+                    href={"/" + segments.slice(0, i + 1).join("/")}
+                    className="transition-colors hover:text-foreground active:opacity-60 active:duration-0"
+                  >
+                    {name}
+                  </Link>
+                )}
+              </li>
+            </Fragment>
+          );
+        })}
       </ol>
     </nav>
   );

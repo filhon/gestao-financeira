@@ -133,14 +133,23 @@ function ActionBadge({ action }: { action: string }) {
   return (
     <span
       className={cn(
-        "inline-flex items-center rounded-md border px-1.5 py-0.5 text-xs font-medium whitespace-nowrap",
-        POSITIVE.has(action)
-          ? "border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-300"
-          : NEGATIVE.has(action)
-            ? "border-red-200 bg-red-50 text-red-800 dark:border-red-900 dark:bg-red-950/50 dark:text-red-300"
-            : "border-border bg-transparent text-foreground",
+        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+        NEGATIVE.has(action)
+          ? "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
+          : "bg-muted text-foreground/80",
       )}
     >
+      <span
+        aria-hidden
+        className={cn(
+          "size-1.5 shrink-0 rounded-full",
+          POSITIVE.has(action)
+            ? "bg-emerald-500"
+            : NEGATIVE.has(action)
+              ? "bg-red-500"
+              : "bg-muted-foreground/50",
+        )}
+      />
       {ACTION_NOUNS[action] ?? action}
     </span>
   );
@@ -513,7 +522,7 @@ function AuditLogsContent() {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div className="flex items-center gap-3">
           <div>
-            <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+            <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
               Logs de Auditoria
             </h1>
             <p className="text-sm text-muted-foreground">
@@ -532,7 +541,7 @@ function AuditLogsContent() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-9 w-9"
+            className="h-10 w-10"
             title="Atualizar"
             aria-label="Atualizar"
             onClick={() => {
@@ -544,6 +553,7 @@ function AuditLogsContent() {
           </Button>
           <Button
             variant="outline"
+            className="h-10 px-4"
             onClick={handleExport}
             disabled={isExporting || total === 0}
           >
@@ -558,7 +568,7 @@ function AuditLogsContent() {
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
         <Select
           value={params.view || "none"}
           onValueChange={(v) => setParams({ view: v === "none" ? "" : v })}
@@ -596,7 +606,7 @@ function AuditLogsContent() {
           <div className="flex items-center gap-1.5">
             <Input
               type="date"
-              className="w-40"
+              className="h-10 w-40 rounded-full"
               aria-label="De"
               value={params.from}
               max={params.to || undefined}
@@ -605,7 +615,7 @@ function AuditLogsContent() {
             <span className="text-sm text-muted-foreground">até</span>
             <Input
               type="date"
-              className="w-40"
+              className="h-10 w-40 rounded-full"
               aria-label="Até"
               value={params.to}
               min={params.from || undefined}
@@ -667,12 +677,12 @@ function AuditLogsContent() {
         </Select>
 
         {params.record && (
-          <span className="inline-flex items-center gap-1 rounded-md border bg-muted/50 py-1 pl-2.5 pr-1 text-sm">
+          <span className="inline-flex items-center gap-1 rounded-full border bg-card py-1.5 pl-3 pr-1.5 text-sm shadow-xs">
             <History className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="max-w-64 truncate">{recordLabel}</span>
             <button
               type="button"
-              className="rounded p-0.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
+              className="rounded-full p-0.5 hover:bg-muted focus-visible:outline-2 focus-visible:outline-ring"
               aria-label="Remover filtro de registro"
               onClick={() => setParams({ record: "" })}
             >
@@ -701,7 +711,7 @@ function AuditLogsContent() {
         </p>
       )}
 
-      <div className="rounded-xl border bg-card">
+      <div className="rounded-2xl border bg-card shadow-xs">
         <table className="w-full table-fixed">
           <colgroup>
             <col className="w-20" />
@@ -712,12 +722,12 @@ function AuditLogsContent() {
             <col className="w-24" />
           </colgroup>
           <thead>
-            <tr className="border-b text-left text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-              <th className="py-3 pl-4 pr-3 font-semibold">Hora</th>
-              <th className="py-3 pr-3 font-semibold">Quem</th>
-              <th className="py-3 pr-3 font-semibold">Ação</th>
-              <th className="py-3 pr-3 font-semibold">Registro</th>
-              <th className="py-3 pr-3 font-semibold">O que mudou</th>
+            <tr className="border-b text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+              <th className="py-3 pl-4 pr-3 font-medium">Hora</th>
+              <th className="py-3 pr-3 font-medium">Quem</th>
+              <th className="py-3 pr-3 font-medium">Ação</th>
+              <th className="py-3 pr-3 font-medium">Registro</th>
+              <th className="py-3 pr-3 font-medium">O que mudou</th>
               <th className="py-3 pr-4">
                 <span className="sr-only">Ações</span>
               </th>
@@ -766,10 +776,10 @@ function AuditLogsContent() {
               items.map((item) => {
                 if (item.kind === "day") {
                   return (
-                    <tr key={item.key} className="border-b bg-muted/40">
+                    <tr key={item.key} className="border-b">
                       <td
                         colSpan={6}
-                        className="py-1.5 pl-4 text-xs font-semibold capitalize text-muted-foreground"
+                        className="pb-2 pl-4 pt-5 text-sm font-semibold capitalize text-foreground"
                       >
                         {item.label}
                       </td>

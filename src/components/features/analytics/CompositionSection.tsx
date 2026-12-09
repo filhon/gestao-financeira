@@ -262,7 +262,7 @@ export function CompositionSection({ report }: { report: AnalyticsReport }) {
             }}
           >
             <SelectTrigger
-              className="h-8 w-[260px] text-xs"
+              className="h-8 w-[260px] rounded-full text-xs"
               aria-label="Filtrar por conta ou centro"
             >
               <SelectValue placeholder="Filtrar por…" />

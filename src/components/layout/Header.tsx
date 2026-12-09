@@ -86,7 +86,7 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-14 items-center justify-between border-b bg-card px-4 md:px-5 gap-3">
+    <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:border-b-0 md:bg-canvas md:px-8 gap-3">
       {/* Mobile: Compact logo | Desktop: Search bar */}
       <div className="flex items-center gap-2 md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -96,14 +96,14 @@ export function Header() {
 
       <button
         type="button"
-        className="hidden md:flex w-72 items-center gap-2 px-2.5 py-1.5 rounded-md border bg-muted/40 cursor-pointer hover:bg-muted/70 hover:border-border/80 transition-colors group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="hidden md:flex w-80 items-center gap-2 px-3.5 py-2 rounded-full border bg-card shadow-xs cursor-pointer hover:border-foreground/15 active:bg-muted active:duration-0 transition-colors group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
         onClick={openSearch}
       >
         <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
         <span className="flex-1 text-left text-sm text-muted-foreground/70">
           Buscar ou ir para…
         </span>
-        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded border border-border/60 bg-background px-1.5 font-mono text-[10px] font-medium text-muted-foreground/60 sm:flex">
+        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded-full border border-border/60 bg-muted px-2 font-mono text-[10px] font-medium text-muted-foreground/60 sm:flex">
           {isMac ? "⌘K" : "Ctrl+K"}
         </kbd>
       </button>

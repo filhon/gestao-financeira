@@ -525,7 +525,7 @@ export default function EntitiesPage() {
       {/* Header */}
       <div className="flex flex-wrap items-start justify-between gap-2 md:items-center">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Entidades
           </h1>
           {isLoading ? (
@@ -552,8 +552,7 @@ export default function EntitiesPage() {
         <div className="flex shrink-0 gap-2">
           <Button
             variant="outline"
-            size="sm"
-            className="h-9"
+            className="h-10 px-4"
             onClick={() => handleExport(sortedRows)}
             loading={exporting}
             disabled={isLoading || sortedRows.length === 0}
@@ -562,7 +561,7 @@ export default function EntitiesPage() {
             <span className="ml-2 hidden sm:inline">Exportar</span>
           </Button>
           {canManageEntities && (
-            <Button size="sm" className="h-9" onClick={openCreate}>
+            <Button className="h-10 px-4" onClick={openCreate}>
               <Plus className="h-4 w-4" />
               <span className="ml-2 hidden sm:inline">Nova entidade</span>
             </Button>
@@ -573,7 +572,7 @@ export default function EntitiesPage() {
       {canApproveBankChanges &&
         pendingBank.length > 0 &&
         filter !== "pending_bank" && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             <p className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               {pendingBank.length === 1
@@ -604,7 +603,7 @@ export default function EntitiesPage() {
                 placeholder="Nome, nome fantasia ou CNPJ/CPF"
                 value={searchTerm}
                 onChange={(e) => handleSearch(e.target.value)}
-                className="h-10 pl-9 pr-8 md:h-9"
+                className="h-10 rounded-full pl-9 pr-8"
                 aria-label="Buscar entidades"
               />
               {searchTerm && (

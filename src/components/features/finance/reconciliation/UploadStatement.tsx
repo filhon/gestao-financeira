@@ -270,7 +270,7 @@ export function UploadStatement({
         if (file) processFile(file);
       }}
       className={cn(
-        "rounded-lg border border-dashed px-6 py-10 transition-colors",
+        "rounded-2xl border border-dashed bg-card px-6 py-10 transition-colors",
         isDragging ? "border-primary bg-primary/5" : "border-border",
       )}
     >

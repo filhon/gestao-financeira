@@ -224,7 +224,7 @@ export default function FinanceiroPage() {
     <div className="space-y-8">
       {/* Header */}
       <div>
-        <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
           Financeiro
         </h1>
         <p className="text-muted-foreground mt-1">

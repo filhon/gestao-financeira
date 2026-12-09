@@ -80,11 +80,13 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-24 border-t pt-8"
+      className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-xs md:p-6"
     >
       <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-3xl">
-          <p className="text-xs font-medium text-muted-foreground">{kicker}</p>
+          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+            {kicker}
+          </p>
           <h2
             id={`${id}-title`}
             className="mt-1 text-lg font-semibold tracking-tight text-balance md:text-xl"
@@ -155,7 +157,7 @@ export function ChartFrame({
           type="button"
           variant="ghost"
           size="sm"
-          className="h-7 px-2 text-xs text-muted-foreground"
+          className="h-7 px-2.5 text-xs text-muted-foreground"
           aria-pressed={asTable}
           onClick={() => setAsTable((v) => !v)}
         >
@@ -168,16 +170,16 @@ export function ChartFrame({
         </Button>
       </div>
       {asTable ? (
-        <div className="max-h-[420px] overflow-auto rounded-md border">
+        <div className="max-h-[420px] overflow-auto rounded-xl border">
           <table className="w-full text-sm">
-            <thead className="sticky top-0 bg-muted/80 backdrop-blur">
+            <thead className="sticky top-0 bg-card">
               <tr>
                 {table.columns.map((c, i) => (
                   <th
                     key={c}
                     scope="col"
                     className={cn(
-                      "px-3 py-2 text-xs font-medium text-muted-foreground",
+                      "px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
                       numeric.includes(i) ? "text-right" : "text-left",
                     )}
                   >
@@ -261,7 +263,7 @@ export function TooltipBox({
   footer?: ReactNode;
 }) {
   return (
-    <div className="min-w-48 rounded-lg border bg-popover p-3 text-popover-foreground shadow-md">
+    <div className="min-w-48 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md">
       <p className="mb-2 text-sm font-medium">{title}</p>
       <div className="space-y-1">
         {rows.map((r) => (
@@ -381,7 +383,7 @@ export function RankedBars({
                 type="button"
                 onClick={it.onClick}
                 aria-label={it.actionLabel}
-                className="block w-full rounded-md px-2 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="block w-full rounded-lg px-2 py-2.5 text-left transition-colors hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 {body}
               </button>

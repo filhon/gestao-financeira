@@ -58,9 +58,9 @@ export function RestrictedFunds({
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
             <table className="w-full text-sm">
-              <thead className="bg-muted">
+              <thead>
                 <tr className="border-b text-left">
                   <th scope="col" className={cn(TH, "min-w-[14rem]")}>
                     Recurso e doador

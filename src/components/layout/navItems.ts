@@ -98,6 +98,20 @@ export const NAV: NavEntry[] = [
     visible: (p) => p.canViewReceivables,
     shortcut: "r",
   },
+  // Antes dos grupos: no menu, item solto depois de um grupo parece dele.
+  {
+    title: "Análise",
+    href: "/analise",
+    icon: ChartSpline,
+    visible: (p) => p.canViewAnalytics,
+    shortcut: "a",
+  },
+  {
+    title: "Relatórios",
+    href: "/relatorios",
+    icon: ChartColumn,
+    visible: (p) => p.canViewReports,
+  },
   {
     title: "Rotinas",
     icon: CalendarClock,
@@ -168,19 +182,6 @@ export const NAV: NavEntry[] = [
         visible: (p) => p.canViewBankAccounts,
       },
     ],
-  },
-  {
-    title: "Análise",
-    href: "/analise",
-    icon: ChartSpline,
-    visible: (p) => p.canViewAnalytics,
-    shortcut: "a",
-  },
-  {
-    title: "Relatórios",
-    href: "/relatorios",
-    icon: ChartColumn,
-    visible: (p) => p.canViewReports,
   },
   {
     title: "Configurações",

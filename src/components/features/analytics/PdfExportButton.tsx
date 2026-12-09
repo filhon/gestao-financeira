@@ -146,8 +146,7 @@ export function PdfExportButton({
   return (
     <Button
       variant="outline"
-      size="sm"
-      className="h-8 text-xs"
+      className="h-10 px-4"
       onClick={run}
       disabled={busy || accounts.isLoading}
       aria-live="polite"

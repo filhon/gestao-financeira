@@ -376,7 +376,7 @@ export default function ChartOfAccountsPage() {
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-start md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Plano de Contas
           </h1>
           {hasPlan && (
@@ -481,7 +481,7 @@ export default function ChartOfAccountsPage() {
       {isError ? (
         <div
           role="alert"
-          className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-6 text-sm"
+          className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-6 text-sm"
         >
           <p className="font-medium">
             Não foi possível carregar o plano de contas.
@@ -499,7 +499,7 @@ export default function ChartOfAccountsPage() {
           </Button>
         </div>
       ) : isPending ? (
-        <div className="rounded-lg border bg-background">
+        <div className="rounded-2xl border bg-card shadow-xs">
           <div className="h-[53px] border-b" />
           {Array.from({ length: 10 }).map((_, i) => (
             <div
@@ -524,7 +524,7 @@ export default function ChartOfAccountsPage() {
           onCreate={() => openPanel(null, null)}
         />
       ) : hasPlan ? (
-        <div className="rounded-lg border bg-background">
+        <div className="rounded-2xl border bg-card shadow-xs">
           {/* Filtros */}
           <div className="flex flex-col lg:flex-row lg:items-center gap-3 p-3 border-b">
             <div className="relative flex-1">
@@ -951,7 +951,7 @@ function EmptyChart({
   onCreate: () => void;
 }) {
   return (
-    <div className="rounded-lg border bg-background py-10 px-6">
+    <div className="rounded-2xl border bg-card shadow-xs py-10 px-6">
       <div className="flex flex-col items-center text-center max-w-xl mx-auto">
         <ListTree className="h-8 w-8 text-muted-foreground mb-3" aria-hidden />
         <h2 className="text-lg font-semibold">
@@ -972,7 +972,7 @@ function EmptyChart({
               key={key}
               type="button"
               onClick={() => onModel(key)}
-              className="text-left rounded-lg border p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-left rounded-2xl border bg-card shadow-xs p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
                 Começar com um modelo
@@ -989,7 +989,7 @@ function EmptyChart({
           <button
             type="button"
             onClick={onImport}
-            className="text-left rounded-lg border p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-left rounded-2xl border bg-card shadow-xs p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <p className="font-semibold flex items-center gap-2">
               <Upload className="h-4 w-4" /> Importar planilha
@@ -1002,7 +1002,7 @@ function EmptyChart({
           <button
             type="button"
             onClick={onCreate}
-            className="text-left rounded-lg border p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-left rounded-2xl border bg-card shadow-xs p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <p className="font-semibold flex items-center gap-2">
               <Plus className="h-4 w-4" /> Criar do zero

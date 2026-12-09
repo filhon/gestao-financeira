@@ -126,7 +126,7 @@ export default function LegalDocumentsSettingsPage() {
         style={{ animationFillMode: "both" }}
       >
         <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Documentos Legais
           </h1>
           <p className="text-sm text-muted-foreground">
@@ -172,14 +172,14 @@ export default function LegalDocumentsSettingsPage() {
                   </div>
 
                   {/* View mode toggle */}
-                  <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5 shrink-0">
+                  <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
                     <Button
                       variant="ghost"
                       size="sm"
                       className={cn(
-                        "h-7 gap-1.5 px-2.5 text-xs transition-all",
+                        "h-7 gap-1.5 rounded-full px-3 text-xs text-muted-foreground transition-all",
                         viewMode === "edit" &&
-                          "bg-background shadow-sm text-foreground",
+                          "bg-card text-foreground shadow-sm hover:bg-card",
                       )}
                       onClick={() => setViewMode("edit")}
                     >
@@ -190,9 +190,9 @@ export default function LegalDocumentsSettingsPage() {
                       variant="ghost"
                       size="sm"
                       className={cn(
-                        "h-7 gap-1.5 px-2.5 text-xs transition-all",
+                        "h-7 gap-1.5 rounded-full px-3 text-xs text-muted-foreground transition-all",
                         viewMode === "preview" &&
-                          "bg-background shadow-sm text-foreground",
+                          "bg-card text-foreground shadow-sm hover:bg-card",
                       )}
                       onClick={() => setViewMode("preview")}
                     >
@@ -211,7 +211,7 @@ export default function LegalDocumentsSettingsPage() {
                 ) : viewMode === "edit" ? (
                   <div className="space-y-2">
                     {/* Markdown toolbar */}
-                    <div className="flex flex-wrap items-center gap-0.5 rounded-md border bg-muted/20 px-1 py-1">
+                    <div className="flex flex-wrap items-center gap-0.5 rounded-xl border bg-muted/40 px-1 py-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -299,7 +299,7 @@ export default function LegalDocumentsSettingsPage() {
                   </div>
                 ) : (
                   /* Preview pane */
-                  <div className="min-h-[500px] rounded-md border bg-muted/10 px-6 py-5">
+                  <div className="min-h-[500px] rounded-xl border bg-card px-6 py-5">
                     {content.trim() ? (
                       <div className="prose prose-sm dark:prose-invert max-w-none">
                         {content.split("\n").map((line, i) => {

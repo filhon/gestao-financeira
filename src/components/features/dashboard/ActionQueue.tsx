@@ -57,7 +57,7 @@ function TransactionRow({
       onClick={() => openTransaction(t)}
       className={cn(
         txCols,
-        "w-full px-4 py-2 text-left transition-colors hover:bg-muted/50 focus-visible:ring-inset",
+        "w-full px-4 py-2.5 text-left transition-colors hover:bg-muted/50 active:bg-muted active:duration-0 focus-visible:ring-inset",
         focusRing,
       )}
     >
@@ -102,7 +102,7 @@ function GroupedRows({
       <div
         className={cn(
           groupCols,
-          "hidden border-b px-4 py-1.5 text-xs text-muted-foreground @3xl:grid",
+          "hidden border-b px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground @3xl:grid",
         )}
         aria-hidden
       >
@@ -122,7 +122,7 @@ function GroupedRows({
                 <summary
                   className={cn(
                     groupCols,
-                    "cursor-pointer list-none px-4 py-2 transition-colors hover:bg-muted/50 focus-visible:ring-inset [&::-webkit-details-marker]:hidden",
+                    "cursor-pointer list-none px-4 py-2.5 transition-colors hover:bg-muted/50 active:bg-muted active:duration-0 focus-visible:ring-inset [&::-webkit-details-marker]:hidden",
                     focusRing,
                   )}
                 >
@@ -215,21 +215,28 @@ function Section({
   const hidden = section.count - section.items.length;
 
   return (
-    <div className="@container flex flex-col rounded-xl border bg-card">
-      <div className="flex items-baseline justify-between gap-3 border-b px-4 py-3">
+    <div className="@container flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
+      <div className="flex items-center justify-between gap-3 border-b px-4 py-3.5">
         <div className="min-w-0">
-          <h3 className={cn("text-sm font-semibold", toneText[section.tone])}>
-            {section.label}{" "}
-            <span className="font-financial">({section.count})</span>
+          <h3
+            className={cn(
+              "flex items-center gap-2 text-sm font-semibold",
+              toneText[section.tone],
+            )}
+          >
+            {section.label}
+            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+              {section.count}
+            </span>
           </h3>
-          <p className="text-xs text-muted-foreground font-financial">
+          <p className="mt-0.5 text-xs text-muted-foreground font-financial">
             {formatCurrency(section.total)}
           </p>
         </div>
         <Link
           href={section.href}
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded text-xs font-medium text-muted-foreground hover:text-foreground",
+            "inline-flex shrink-0 items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs hover:text-foreground active:bg-muted active:duration-0",
             focusRing,
           )}
         >
@@ -279,7 +286,7 @@ export function ActionQueue({
 
   if (open.length === 0) {
     return (
-      <p className="flex items-center gap-2 rounded-xl border bg-card px-4 py-3 text-sm text-muted-foreground">
+      <p className="flex items-center gap-2 rounded-2xl border bg-card px-4 py-3.5 text-sm text-muted-foreground shadow-xs">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
         Nada vencido, nada vencendo hoje e nenhuma conta esperando sua ação.
       </p>

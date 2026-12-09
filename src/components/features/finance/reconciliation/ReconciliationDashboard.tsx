@@ -2198,16 +2198,16 @@ export function ReconciliationDashboard() {
   }, [activeId]);
 
   const header = (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-        Conciliação Bancária
+    <div className="flex flex-wrap items-end justify-between gap-3">
+      <div className="min-w-0">
+        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
+          Conciliação Bancária
+        </h1>
         {/* Com várias contas, a faixa de contas diz qual está aberta. */}
         {account && activeAccounts.length === 1 && (
-          <span className="ml-2 text-base font-normal text-muted-foreground">
-            · {account.name}
-          </span>
+          <p className="mt-1 truncate text-muted-foreground">{account.name}</p>
         )}
-      </h1>
+      </div>
       {account && (
         <div className="flex flex-wrap items-center gap-2">
           {/* Aplicação não tem extrato nem título: o movimento vem da conta corrente. */}
@@ -2225,8 +2225,7 @@ export function ReconciliationDashboard() {
                 {/* Secundário: o primário da tela é fechar o período. */}
                 <Button
                   variant="outline"
-                  size="sm"
-                  className="h-9"
+                  className="h-10 px-4"
                   onClick={triggerAutoMatch}
                   disabled={isMatching}
                   aria-label="Buscar correspondências"
@@ -2246,8 +2245,7 @@ export function ReconciliationDashboard() {
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                size="icon"
-                className="h-9 w-9"
+                size="icon-lg"
                 aria-label="Mais opções da conciliação"
               >
                 <MoreHorizontal className="h-4 w-4" />
@@ -2307,7 +2305,7 @@ export function ReconciliationDashboard() {
       <div className="flex flex-col gap-4">
         {header}
         <Skeleton className="h-[76px] w-full" />
-        <div className="rounded-lg border divide-y">
+        <div className="rounded-2xl border bg-card shadow-xs divide-y">
           {Array.from({ length: 6 }).map((_, i) => (
             <div key={i} className="flex items-center gap-4 px-4 py-3">
               <Skeleton className="h-4 w-20" />
@@ -2325,7 +2323,7 @@ export function ReconciliationDashboard() {
     return (
       <div className="flex flex-col gap-4">
         {header}
-        <div className="rounded-lg border px-6 py-12 text-center">
+        <div className="rounded-2xl border bg-card shadow-xs px-6 py-12 text-center">
           <Landmark className="mx-auto h-6 w-6 text-muted-foreground" />
           <p className="mt-3 font-medium">Cadastre a conta que vai conciliar</p>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -2373,7 +2371,7 @@ export function ReconciliationDashboard() {
     : undefined;
 
   const legacyBanner = canManageReconciliation && legacyItems.length > 0 && (
-    <div className="flex flex-wrap items-center gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm dark:border-amber-900 dark:bg-amber-950/30">
+    <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3.5 text-sm dark:border-amber-900 dark:bg-amber-950/30">
       <p className="flex-1 min-w-[16rem] text-amber-900 dark:text-amber-200">
         {legacyItems.length === 1
           ? "1 linha foi importada antes das contas bancárias e não pertence a nenhuma conta."
@@ -2442,7 +2440,7 @@ export function ReconciliationDashboard() {
 
       {transactions.length === 0 ? (
         investment ? (
-          <div className="rounded-lg border px-6 py-10 text-center">
+          <div className="rounded-2xl border bg-card shadow-xs px-6 py-10 text-center">
             <p className="font-medium">Nenhuma aplicação ou resgate ainda</p>
             <p className="mx-auto mt-1 max-w-lg text-sm text-muted-foreground">
               O movimento chega pela conta corrente: na linha do extrato, abra o
@@ -2457,17 +2455,17 @@ export function ReconciliationDashboard() {
             onAccountDetected={selectAccount}
           />
         ) : (
-          <p className="rounded-lg border px-6 py-10 text-center text-sm text-muted-foreground">
+          <p className="rounded-2xl border bg-card shadow-xs px-6 py-10 text-center text-sm text-muted-foreground">
             Nenhum extrato importado para {account.name}.
           </p>
         )
       ) : (
-        <section className="rounded-lg border bg-card">
+        <section className="flex flex-col gap-4">
           {/* ── Abas por situação, como nas listas de contas ─────────────── */}
           <div
             role="tablist"
             aria-label="Situação das linhas"
-            className="flex overflow-x-auto border-b px-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+            className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
             // Setas trocam de aba e levam o foco junto (padrão WAI-ARIA de abas).
             onKeyDown={(e) => {
               if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
@@ -2498,15 +2496,14 @@ export function ReconciliationDashboard() {
                   title={`${t.label} (${i + 1})`}
                   onClick={() => setTab(t.id)}
                   className={cn(
-                    "relative flex shrink-0 items-center gap-1.5 rounded-sm px-3 py-2.5 text-sm font-medium outline-none transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50",
-                    "after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:rounded-full",
+                    "flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium outline-none transition-colors active:duration-0 focus-visible:ring-[3px] focus-visible:ring-ring/50",
                     selectedTab
-                      ? "after:bg-primary"
+                      ? "bg-card text-foreground shadow-sm"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {t.label}
-                  <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums text-muted-foreground">
+                  <span className="rounded-full bg-foreground/[0.06] px-1.5 text-[11px] tabular-nums text-muted-foreground">
                     {tabCounts[t.id]}
                   </span>
                 </button>
@@ -2518,6 +2515,7 @@ export function ReconciliationDashboard() {
             id="reconciliation-panel"
             role="tabpanel"
             aria-label={TABS.find((t) => t.id === tab)?.label}
+            className="overflow-hidden rounded-2xl border bg-card shadow-xs"
           >
             <div className="flex flex-col gap-3 border-b p-4">
               <div className="flex items-center gap-2">
@@ -2535,7 +2533,7 @@ export function ReconciliationDashboard() {
                         e.currentTarget.blur();
                       }
                     }}
-                    className="h-10 pl-9 pr-8 md:h-9"
+                    className="h-10 rounded-full pl-9 pr-8"
                   />
                   {searchTerm && (
                     <button
@@ -2559,7 +2557,7 @@ export function ReconciliationDashboard() {
                     aria-pressed={showPast}
                     onClick={() => setShowPast((v) => !v)}
                     className={cn(
-                      "h-9 shrink-0 text-xs text-muted-foreground",
+                      "h-10 shrink-0 text-xs text-muted-foreground",
                       showPast && "bg-muted text-foreground",
                     )}
                   >
@@ -2573,7 +2571,7 @@ export function ReconciliationDashboard() {
               {/* Lote: confirmar as sugestões selecionadas, ignorar qualquer linha. */}
               {canManageReconciliation &&
                 (selection.length > 0 || visibleSuggestions.length > 0) && (
-                  <div className="flex flex-wrap items-center gap-2 rounded-md border bg-muted/40 px-3 py-2 text-sm">
+                  <div className="flex flex-wrap items-center gap-2 rounded-xl bg-muted px-3 py-2 text-sm">
                     <span className="tabular-nums">
                       {selection.length > 0
                         ? plural(
@@ -2667,7 +2665,7 @@ export function ReconciliationDashboard() {
                   <div
                     role="status"
                     aria-live="polite"
-                    className="flex items-center gap-2 rounded-lg border bg-background px-4 py-2 text-sm font-medium shadow-sm"
+                    className="flex items-center gap-2 rounded-full border bg-card px-4 py-2 text-sm font-medium shadow-sm"
                   >
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
                     {matchPhase}

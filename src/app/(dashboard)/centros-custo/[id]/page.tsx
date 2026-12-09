@@ -96,7 +96,7 @@ function DataSkeleton() {
   return (
     <div className="space-y-6" role="status">
       <span className="sr-only">Carregando dados do exercício…</span>
-      <div className="rounded-lg border bg-card">
+      <div className="rounded-2xl border bg-card shadow-xs">
         <div className="flex flex-wrap gap-x-12 gap-y-5 p-5">
           {[0, 1].map((i) => (
             <div key={i} className="space-y-2">
@@ -589,7 +589,7 @@ export default function CostCenterDashboard() {
             </Link>
           </Button>
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2 truncate text-xl font-bold tracking-tight md:text-2xl">
+            <h1 className="flex items-center gap-2 truncate text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
               {costCenter.name}
               {costCenter.archived && (
                 <Badge variant="secondary">Arquivado</Badge>
@@ -706,7 +706,7 @@ export default function CostCenterDashboard() {
       </ConfirmDialog>
 
       {pendingRequest && (
-        <p className="flex items-center gap-2 rounded-md border border-amber-500/40 bg-amber-500/5 px-4 py-2.5 text-sm">
+        <p className="flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-2.5 text-sm">
           <HandCoins className="h-4 w-4 shrink-0 text-amber-600" />
           Pedido de {formatCurrency(pendingRequest.amount)} de{" "}
           {pendingRequest.requestedByName} aguardando o gestor financeiro.
@@ -716,7 +716,7 @@ export default function CostCenterDashboard() {
       {isLoadingYear ? (
         <DataSkeleton />
       ) : ledgerError ? (
-        <div className="rounded-lg border border-destructive/40 bg-destructive/5 p-6">
+        <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-6">
           <div className="flex items-start gap-3">
             <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
             <div>
@@ -739,7 +739,7 @@ export default function CostCenterDashboard() {
         <>
           <section
             aria-labelledby="envelope-title"
-            className="rounded-lg border bg-card"
+            className="rounded-2xl border bg-card shadow-xs"
           >
             <div className="flex flex-wrap items-baseline gap-x-12 gap-y-5 p-5">
               <div>

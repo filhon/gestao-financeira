@@ -261,7 +261,7 @@ function AnalyticsContent() {
       {/* ── Cabeçalho e filtros ─────────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
+          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
             Análise
           </h1>
           <p className="mt-0.5 text-sm text-muted-foreground">
@@ -279,8 +279,7 @@ function AnalyticsContent() {
           </span>
           <Button
             variant="outline"
-            size="sm"
-            className="h-8 text-xs"
+            className="h-10 px-4"
             onClick={() => query.refresh()}
             disabled={query.isFetching}
           >
@@ -306,7 +305,7 @@ function AnalyticsContent() {
       </div>
 
       <div
-        className="flex flex-wrap items-center gap-2"
+        className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full [&_[data-slot=select-trigger]]:text-sm"
         role="group"
         aria-label="Filtros da análise"
       >
@@ -333,7 +332,7 @@ function AnalyticsContent() {
           </SelectContent>
         </Select>
         {period === "custom" && (
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="flex items-center gap-1.5 text-sm text-muted-foreground">
             <label className="sr-only" htmlFor="analise-de">
               Primeiro mês
             </label>
@@ -345,7 +344,7 @@ function AnalyticsContent() {
               onChange={(e) =>
                 e.target.value && setParams({ de: e.target.value })
               }
-              className="h-8 rounded-md border bg-background px-2 text-xs text-foreground"
+              className="h-10 rounded-full border bg-card px-3 text-sm text-foreground"
             />
             a
             <label className="sr-only" htmlFor="analise-ate">
@@ -365,7 +364,7 @@ function AnalyticsContent() {
               onChange={(e) =>
                 e.target.value && setParams({ ate: e.target.value })
               }
-              className="h-8 rounded-md border bg-background px-2 text-xs text-foreground"
+              className="h-10 rounded-full border bg-card px-3 text-sm text-foreground"
             />
           </div>
         )}
@@ -422,7 +421,7 @@ function AnalyticsContent() {
 
       {/* ── Conteúdo ────────────────────────────────────────────────── */}
       {query.isError && !report ? (
-        <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed py-12 text-center">
           <AlertCircle className="h-8 w-8 text-muted-foreground" aria-hidden />
           <div>
             <p className="text-sm font-medium">
@@ -448,12 +447,12 @@ function AnalyticsContent() {
           aria-busy="true"
           aria-label="Carregando a análise"
         >
-          <Skeleton className="h-24 w-full rounded-xl" />
-          <Skeleton className="h-72 w-full" />
-          <Skeleton className="h-72 w-full" />
+          <Skeleton className="h-24 w-full rounded-2xl" />
+          <Skeleton className="h-72 w-full rounded-2xl" />
+          <Skeleton className="h-72 w-full rounded-2xl" />
         </div>
       ) : meta?.transactionCount === 0 ? (
-        <div className="rounded-xl border border-dashed py-16 text-center">
+        <div className="rounded-2xl border border-dashed py-16 text-center">
           <p className="text-sm font-medium">Ainda não há lançamentos</p>
           <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
             A análise se forma com as contas a pagar e a receber. Lance as
@@ -464,7 +463,7 @@ function AnalyticsContent() {
         <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_176px] xl:gap-10">
           <div
             className={cn(
-              "flex min-w-0 flex-col gap-10 transition-opacity",
+              "flex min-w-0 flex-col gap-6 transition-opacity",
               query.isPlaceholderData && "opacity-60",
             )}
           >
@@ -528,9 +527,9 @@ function AnalyticsContent() {
                     href={`#${s.id}`}
                     aria-current={active === s.id ? "location" : undefined}
                     className={cn(
-                      "block rounded-md px-2.5 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "block rounded-full px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active === s.id
-                        ? "bg-muted font-medium text-foreground"
+                        ? "bg-card font-medium text-foreground shadow-xs"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >
