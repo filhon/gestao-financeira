@@ -45,10 +45,10 @@ export async function POST(req: NextRequest) {
       newerRevocation(current.get("revokedAt") as number | undefined, e)
     ) {
       const finUid = (current.get("finUid") as string | undefined) ?? e.data.uid;
-      await adminAuth.revokeRefreshTokens(finUid).catch((err) => {
-        // Nunca abriu o Financeiro: não há login aqui para derrubar.
-        if (err?.code !== "auth/user-not-found") throw err;
-      });
+      // Consulta antes de revogar: quem nunca abriu o Financeiro não tem login aqui, e
+      // revogar mesmo assim gasta a cota de escrita do Auth (carga em massa do Contas,
+      // como a importação do legado, estoura em auth/quota-exceeded).
+      if (await hasLogin(finUid)) await adminAuth.revokeRefreshTokens(finUid);
     }
     await adminDb.runTransaction(async (tx) => {
       const mirror = await tx.get(ref);
@@ -68,3 +68,13 @@ export async function POST(req: NextRequest) {
     return reply(500, { error: "Falha ao aplicar o evento." });
   }
 }
+
+// Leitura (cota bem maior que a de escrita): o uid já existe no Firebase do Financeiro?
+const hasLogin = (uid: string) =>
+  adminAuth.getUser(uid).then(
+    () => true,
+    (err) => {
+      if (err?.code === "auth/user-not-found") return false;
+      throw err;
+    },
+  );
