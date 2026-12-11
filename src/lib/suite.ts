@@ -23,8 +23,8 @@ export const appUrl = (app: keyof typeof LOCAL_PORT) =>
 // O próprio Financeiro usa a mesma lista para barrar quem não tem papel.
 const SUITE_APPS = [
   { id: "tarefas", name: "Tarefas", url: appUrl("tarefas"), roles: ["super_admin", "diretor", "colaborador"] },
-  // Submissor entra na F1 do Projetos (hebron-suite/docs/projetos/PLANO_PROJETOS.md §14).
-  { id: "projetos", name: "Projetos", url: appUrl("projetos"), roles: ["super_admin", "diretor", "colaborador"] },
+  // Submissor desde a F1 do Projetos (hebron-suite/docs/projetos/PLANO_PROJETOS.md §14).
+  { id: "projetos", name: "Projetos", url: appUrl("projetos"), roles: ["super_admin", "diretor", "colaborador", "submissor"] },
   { id: "financeiro", name: "Financeiro", url: appUrl("financeiro"), roles: ["super_admin", "diretor", "colaborador"] },
 ] as const;
 const appsFor = (roles: readonly string[]) =>
