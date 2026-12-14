@@ -186,10 +186,31 @@ assert.deepEqual(pickStatementBalance(checking, itau, fromFile), {
   balance: 1,
   date: new Date(2026, 9, 21),
 });
-// Na base total nenhuma linha bate: fica o saldo do arquivo.
-assert.equal(pickStatementBalance(account, itau, fromFile), fromFile);
+// Na base total nenhuma linha bate: vale a linha mais próxima do calculado.
+assert.equal(pickStatementBalance(account, itau, fromFile)?.balance, 48646.57);
 // CSV sem saldo final também ganha o saldo pela linha que confere.
 assert.equal(pickStatementBalance(checking, itau, null)?.balance, 1);
+// Caso real de 10/12/2026: o Itaú moveu 0,01 da aplicação para a conta sem
+// linha. Calculado 0,99; a conta (1,00) vence o total e o saldo da aplicação,
+// e a diferença mostra o centavo, não R$ 61 mil.
+const cent = [
+  at(20, "SALDO ANTERIOR", 61944.21),
+  at(21, "PAGAMENTOS A FORNECEDORES CRF", -121020.91),
+  at(21, "RES APLIC AUT MAIS AP", 121019.35),
+  at(21, "REND PAGO APLIC AUT APR", 1.55),
+  at(21, "SALDO TOTAL DISPONÍVEL DIA", 61943.6),
+  at(21, "SALDO MOVIMENTAÇÃO CONTA", 1),
+  at(21, "SDO APLIC AUT MAIS AP", 61942.6),
+];
+assert.deepEqual(pickStatementBalance(checking, cent, fromFile), {
+  balance: 1,
+  date: new Date(2026, 9, 21),
+});
+// Sem linha de saldo no último dia: fica o saldo do arquivo.
+assert.equal(
+  pickStatementBalance(checking, [at(21, "TARIFA", -1)], fromFile),
+  fromFile,
+);
 
 // Duplicata no extrato (caso real de 03/11/2026): resgate de 18.979,83 de um
 // recorte anterior, já presente como 18.979,77 + 0,06. Fica fora da prova e da

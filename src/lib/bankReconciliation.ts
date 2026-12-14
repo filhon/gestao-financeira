@@ -245,7 +245,10 @@ export function groupByDay(
  * Saldo do extrato a gravar depois de importar. O Itaú manda no saldo final
  * do OFX o total com a aplicação automática, mas os movimentos são da conta
  * corrente: a linha de saldo do último dia que bate com o calculado mostra a
- * base da conta e vence o arquivo. Nenhuma bate: vale o saldo do arquivo.
+ * base da conta e vence o arquivo. Nenhuma bate (o Itaú move centavos entre
+ * conta e aplicação sem linha): vale a mais próxima do calculado, para a
+ * diferença mostrar a falta real e não o total com a aplicação. Sem linha de
+ * saldo no último dia: vale o saldo do arquivo.
  */
 export function pickStatementBalance(
   account: BankAccount,
@@ -253,10 +256,19 @@ export function pickStatementBalance(
   fromFile: { balance: number; date: Date } | null,
 ): { balance: number; date: Date } | null {
   const last = dailyBalances(account, items).at(-1);
-  if (last?.matches && last.computed !== null) {
-    return { balance: last.computed, date: last.date };
-  }
-  return fromFile;
+  if (!last || last.computed === null) return fromFile;
+  const computed = currency(last.computed);
+  const closest = last.lines
+    .filter(
+      (tx) => !/^(saldo|sdo) aplic/.test(normalizeText(tx.description.trim())),
+    )
+    .map((tx) => currency(tx.amount))
+    .sort(
+      (a, b) =>
+        Math.abs(a.subtract(computed).intValue) -
+        Math.abs(b.subtract(computed).intValue),
+    )[0];
+  return closest ? { balance: closest.value, date: last.date } : fromFile;
 }
 
 /**
