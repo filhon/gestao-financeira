@@ -11,6 +11,7 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { cleanDocument } from "@/lib/validations/cnpj";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EntityForm, EntityFormData } from "./EntityForm";
@@ -36,7 +37,7 @@ const CLEARABLE = [
 ] as const;
 
 function toEntityData(data: EntityFormData) {
-  const digits = data.document?.replace(/\D/g, "") ?? "";
+  const digits = cleanDocument(data.document ?? "");
   const out: Record<string, unknown> = {
     ...data,
     document: digits,

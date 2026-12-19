@@ -6,6 +6,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { toast } from "sonner";
 import { startBatchRun } from "@/lib/store/useBatchRunStore";
+import { cleanDocument } from "@/lib/validations/cnpj";
 import {
   AlertTriangle,
   Download,
@@ -151,7 +152,7 @@ function duplicateIds(entities: Entity[]) {
   const groups = new Map<string, string[]>();
   for (const e of entities) {
     const keys = [`n:${normalizeText(e.name.trim())}`];
-    const digits = e.document?.replace(/\D/g, "");
+    const digits = cleanDocument(e.document ?? "");
     if (digits) keys.push(`d:${digits}`);
     for (const k of keys) groups.set(k, [...(groups.get(k) ?? []), e.id]);
   }

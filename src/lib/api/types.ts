@@ -11,6 +11,8 @@ export interface ApiKeyPermissions {
   budgets: boolean;
   costCenters: boolean;
   financialSummary: boolean;
+  /** Cria contas a pagar em rascunho e lê a situação delas e o plano de contas. */
+  payables: boolean;
 }
 
 export type ApiKeyPermission = keyof ApiKeyPermissions;

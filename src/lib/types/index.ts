@@ -525,6 +525,8 @@ export interface Transaction {
   reconciled?: boolean;
   reconciledAt?: Date;
   externalId?: string; // ID from bank statement
+  /** Referência de quem criou a conta pela API (ex.: "projetos:abc:1"). */
+  externalRef?: string;
   reconciledBy?: string;
   /** Conta bancária por onde o dinheiro passou (gravada na conciliação). */
   bankAccountId?: string;

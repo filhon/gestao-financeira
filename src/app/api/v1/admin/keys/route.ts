@@ -62,6 +62,7 @@ export async function POST(request: NextRequest) {
       budgets: !!permissions?.budgets,
       costCenters: !!permissions?.costCenters,
       financialSummary: !!permissions?.financialSummary,
+      payables: !!permissions?.payables,
     };
     if (!Object.values(perms).some(Boolean)) {
       return NextResponse.json(

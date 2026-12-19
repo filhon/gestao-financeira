@@ -1,6 +1,6 @@
 # API Financeira — Documentação para Integração Externa
 
-> **Versão:** 1.2  
+> **Versão:** 1.3  
 > **Base URL:** `https://{seu-dominio}/api/v1`  
 > **Protocolo:** HTTPS obrigatório
 
@@ -8,7 +8,7 @@
 
 ## Referência rápida
 
-API somente leitura (apenas `GET`). Cada chave tem permissões por endpoint; sem a permissão, a resposta é `403 FORBIDDEN`.
+Só `POST /api/v1/payables` grava; o resto é leitura. Cada chave tem permissões por endpoint; sem a permissão, a resposta é `403 FORBIDDEN`.
 
 | Endpoint                          | Permissão da chave | Retorna                            |
 | --------------------------------- | ------------------ | ---------------------------------- |
@@ -19,6 +19,9 @@ API somente leitura (apenas `GET`). Cada chave tem permissões por endpoint; sem
 | `GET /api/v1/budgets`             | `budgets`          | Orçamentos por centro de custo     |
 | `GET /api/v1/cost-centers`        | `costCenters`      | Centros de custo                   |
 | `GET /api/v1/financial-summary`   | `financialSummary` | Resumo financeiro mensal           |
+| `GET /api/v1/chart-of-accounts`   | `payables`         | Contas do plano para despesa       |
+| `POST /api/v1/payables`           | `payables`         | Cria contas a pagar em rascunho    |
+| `GET /api/v1/payables`            | `payables`         | Situação das contas criadas        |
 
 Toda requisição leva os headers `X-API-Key`, `X-Timestamp` (Unix, segundos) e `X-Signature`, onde `X-Signature = hex(HMAC-SHA256(SecretKey, METHOD + "\n" + PATH + "\n" + TIMESTAMP + "\n" + hex(SHA256(body))))`. Para `GET`, o body é a string vazia. Erros seguem `{"error": {"code", "message"}}`.
 
@@ -422,7 +425,7 @@ Retorna os orçamentos dos centros de custo com saldo projetado vs. consumido.
 GET /api/v1/cost-centers
 ```
 
-Retorna os centros de custo da empresa.
+Retorna os centros de custo da empresa. O arquivado vem com `"archived": true`. Só recebe despesa o centro ativo, não arquivado e que não é `parentId` de nenhum outro.
 
 **Parâmetros de query:**
 
@@ -498,6 +501,126 @@ Retorna o resumo financeiro agregado por mês.
   }
 }
 ```
+
+---
+
+### 4.9 Listar Contas do Plano
+
+```
+GET /api/v1/chart-of-accounts
+```
+
+Retorna as contas do plano que podem receber despesa: analíticas, não arquivadas, de despesa ou patrimoniais, na ordem do código. Não tem parâmetros.
+
+```json
+{
+  "data": [
+    { "id": "acc_01", "code": "4.1.01", "name": "Doações a instituições" }
+  ],
+  "meta": { "companyId": "abc123", "requestId": "req_a1b2c3d4", "total": 1 }
+}
+```
+
+---
+
+### 4.10 Criar Contas a Pagar
+
+```
+POST /api/v1/payables
+```
+
+Cria até 50 contas a pagar por pedido, em rascunho. A aprovação e a autorização continuam com as pessoas, no Financeiro.
+
+**Corpo:**
+
+```json
+{
+  "dryRun": false,
+  "requestedBy": { "uid": "uid-no-contas", "email": "pessoa@exemplo.com" },
+  "payables": [
+    {
+      "externalRef": "projetos:legacy-123:1",
+      "description": "2027-0113 · Igreja X · parcela 1 de 12",
+      "amountCents": 1000000,
+      "month": "2027-01",
+      "costCenterId": "cc_001",
+      "accountId": "acc_01",
+      "acceptSimilar": false,
+      "payee": {
+        "cnpj": "11222333000181",
+        "name": "Igreja X",
+        "bank": {
+          "name": "Banco do Brasil",
+          "agency": "0001",
+          "account": "12345-6",
+          "type": "checking"
+        },
+        "pix": { "key": "11222333000181", "type": "cnpj" },
+        "confirmedBy": { "uid": "uid-no-contas", "email": "gestor@exemplo.com" }
+      }
+    }
+  ]
+}
+```
+
+| Campo               | Descrição                                                                                                  |
+| ------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `dryRun`            | `true` só diz o que aconteceria, sem gravar nada                                                           |
+| `externalRef`       | Chave de idempotência, no formato `app:id:n`. Repetir a referência devolve a mesma conta                   |
+| `amountCents`       | Valor em centavos, inteiro                                                                                 |
+| `month`             | Mês da conta. O vencimento é o último dia útil bancário dele                                               |
+| `acceptSimilar`     | `true` cria mesmo havendo uma conta parecida, digitada à mão                                               |
+| `payee.cnpj`        | Com ou sem máscara; aceita o CNPJ alfanumérico. O fornecedor é achado por ele ou criado                    |
+| `payee.bank`, `pix` | Pelo menos um dos dois. `type`: `checking` ou `savings`; no Pix, `cpf`, `cnpj`, `email`, `phone`, `random` |
+| `payee.confirmedBy` | Quem confirmou a conta bancária: a troca, se houver, é pedida em nome dessa pessoa                         |
+
+**Resposta:** `200`, com um resultado por conta, na ordem do pedido. Cada conta responde por si: a falha de uma não segura as outras.
+
+```json
+{
+  "data": [
+    {
+      "externalRef": "projetos:legacy-123:1",
+      "result": "created",
+      "id": "api_0a44f655...",
+      "status": "draft",
+      "amountCents": 1000000,
+      "dueDate": "2027-01-29"
+    }
+  ],
+  "meta": {
+    "companyId": "abc123",
+    "requestId": "req_a1b2c3d4",
+    "dryRun": false
+  }
+}
+```
+
+| `result`      | O que quer dizer                                                                                                  |
+| ------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `created`     | Criada agora                                                                                                      |
+| `exists`      | Já existia com esta referência; nada foi gravado                                                                  |
+| `ready`       | Só no `dryRun`: seria criada                                                                                      |
+| `bank_change` | A conta bancária do fornecedor é outra. A troca foi pedida e espera aprovação no Financeiro; envie de novo depois |
+| `similar`     | Há uma conta digitada à mão com o mesmo fornecedor, valor e mês (em `similar`)                                    |
+| `invalid`     | Dado recusado; o motivo está em `message`                                                                         |
+| `error`       | Não foi gravada. Pode repetir o pedido                                                                            |
+
+`budgetExceeded: true` avisa que o valor passa do disponível no centro de custo. A conta é criada mesmo assim, com a marca.
+
+A conta rejeitada no Financeiro pode ser enviada de novo com a mesma referência: a rejeitada fica no histórico e nasce outra.
+
+---
+
+### 4.11 Consultar Contas a Pagar
+
+```
+GET /api/v1/payables?externalRef=projetos:legacy-123:1&externalRef=projetos:legacy-123:2
+```
+
+Situação das contas criadas pela API, até 100 referências por pedido. A que não existe não vem na resposta.
+
+`status`: `draft`, `pending_approval`, `approved`, `pending_authorization`, `authorized`, `paid` ou `rejected`. Conforme o caso, vêm também `paymentDate`, `rejectionReason`, `budgetExceeded` e o valor ajustado no lote, em `amountCents`.
 
 ---
 
@@ -810,7 +933,8 @@ public class FinanceAPIClient
 
 ## Changelog
 
-| Versão | Data       | Descrição                                                                                                                                                       |
-| ------ | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 1.2    | 28/02/2026 | Novo parâmetro `search` em `GET /api/v1/transactions`; novo endpoint `GET /api/v1/transactions/search` otimizado para typeahead; cap de segurança de 5.000 docs |
-| 1.0    | 24/02/2026 | Versão inicial — endpoints de saldo, transações, orçamentos, centros de custo, resumo financeiro                                                                |
+| Versão | Data       | Descrição                                                                                                                                                                |
+| ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.3    | 19/12/2026 | Primeira escrita: `POST /api/v1/payables`, com a consulta por `externalRef`; novo `GET /api/v1/chart-of-accounts`; permissão `payables`; `archived` nos centros de custo |
+| 1.2    | 28/02/2026 | Novo parâmetro `search` em `GET /api/v1/transactions`; novo endpoint `GET /api/v1/transactions/search` otimizado para typeahead; cap de segurança de 5.000 docs          |
+| 1.0    | 24/02/2026 | Versão inicial — endpoints de saldo, transações, orçamentos, centros de custo, resumo financeiro                                                                         |

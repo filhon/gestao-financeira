@@ -34,7 +34,7 @@ import {
 } from "@/components/features/finance/EnvelopeLine";
 import { CostCenter } from "@/lib/types";
 import { splitDescription } from "@/lib/transactionTabs";
-import { formatCnpj } from "@/lib/validations/cnpj";
+import { cleanDocument, formatCnpj } from "@/lib/validations/cnpj";
 
 const BATCHES = "payment_batches";
 const TRANSACTIONS = "transactions";
@@ -175,7 +175,7 @@ const errorResponse = (r: Extract<LoadResult, { error: string }>) =>
 /** CNPJ/CPF com máscara; outro formato passa como veio. */
 function formatDocument(doc: unknown) {
   if (typeof doc !== "string") return null;
-  const digits = doc.replace(/\D/g, "");
+  const digits = cleanDocument(doc);
   if (digits.length === 14) return formatCnpj(digits);
   if (digits.length === 11) {
     return digits.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4");

@@ -69,6 +69,7 @@ interface ApiKeyPermissions {
   budgets: boolean;
   costCenters: boolean;
   financialSummary: boolean;
+  payables: boolean;
 }
 
 type Ts = { _seconds: number } | { seconds: number };
@@ -105,6 +106,7 @@ const PERMISSION_LABELS: Record<keyof ApiKeyPermissions, string> = {
   budgets: "Orçamentos",
   costCenters: "Centros de custo",
   financialSummary: "Resumo financeiro",
+  payables: "Contas a pagar (cria)",
 };
 
 const PERMISSION_DESCRIPTIONS: Record<keyof ApiKeyPermissions, string> = {
@@ -113,6 +115,7 @@ const PERMISSION_DESCRIPTIONS: Record<keyof ApiKeyPermissions, string> = {
   budgets: "Orçamentos e limites",
   costCenters: "Centros de custo",
   financialSummary: "Relatórios e resumos consolidados",
+  payables: "Cria contas em rascunho, cadastra o fornecedor e lê o plano de contas",
 };
 
 const VALIDITY_OPTIONS = [
@@ -131,6 +134,7 @@ const emptyPermissions = (): ApiKeyPermissions => ({
   budgets: false,
   costCenters: false,
   financialSummary: false,
+  payables: false,
 });
 
 // ── Helpers ───────────────────────────────────────────────────────────────────

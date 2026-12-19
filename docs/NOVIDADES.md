@@ -4,6 +4,20 @@
 
 ---
 
+## Atualização de 19 de dezembro de 2026
+
+### Parcelas dos projetos chegam prontas do app Projetos
+
+As parcelas dos projetos aprovados passam a vir do app Projetos, lançadas pelo gestor. Cada uma nasce como conta a pagar em rascunho, com fornecedor, centro de custo, conta do plano e vencimento no último dia útil do mês. Daqui em diante nada muda: entram no lote, e a aprovação e a autorização são as de sempre. Não digite essas parcelas à mão.
+
+A descrição traz o código do projeto e o número da parcela, como em "2027-0113 · Igreja X · parcela 1 de 12". Se o centro de custo não tiver saldo, a conta entra marcada como sem saldo, sem parar o mês. A conta rejeitada pode ser lançada de novo pelo Projetos, e a rejeitada fica no histórico.
+
+Se a instituição ainda não tem cadastro, ele é criado na hora. Se tem, com outra conta bancária, a troca é pedida em nome de quem a confirmou no Projetos e espera a aprovação de outra pessoa em Cadastros, como já acontece. Até lá, a parcela não é lançada.
+
+### CNPJ com letras
+
+O cadastro de fornecedores aceita o novo CNPJ da Receita, que mistura letras e números. Os CNPJs atuais continuam valendo.
+
 ## Atualização de 7 de novembro de 2026
 
 ### Falar com a equipe, sem sair da tela
