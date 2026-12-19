@@ -102,6 +102,7 @@ export const FIELD_LABELS: Record<string, string> = {
   isRecurrenceUpdate: "Atualização em Série",
   transactionIds: "Transações",
   externalId: "ID no extrato",
+  externalRef: "Referência externa",
   score: "Confiança",
   via: "Via",
   through: "Conciliado até",

@@ -38,7 +38,7 @@ import { comprovanteService } from "@/lib/services/comprovanteService";
 import { MatchAccuracy } from "@/components/features/finance/MatchAccuracy";
 import { normalizePixKey } from "@/lib/matching/brazilian";
 import { normalize } from "@/lib/matching/text";
-import { formatCnpj, validateCnpj } from "@/lib/validations/cnpj";
+import { cleanDocument, formatCnpj, validateCnpj } from "@/lib/validations/cnpj";
 import { Entity, Transaction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { txCandidatesKey } from "@/components/features/finance/comprovantes/MatchReviewPanel";
@@ -530,7 +530,7 @@ function LearnedSection({
                     <p className="truncate text-xs text-muted-foreground">
                       {[
                         e.document &&
-                          `Cadastro: ${formatDocument(e.document.replace(/\D/g, ""))}`,
+                          `Cadastro: ${formatDocument(cleanDocument(e.document))}`,
                         e.pixKey && `Pix ${e.pixKey}`,
                       ]
                         .filter(Boolean)

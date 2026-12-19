@@ -6,7 +6,7 @@
  * mesmas regras.
  */
 import currency from "currency.js";
-import { format, isSameDay, endOfMonth, startOfMonth, subDays } from "date-fns";
+import { format, isSameDay, endOfMonth, startOfMonth } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import type {
   BankAccount,
@@ -19,9 +19,10 @@ import type {
 // Relativo: o script de verificação roda fora do Next, sem o alias "@/".
 import { dayKey, isBalanceLine, isDuplicate } from "./bankReconciliation";
 import { parentOf, tidyName } from "./costCenterTree";
-import { isBusinessDay } from "./dashboardRules";
+import { lastBusinessDay } from "./dashboardRules";
 import { periodText, type CashFlowReport, type FlowLine } from "./reports";
 import { formatCurrency } from "./utils";
+import { cleanDocument } from "./validations/cnpj";
 
 // ─── Conferência com o banco ──────────────────────────────────────────────────
 
@@ -47,13 +48,6 @@ export type ProofState =
   | BankProof
   | { status: "open" | "scope" | "unavailable" };
 
-/** O banco não emite saldo novo em fim de semana e feriado. */
-function lastBusinessDay(d: Date) {
-  let r = d;
-  while (!isBusinessDay(r)) r = subDays(r, 1);
-  return r;
-}
-
 /**
  * Saldo de cada conta no fim do período, do último fechamento, extrato ou
  * abertura até lá mais as linhas do extrato depois dele. Só vale quando algum
@@ -66,6 +60,7 @@ export function proveBalance(
   until: Date,
 ): BankProof {
   const end = dayKey(until);
+  // O banco não emite saldo novo em fim de semana e feriado.
   const needed = dayKey(lastBusinessDay(until));
   const rows = accounts
     .filter((a) => a.active)
@@ -227,7 +222,7 @@ export function buildSynthesis(
   const partyOf = (t: Transaction) =>
     entityOf(t)?.name || t.supplierOrClient || "Sem nome";
   const digits = (t: Transaction) =>
-    (entityOf(t)?.document ?? "").replace(/\D/g, "");
+    cleanDocument(entityOf(t)?.document ?? "");
 
   const ins = report.lines.filter((l) => l.tx.type === "receivable");
   const outs = report.lines.filter((l) => l.tx.type === "payable");

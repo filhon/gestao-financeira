@@ -118,6 +118,7 @@ export async function createApiKey(
     budgets: params.permissions?.budgets ?? false,
     costCenters: params.permissions?.costCenters ?? false,
     financialSummary: params.permissions?.financialSummary ?? false,
+    payables: params.permissions?.payables ?? false,
   };
 
   const docData: Omit<ApiKeyDocument, "id"> = {

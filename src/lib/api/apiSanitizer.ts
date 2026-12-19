@@ -157,6 +157,8 @@ export interface SanitizedCostCenter {
   code: string;
   description?: string;
   parentId?: string;
+  /** Arquivado não recebe lançamento novo. */
+  archived?: boolean;
   budget?: number;
   budgetYear?: number;
   availableBalance?: number;
@@ -175,6 +177,7 @@ export function sanitizeCostCenter(
 
   if (cc.description) sanitized.description = cc.description;
   if (cc.parentId) sanitized.parentId = cc.parentId;
+  if (cc.archived) sanitized.archived = true;
   if (cc.budget !== undefined) sanitized.budget = cc.budget;
   if (cc.budgetYear !== undefined) sanitized.budgetYear = cc.budgetYear;
   const ccWithBalance = cc as CostCenter & { availableBalance?: number };

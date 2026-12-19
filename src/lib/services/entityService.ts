@@ -29,6 +29,7 @@ import { auditService } from "./auditService";
 import { formatAddress } from "./cnpjService";
 import { generateChanges } from "@/lib/auditFormatter";
 import { normalizeText, stripUndefined } from "@/lib/utils";
+import { cleanDocument } from "@/lib/validations/cnpj";
 
 const COLLECTION_NAME = "entities";
 
@@ -99,8 +100,10 @@ export function matchesEntitySearch(entity: Entity, search: string): boolean {
   if (normalizeText(entity.name || "").includes(normalizedSearch)) return true;
   if (normalizeText(entity.tradeName || "").includes(normalizedSearch))
     return true;
-  if (!isNumeric && entity.document) {
-    if (normalizeText(entity.document).includes(normalizedSearch)) return true;
+  if (entity.document) {
+    // CNPJ com letras, digitado com ou sem a máscara.
+    const alnum = (v: string) => normalizeText(v).replace(/[^0-9a-z]/g, "");
+    if (alnum(term) && alnum(entity.document).includes(alnum(term))) return true;
   }
   return false;
 }
@@ -255,7 +258,7 @@ export const entityService = {
     excludeId?: string,
   ): Promise<boolean> => {
     // Strip non-digits to ensure consistent comparison
-    const cleanCnpj = cnpj.replace(/\D/g, "");
+    const cleanCnpj = cleanDocument(cnpj);
     if (!cleanCnpj) return false;
 
     // We need to check against stored documents.
@@ -312,7 +315,7 @@ export const entityService = {
 
     // Ensure document is stripped of non-digits if it exists
     if (cleanData.document && typeof cleanData.document === "string") {
-      cleanData.document = cleanData.document.replace(/\D/g, "");
+      cleanData.document = cleanDocument(cleanData.document);
     }
 
     delete cleanData.pendingBankChange;
@@ -373,7 +376,7 @@ export const entityService = {
 
     // Ensure document is stripped of non-digits if it exists
     if (cleanData.document && typeof cleanData.document === "string") {
-      cleanData.document = cleanData.document.replace(/\D/g, "");
+      cleanData.document = cleanDocument(cleanData.document);
     }
 
     const touchesBank =

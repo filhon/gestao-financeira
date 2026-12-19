@@ -155,6 +155,13 @@ export function nextBusinessDay(d: Date) {
   return r;
 }
 
+/** O próprio dia, se for útil, ou o dia útil anterior. */
+export function lastBusinessDay(d: Date) {
+  const r = new Date(d);
+  while (!isBusinessDay(r)) r.setDate(r.getDate() - 1);
+  return r;
+}
+
 // ── Eixo ─────────────────────────────────────────────────────────────────────
 
 /**
