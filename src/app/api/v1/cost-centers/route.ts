@@ -87,25 +87,28 @@ export async function GET(request: NextRequest) {
 
   try {
     // ── Buscar centros de custo ───────────────────────────────────────────
-    let query = adminDb
+    // Filtro em memória: o centro criado pela tela não tem `active`, e a raiz
+    // guarda o pai como "none". Na consulta, os dois ficariam de fora.
+    const snapshot = await adminDb
       .collection(COST_CENTERS_COLLECTION)
       .where("companyId", "==", companyId)
-      .where("active", "==", true);
-
-    if (parentIdParam === "root") {
-      query = query.where("parentId", "==", null) as typeof query;
-    } else if (parentIdParam) {
-      query = query.where("parentId", "==", parentIdParam) as typeof query;
-    }
-
-    const snapshot = await query.orderBy("name").get();
-    const rawCostCenters: RawCostCenter[] = snapshot.docs.map(
-      (doc) =>
-        ({
+      .orderBy("name")
+      .get();
+    const rawCostCenters = snapshot.docs
+      .map((doc) => {
+        const data = doc.data();
+        return {
+          ...data,
           id: doc.id,
-          ...doc.data(),
-        }) as RawCostCenter,
-    );
+          parentId: data.parentId === "none" ? null : data.parentId || null,
+        } as RawCostCenter;
+      })
+      .filter(
+        (cc) =>
+          cc.active !== false &&
+          (!parentIdParam ||
+            cc.parentId === (parentIdParam === "root" ? null : parentIdParam)),
+      );
 
     // ── Orçamento e uso (opcional) ────────────────────────────────────────
     const budgetMap = new Map<string, { amount: number; year: number }>();
