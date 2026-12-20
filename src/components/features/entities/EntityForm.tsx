@@ -57,7 +57,12 @@ import { AccountSelect } from "@/components/features/chart-of-accounts/AccountSe
 import { Entity, ENTITY_BANK_FIELDS, EntityBankDetails } from "@/lib/types";
 import { entityService } from "@/lib/services/entityService";
 import { cnpjService } from "@/lib/services/cnpjService";
-import { maskCpfCnpj, validateCnpj, validateCpf } from "@/lib/validations/cnpj";
+import {
+  cleanDocument,
+  maskCpfCnpj,
+  validateCnpj,
+  validateCpf,
+} from "@/lib/validations/cnpj";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { natureFitsSide, useChartOfAccounts } from "@/hooks/useChartOfAccounts";
 import { useCostCenters } from "@/hooks/useCostCenters";
@@ -160,7 +165,7 @@ const entitySchema = z
     autoConfirmReceipts: z.boolean().optional(),
   })
   .superRefine((v, ctx) => {
-    const d = v.document?.replace(/\D/g, "") ?? "";
+    const d = cleanDocument(v.document ?? "");
     if (!d) return;
     const ok =
       d.length === 11 ? validateCpf(d) : d.length === 14 && validateCnpj(d);
@@ -173,7 +178,7 @@ const entitySchema = z
             ? "CPF inválido."
             : d.length === 14
               ? "CNPJ inválido."
-              : "Digite 11 dígitos (CPF) ou 14 (CNPJ).",
+              : "Digite os 11 dígitos do CPF ou os 14 do CNPJ.",
       });
     }
   });
@@ -368,7 +373,7 @@ export function EntityForm({
       .sort((a, b) => (a.code ?? "").localeCompare(b.code ?? ""));
   }, [costCenters]);
 
-  const documentDigits = (form.watch("document") ?? "").replace(/\D/g, "");
+  const documentDigits = cleanDocument(form.watch("document") ?? "");
   const category = form.watch("category");
   const type = form.watch("type");
   const taxRegime = form.watch("taxRegime");
@@ -390,7 +395,7 @@ export function EntityForm({
   // Runs on blur and as soon as the document is complete.
   // Checks for duplicates; on a new entity with a CNPJ, also fills the form from the Receita Federal.
   const checkDocument = async (raw: string) => {
-    const document = raw.replace(/\D/g, "");
+    const document = cleanDocument(raw);
     if (!document || !selectedCompany) return;
     if (document === lastCheckedDocument.current) return;
     if (document.length !== 11 && document.length !== 14) return;
@@ -398,7 +403,7 @@ export function EntityForm({
     // If we are editing, and the document hasn't changed, don't check
     if (
       defaultValues?.document &&
-      defaultValues.document.replace(/\D/g, "") === document
+      cleanDocument(defaultValues.document) === document
     ) {
       return;
     }
@@ -564,15 +569,15 @@ export function EntityForm({
                     <div className="relative">
                       <Input
                         data-first-field
-                        inputMode="numeric"
-                        placeholder="Digite só os números"
+                        autoCapitalize="characters"
+                        placeholder="Sem pontos nem traços"
                         className="font-financial"
                         {...field}
                         onChange={(e) => {
                           const masked = maskCpfCnpj(e.target.value);
                           field.onChange(masked);
-                          const len = masked.replace(/\D/g, "").length;
-                          if (len === 14) checkDocument(masked);
+                          if (cleanDocument(masked).length === 14)
+                            checkDocument(masked);
                         }}
                         onBlur={(e) => {
                           field.onBlur();

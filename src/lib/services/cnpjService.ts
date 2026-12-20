@@ -1,4 +1,5 @@
 import { titleCasePtBr } from "@/lib/utils";
+import { cleanDocument } from "@/lib/validations/cnpj";
 import type { TaxRegime } from "@/lib/types";
 
 export interface AddressData {
@@ -43,7 +44,7 @@ export function formatAddress(a: Partial<AddressData>): string {
 // mover para uma route handler com cache se o limite incomodar.
 export const cnpjService = {
   async lookup(cnpj: string): Promise<CnpjLookupResult> {
-    const digits = cnpj.replace(/\D/g, "");
+    const digits = cleanDocument(cnpj);
     let res: Response;
     try {
       res = await fetch(`https://publica.cnpj.ws/cnpj/${digits}`);
