@@ -69,6 +69,7 @@ const ENDPOINT_LIMITS: Record<string, number> = {
   "/api/v1/budgets": 30,
   "/api/v1/cost-centers": 30,
   "/api/v1/financial-summary": 30,
+  "/api/v1/cash-flow": 30,
   "/api/v1/payables": 60,
   "/api/v1/chart-of-accounts": 30,
 };

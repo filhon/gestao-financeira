@@ -55,13 +55,15 @@ interface CompanyData {
   entities: Pick<Entity, "id" | "name">[];
   templates: RecurringTransactionTemplate[];
   anchorEntityId: string | null;
+  /** Saldo de hoje (company_stats), lido junto: um lançamento novo muda os dois. */
+  currentBalance: number;
   capped: boolean;
 }
 
 async function load(companyId: string): Promise<CompanyData> {
   const byCompany = (name: string) =>
     adminDb.collection(name).where("companyId", "==", companyId);
-  const [txSnap, accSnap, ccSnap, entSnap, companySnap, tplSnap] =
+  const [txSnap, accSnap, ccSnap, entSnap, companySnap, tplSnap, statsSnap] =
     await Promise.all([
       byCompany("transactions").limit(MAX_DOCS).get(),
       byCompany("chart_of_accounts").get(),
@@ -69,6 +71,7 @@ async function load(companyId: string): Promise<CompanyData> {
       byCompany("entities").select("name", "tradeName").get(),
       adminDb.collection("companies").doc(companyId).get(),
       byCompany("recurring_templates").where("active", "==", true).get(),
+      adminDb.collection("company_stats").doc(companyId).get(),
     ]);
 
   const transactions = txSnap.docs.flatMap((d) => {
@@ -114,6 +117,7 @@ async function load(companyId: string): Promise<CompanyData> {
         }) as RecurringTransactionTemplate,
     ),
     anchorEntityId: companySnap.get("analyticsAnchorEntityId") ?? null,
+    currentBalance: Number(statsSnap.get("currentBalance") ?? 0),
     capped: txSnap.size >= MAX_DOCS,
   };
 }

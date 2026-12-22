@@ -296,7 +296,10 @@ function Reports() {
       "both",
     ),
   );
-  const [forecast, setForecast] = useState<FlowStage[]>(DEFAULT_FORECAST);
+  // `rascunho=1`: o link do Projetos, cujas contas nascem em rascunho.
+  const [forecast, setForecast] = useState<FlowStage[]>(() =>
+    searchParams.get("rascunho") === "1" ? FORECAST_STAGES : DEFAULT_FORECAST,
+  );
   const [granularity, setGranularity] = useState<Granularity | "auto">(() =>
     oneOf(
       searchParams.get("agrupar"),
@@ -341,6 +344,7 @@ function Reports() {
     if (comparison !== "none") params.set("comparar", comparison);
     if (kind === "cash_flow" && mode !== "both") params.set("situacao", mode);
     if (kind === "cash_flow") {
+      if (forecast.includes("draft")) params.set("rascunho", "1");
       if (granularity !== "auto") params.set("agrupar", granularity);
       if (detail !== "none") params.set("detalhar", detail);
       if (detail !== "none" && againstPlan) params.set("medida", "previsto");
@@ -361,6 +365,7 @@ function Reports() {
     costCenterFilter,
     comparison,
     mode,
+    forecast,
     regime,
     entityFilter,
     entityAccount,
