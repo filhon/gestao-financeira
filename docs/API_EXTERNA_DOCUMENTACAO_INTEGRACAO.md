@@ -1,6 +1,6 @@
 # API Financeira — Documentação para Integração Externa
 
-> **Versão:** 1.3  
+> **Versão:** 1.4  
 > **Base URL:** `https://{seu-dominio}/api/v1`  
 > **Protocolo:** HTTPS obrigatório
 
@@ -19,6 +19,7 @@ Só `POST /api/v1/payables` grava; o resto é leitura. Cada chave tem permissõe
 | `GET /api/v1/budgets`             | `budgets`          | Orçamentos por centro de custo     |
 | `GET /api/v1/cost-centers`        | `costCenters`      | Centros de custo                   |
 | `GET /api/v1/financial-summary`   | `financialSummary` | Resumo financeiro mensal           |
+| `GET /api/v1/cash-flow`           | `financialSummary` | Caixa do ano por mês e centro      |
 | `GET /api/v1/chart-of-accounts`   | `payables`         | Contas do plano para despesa       |
 | `POST /api/v1/payables`           | `payables`         | Cria contas a pagar em rascunho    |
 | `GET /api/v1/payables`            | `payables`         | Situação das contas criadas        |
@@ -624,6 +625,44 @@ Situação das contas criadas pela API, até 100 referências por pedido. A que 
 
 ---
 
+### 4.12 Caixa do Ano
+
+```
+GET /api/v1/cash-flow?year=2027
+```
+
+As mesmas contas do Fluxo de caixa, com todos os estágios marcados, inclusive "Rascunho" e as recorrências por gerar. Valores em centavos.
+
+```json
+{
+  "data": {
+    "year": 2027,
+    "today": "2027-02-10",
+    "openingCents": 100000,
+    "lines": [
+      { "month": "2027-02", "costCenterId": "cc_01", "type": "payable", "realized": false, "amountCents": 3333 }
+    ],
+    "payables": [
+      { "externalRef": "projetos:legacy-123:1", "month": "2027-03", "costCenterId": "cc_02", "realized": false, "amountCents": 5000 }
+    ],
+    "overdueInflowCents": 7000,
+    "costCenters": [
+      { "id": "cc_02", "code": "3.1", "name": "Missões", "parentId": "cc_00", "archived": false, "receivedCents": 900000 }
+    ]
+  },
+  "meta": { "companyId": "abc123", "requestId": "req_a1b2c3d4" }
+}
+```
+
+- `openingCents`: saldo no início de 1º de janeiro. Em ano futuro, o previsto até lá.
+- `lines`: a soma por mês, centro, tipo e realizado ou previsto. A conta a pagar vencida em aberto conta no mês de hoje; a receber vencida fica fora e soma em `overdueInflowCents`.
+- `payables`: as contas criadas pela API, que não entram em `lines`. Vêm as de qualquer ano, menos as rejeitadas; a rateada vem uma vez por centro.
+- `receivedCents`: o que o centro recebeu na distribuição do ano.
+- Acima de 20 mil lançamentos, a resposta é `503 TOO_MANY_TRANSACTIONS`, e não uma soma pela metade.
+- A leitura fica guardada por até 1 minuto.
+
+---
+
 ## 5. Tratamento de Erros
 
 Todas as respostas de erro seguem o formato padrão:
@@ -650,6 +689,7 @@ Todas as respostas de erro seguem o formato padrão:
 | `404`       | `NOT_FOUND`         | Recurso não encontrado                                     |
 | `429`       | `RATE_LIMITED`      | Limite de requisições excedido (veja header `Retry-After`) |
 | `500`       | `INTERNAL_ERROR`    | Erro interno do servidor                                   |
+| `503`       | `TOO_MANY_TRANSACTIONS` | Lançamentos demais para somar o caixa do ano (4.12)    |
 
 ---
 
@@ -935,6 +975,7 @@ public class FinanceAPIClient
 
 | Versão | Data       | Descrição                                                                                                                                                                |
 | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.4    | 22/12/2026 | Novo `GET /api/v1/cash-flow`: o caixa do ano por mês e centro de custo, com as contas criadas pela API uma a uma |
 | 1.3    | 19/12/2026 | Primeira escrita: `POST /api/v1/payables`, com a consulta por `externalRef`; novo `GET /api/v1/chart-of-accounts`; permissão `payables`; `archived` nos centros de custo |
 | 1.2    | 28/02/2026 | Novo parâmetro `search` em `GET /api/v1/transactions`; novo endpoint `GET /api/v1/transactions/search` otimizado para typeahead; cap de segurança de 5.000 docs          |
 | 1.0    | 24/02/2026 | Versão inicial — endpoints de saldo, transações, orçamentos, centros de custo, resumo financeiro                                                                         |

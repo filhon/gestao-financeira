@@ -12,6 +12,7 @@ import {
   buildPayments,
   comparisonRange,
   DEFAULT_FORECAST,
+  FORECAST_STAGES,
   openingFromToday,
   projectRecurrences,
   stageOf,
@@ -52,6 +53,7 @@ import {
   buildCashStatement,
   buildRestrictedFunds,
 } from "../src/lib/cashStatement";
+import { buildYearCash } from "../src/lib/yearCash";
 import type {
   BankAccount,
   BankTransaction,
@@ -230,6 +232,113 @@ const projected = projectRecurrences(
 );
 assert.equal(projected.length, 3);
 assert.equal(stageOf(projected[0]), "recurring");
+
+// Caixa do ano (GET /api/v1/cash-flow): mês a mês, a soma do Fluxo de caixa com
+// todos os estágios, e o saldo de um ano é o inicial do seguinte.
+{
+  const now = new Date(2027, 1, 10, 15);
+  const stages = ["realized", ...FORECAST_STAGES] as const;
+  const templates = [
+    {
+      id: "r2",
+      companyId: "c",
+      description: "Acompanhamento",
+      amount: 33.33,
+      type: "payable",
+      frequency: "monthly",
+      interval: 1,
+      nextDueDate: new Date(2027, 2, 5),
+      active: true,
+      baseTransactionData: { costCenterId: "B" },
+      createdAt: now,
+      updatedAt: now,
+    } as RecurringTransactionTemplate,
+  ];
+  const all = [
+    ...lateTxs,
+    tx({ amount: 80, status: "draft", dueDate: new Date(2027, 5, 30) }),
+    tx({ amount: 9, status: "rejected", dueDate: new Date(2027, 5, 30) }),
+    tx({
+      type: "receivable",
+      amount: 700,
+      dueDate: new Date(2027, 6, 1),
+      costCenterId: "raiz",
+    }),
+    // Rateada, criada pelo Projetos, com valor ajustado no lote.
+    tx({
+      externalRef: "projetos:a:1",
+      amount: 100,
+      batchAdjustedAmount: 99.99,
+      dueDate: new Date(2027, 2, 31),
+      costCenterAllocation: [
+        { costCenterId: "A", percentage: 50, amount: 50 },
+        { costCenterId: "B", percentage: 50, amount: 50 },
+      ],
+    }),
+    // Vencida em aberto: sai hoje. A seguinte foi para o outro ano.
+    tx({
+      externalRef: "projetos:a:2",
+      amount: 10,
+      status: "draft",
+      dueDate: new Date(2027, 0, 29),
+      costCenterId: "A",
+    }),
+    tx({
+      externalRef: "projetos:a:3",
+      amount: 20,
+      dueDate: new Date(2028, 0, 31),
+      costCenterId: "A",
+    }),
+    tx({ externalRef: "projetos:a:4", amount: 5, status: "rejected" }),
+  ];
+  const yearOf = (year: number) => {
+    const start = new Date(year, 0, 1);
+    const end = new Date(year, 11, 31);
+    const cash = buildYearCash(all, templates, {
+      year,
+      today: now,
+      todayBalance: 900,
+    });
+    const flow = buildCashFlow(
+      [...all, ...projectRecurrences(templates, start, end)],
+      { start, end, today: now, stages, granularity: "month" },
+    );
+    for (const b of flow.buckets) {
+      const sum = (type: Transaction["type"]) =>
+        [
+          ...cash.lines.filter((l) => l.type === type),
+          ...(type === "payable" ? cash.payables : []),
+        ]
+          .filter((l) => l.month === b.key)
+          .reduce((s, l) => s + l.amountCents, 0);
+      assert.equal(sum("receivable"), Math.round(b.inflow * 100), b.key);
+      assert.equal(sum("payable"), Math.round(b.outflow * 100), b.key);
+    }
+    return { cash, flow };
+  };
+  const [y27, y28] = [yearOf(2027), yearOf(2028)];
+  assert.equal(y27.cash.openingCents, 100000, "desfaz o pago em janeiro");
+  assert.equal(
+    y28.cash.openingCents,
+    y27.cash.openingCents + Math.round(y27.flow.net * 100),
+    "2028 abre com o que 2027 fecha",
+  );
+  assert.equal(y27.cash.overdueInflowCents, 7000);
+  assert.deepEqual(
+    y27.cash.payables.map((p) => [
+      p.externalRef,
+      p.month,
+      p.costCenterId,
+      p.amountCents,
+    ]),
+    [
+      ["projetos:a:1", "2027-03", "A", 5000],
+      ["projetos:a:1", "2027-03", "B", 4999],
+      ["projetos:a:2", "2027-02", "A", 1000],
+      ["projetos:a:3", "2028-01", "A", 2000],
+    ],
+  );
+}
 
 // Comparação.
 const prev = comparisonRange(
