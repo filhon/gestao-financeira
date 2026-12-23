@@ -197,7 +197,6 @@ async function notifyTeam(
           heading,
           protocol: data.protocol ?? "",
           urgent,
-          feedbackType: data.type,
           feedbackTypeLabel: FEEDBACK_TYPE_LABEL[data.type as FeedbackType],
           title: data.title,
           description: text,

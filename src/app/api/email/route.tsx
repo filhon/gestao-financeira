@@ -165,7 +165,6 @@ export async function POST(request: Request) {
       replyTo: email.replyApproval
         ? replyAddress(email.replyApproval.key, emailDomain())
         : (decoded.email ?? profile?.email),
-      fromName: email.fromName,
     });
 
     if (result.simulated) {

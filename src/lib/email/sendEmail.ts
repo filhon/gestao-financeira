@@ -20,7 +20,6 @@ export async function sendEmail({
   react,
   sender,
   replyTo,
-  fromName = "FinControl",
 }: {
   to: string | string[];
   subject: string;
@@ -29,8 +28,6 @@ export async function sendEmail({
   sender: EmailSender;
   /** Quem recebe a resposta: nunca fixo, para não misturar empresas. */
   replyTo?: string;
-  /** Nome do remetente na caixa de entrada, ex.: "FinControl · Hebron". */
-  fromName?: string;
 }): Promise<SendEmailResult> {
   if (process.env.EMAIL_ENABLED === "false" || !process.env.RESEND_API_KEY) {
     const message =
@@ -53,7 +50,7 @@ export async function sendEmail({
   }
 
   const { data, error } = await resend.emails.send({
-    from: `"${fromName.replace(/["\\]/g, "")}" <${sender}@${emailDomain()}>`,
+    from: `"Financeiro · Hebron ASEEC" <${sender}@${emailDomain()}>`,
     replyTo,
     to: redirect ? fallbackEmail! : to,
     subject: redirect ? `[TESTE - Original: ${to}] ${subject}` : subject,
