@@ -85,7 +85,6 @@ export type ResolvedEmail = {
   to: string;
   subject: string;
   sender: EmailSender;
-  fromName?: string;
   props: Record<string, unknown>;
   /** Presente quando a resposta a este e-mail pode aprovar o lote. */
   replyApproval?: ReplyRecord & { key: string };
@@ -116,12 +115,6 @@ const brDate = new Intl.DateTimeFormat("pt-BR", {
 const period = (report: DocumentData) =>
   `${brDate.format(report.periodStart.toDate())} — ${brDate.format(report.periodEnd.toDate())}`;
 
-/** "Hebron - Assessoria Ltda" → "FinControl · Hebron": a razão social esconde o lote no celular. */
-const companyFrom = (name: string | null) => {
-  const short = name?.split(/\s+[-–]\s+/)[0].trim();
-  return short ? `FinControl · ${short}` : undefined;
-};
-
 export async function resolveEmail(
   body: unknown,
   caller: EmailCaller,
@@ -134,7 +127,7 @@ export async function resolveEmail(
   }
   const req = parsed.data;
   const to = req.to[0];
-  const senderName = caller.displayName || caller.email || "FinControl";
+  const senderName = caller.displayName || caller.email || "Financeiro";
 
   const isMember = (companyId: unknown) =>
     typeof companyId === "string" &&
@@ -251,7 +244,6 @@ export async function resolveEmail(
         to,
         subject: `Aprovar: ${batch.name} · ${totalAmount}`,
         sender: "aprovacao",
-        fromName: companyFrom(companyName),
         replyApproval: replyable
           ? {
               key: replyKey(batchToken),
@@ -297,7 +289,6 @@ export async function resolveEmail(
         to,
         subject: `Autorizar: ${batch.name}`,
         sender: "autorizacao",
-        fromName: companyFrom(await load.companyName(batch.companyId)),
         props: {
           batchId,
           batchName: batch.name,

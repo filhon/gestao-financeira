@@ -32,6 +32,7 @@
     "check:transaction-action": "jiti scripts/check-transaction-action.ts",
     "check:batch-run": "jiti scripts/check-batch-run.ts",
     "check:email-request": "jiti scripts/check-email-request.ts",
+    "check:email-templates": "node -e \"require('jiti').createJiti(process.cwd() + '/', { jsx: true }).import('./scripts/check-email-templates.ts')\" --",
     "check:payables": "jiti scripts/check-payables.ts",
     "check:feedback": "jiti scripts/check-feedback.ts",
     "check:hot-callable": "npm --prefix functions run build && node scripts/check-hot-callable.mjs"

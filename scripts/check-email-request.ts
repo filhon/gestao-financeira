@@ -175,7 +175,6 @@ async function main() {
   assert.equal(batch.props.transactionCount, 2);
   assert.match(String(batch.props.totalAmount), /1\.234,50/);
   assert.equal(batch.props.companyName, "Hebron - Assessoria Ltda");
-  assert.equal(batch.fromName, "FinControl · Hebron");
   assert.match(batch.subject, /^Aprovar: Lote real · /);
 
   // Lote: destinatário, token, empresa, status e formato
