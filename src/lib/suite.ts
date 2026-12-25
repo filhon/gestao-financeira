@@ -43,8 +43,17 @@ export const isRevoked = (authTimeS: number, revokedAtS: number | undefined) =>
 
 // TOTP obrigatório para super_admin e diretor (o Contas não emite cookie sem ele).
 const MFA_ROLES: readonly string[] = ["super_admin", "diretor"];
+// "totp" quem põe é o Firebase. Os outros dois, só o servidor do Contas, no token que ele assina:
+// código de reserva usado agora, ou computador lembrado (que já teve o código há até 30 dias).
+const SECOND_FACTORS: readonly string[] = ["totp", "reserva", "lembrado"];
 export const missingSecondFactor = (roles: readonly string[], secondFactor: string | undefined) =>
-  roles.some((r) => MFA_ROLES.includes(r)) && secondFactor !== "totp";
+  roles.some((r) => MFA_ROLES.includes(r)) && !SECOND_FACTORS.includes(secondFactor ?? "");
+export const secondFactorOf = (d: {
+  firebase: { sign_in_second_factor?: string };
+  segundoFator?: unknown;
+}): string | undefined =>
+  d.firebase.sign_in_second_factor ??
+  (typeof d.segundoFator === "string" ? d.segundoFator : undefined);
 
 /** Login do Contas que volta para `returnTo` (URL absoluta do Financeiro). */
 export const contasLoginUrl = (returnTo: string) =>
