@@ -17,6 +17,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Textarea } from "@/components/ui/textarea";
+import { Titulo } from "@/components/ui/tela";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { connectionAwareError } from "@/lib/errors";
 import {
@@ -256,11 +257,9 @@ export function MyFeedbacks() {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-            Meus chamados
-          </h1>
-          <p className="text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Meus chamados</Titulo>
+          <p className="text-sm text-muted-foreground">
             O que você abriu com a equipe e em que pé está.
           </p>
         </div>

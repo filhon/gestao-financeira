@@ -13,6 +13,7 @@ import { Notification } from "@/lib/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import { Titulo } from "@/components/ui/tela";
 import {
   differenceInCalendarDays,
   format,
@@ -212,11 +213,9 @@ export default function NotificationsPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start md:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Notificações
-          </h1>
-          <p className="text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Notificações</Titulo>
+          <p className="text-sm text-muted-foreground">
             Histórico de eventos. O que precisa de você agora está em Minha
             fila.
           </p>
@@ -227,7 +226,7 @@ export default function NotificationsPage() {
             variant="outline"
             className="shrink-0"
           >
-            <Check className="mr-2 h-4 w-4" />
+            <Check className="h-4 w-4" />
             Marcar todas como lidas
           </Button>
         )}
@@ -252,7 +251,7 @@ export default function NotificationsPage() {
             {tab === "unread" && unreadCount > 0 && (
               <Badge
                 variant="secondary"
-                className="h-5 min-w-5 px-1.5 text-[10px] font-semibold"
+                className="h-5 min-w-5 px-1.5 text-xs font-semibold"
               >
                 {unreadCount}
               </Badge>
@@ -295,7 +294,7 @@ export default function NotificationsPage() {
         <div className="space-y-5">
           {groups.map(({ label, items }) => (
             <section key={label} className="space-y-1">
-              <h2 className="px-3 text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <h2 className="px-3 text-xs font-semibold text-muted-foreground">
                 {label}
               </h2>
               <ul className="divide-y rounded-lg border">

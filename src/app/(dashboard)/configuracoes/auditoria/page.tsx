@@ -51,6 +51,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Chip, GRUPO, QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 50;
@@ -131,27 +132,18 @@ function toFilter(p: Params): AuditFilter {
 
 function ActionBadge({ action }: { action: string }) {
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap",
-        NEGATIVE.has(action)
-          ? "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300"
-          : "bg-muted text-foreground/80",
-      )}
+    <Chip
+      ponto={
+        POSITIVE.has(action)
+          ? "bg-emerald-500"
+          : NEGATIVE.has(action)
+            ? "bg-red-500"
+            : undefined
+      }
+      pede={NEGATIVE.has(action)}
     >
-      <span
-        aria-hidden
-        className={cn(
-          "size-1.5 shrink-0 rounded-full",
-          POSITIVE.has(action)
-            ? "bg-emerald-500"
-            : NEGATIVE.has(action)
-              ? "bg-red-500"
-              : "bg-muted-foreground/50",
-        )}
-      />
       {ACTION_NOUNS[action] ?? action}
-    </span>
+    </Chip>
   );
 }
 
@@ -231,7 +223,7 @@ function LogRow({
   const isBulk = log.entityId.includes(":");
 
   return (
-    <tr className={cn("group border-b align-top", nested && "bg-muted/30")}>
+    <tr className={cn("group border-b", nested && "bg-muted/30")}>
       <td
         className={cn(
           "py-2.5 pr-3 tabular-nums text-sm",
@@ -245,31 +237,32 @@ function LogRow({
       <td className="py-2.5 pr-3">
         <div className="truncate text-sm font-medium" title={log.userEmail}>
           {name}
-        </div>
-        {kind === "user" && name !== log.userEmail ? (
-          <div className="truncate text-xs text-muted-foreground">
-            {log.userEmail}
-          </div>
-        ) : kind !== "user" ? (
-          <div className="text-xs text-muted-foreground">{log.userEmail}</div>
-        ) : null}
-      </td>
-      <td className="py-2.5 pr-3">
-        <div className="flex flex-col items-start gap-1">
-          <ActionBadge action={log.action} />
-          {sensitive && (
-            <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
-              <TriangleAlert className="h-3 w-3" aria-hidden />
-              Sensível
+          {kind !== "user" && (
+            <span className="ml-2 text-xs font-normal text-muted-foreground">
+              {log.userEmail}
             </span>
           )}
         </div>
       </td>
       <td className="py-2.5 pr-3">
-        <div className="text-xs text-muted-foreground">
-          {ENTITY_LABELS[log.entity] ?? log.entity}
+        <div className="flex flex-wrap items-center gap-x-2">
+          <ActionBadge action={log.action} />
+          {sensitive && (
+            <span
+              className="text-amber-700 dark:text-amber-400"
+              title="Ação sensível"
+            >
+              <TriangleAlert className="size-3.5" aria-hidden />
+              <span className="sr-only">Sensível</span>
+            </span>
+          )}
         </div>
+      </td>
+      <td className="py-2.5 pr-3">
         <div className="text-sm wrap-break-word">
+          <span className="mr-2 text-xs text-muted-foreground">
+            {ENTITY_LABELS[log.entity] ?? log.entity}
+          </span>
           {subject ?? (
             <span className="text-muted-foreground">
               {isBulk ? log.entityId : "registro não identificado"}
@@ -518,22 +511,18 @@ function AuditLogsContent() {
   };
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-              Logs de Auditoria
-            </h1>
-            <p className="text-sm text-muted-foreground">
-              Quem fez o quê, quando e em qual registro. Registros não podem ser
-              editados nem apagados.
-            </p>
-          </div>
+    <div className={TELA} data-larga>
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:flex-nowrap">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Logs de Auditoria</Titulo>
+          <p className="text-sm text-muted-foreground">
+            Quem fez o quê, quando e em qual registro. Registros não podem ser
+            editados nem apagados.
+          </p>
         </div>
         <div className="flex items-center gap-2">
           {total !== undefined && (
-            <span className="text-sm tabular-nums text-muted-foreground">
+            <span className="text-sm whitespace-nowrap tabular-nums text-muted-foreground">
               {total.toLocaleString("pt-BR")}{" "}
               {total === 1 ? "registro" : "registros"}
             </span>
@@ -541,7 +530,7 @@ function AuditLogsContent() {
           <Button
             variant="ghost"
             size="icon"
-            className="h-10 w-10"
+            className="size-11 md:size-9"
             title="Atualizar"
             aria-label="Atualizar"
             onClick={() => {
@@ -553,14 +542,14 @@ function AuditLogsContent() {
           </Button>
           <Button
             variant="outline"
-            className="h-10 px-4"
+            className="h-11 md:h-9 px-4"
             onClick={handleExport}
             disabled={isExporting || total === 0}
           >
             {isExporting ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             ) : (
-              <Download className="mr-2 h-4 w-4" />
+              <Download className="h-4 w-4" />
             )}
             Exportar XLSX
           </Button>
@@ -568,12 +557,16 @@ function AuditLogsContent() {
       </div>
 
       {/* Filtros */}
-      <div className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
+      <div className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-11! md:[&_[data-slot=select-trigger]]:h-9!">
         <Select
           value={params.view || "none"}
           onValueChange={(v) => setParams({ view: v === "none" ? "" : v })}
         >
-          <SelectTrigger className="w-56" aria-label="Visão">
+          <SelectTrigger
+            className="w-48"
+            aria-label="Visão"
+            data-ativo={!!params.view}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -606,7 +599,7 @@ function AuditLogsContent() {
           <div className="flex items-center gap-1.5">
             <Input
               type="date"
-              className="h-10 w-40 rounded-full"
+              className="h-11 md:h-9 w-40 rounded-field"
               aria-label="De"
               value={params.from}
               max={params.to || undefined}
@@ -615,7 +608,7 @@ function AuditLogsContent() {
             <span className="text-sm text-muted-foreground">até</span>
             <Input
               type="date"
-              className="h-10 w-40 rounded-full"
+              className="h-11 md:h-9 w-40 rounded-field"
               aria-label="Até"
               value={params.to}
               min={params.from || undefined}
@@ -628,7 +621,11 @@ function AuditLogsContent() {
           value={params.user || "all"}
           onValueChange={(v) => setParams({ user: v === "all" ? "" : v })}
         >
-          <SelectTrigger className="w-52" aria-label="Usuário">
+          <SelectTrigger
+            className="w-44"
+            aria-label="Usuário"
+            data-ativo={!!params.user}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -646,7 +643,11 @@ function AuditLogsContent() {
           onValueChange={(v) => setParams({ action: v === "all" ? "" : v })}
           disabled={!!viewLocks?.action}
         >
-          <SelectTrigger className="w-44" aria-label="Ação">
+          <SelectTrigger
+            className="w-44"
+            aria-label="Ação"
+            data-ativo={!!(viewLocks?.action ?? params.action)}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -663,7 +664,11 @@ function AuditLogsContent() {
           value={params.entity || "all"}
           onValueChange={(v) => setParams({ entity: v === "all" ? "" : v })}
         >
-          <SelectTrigger className="w-48" aria-label="Entidade">
+          <SelectTrigger
+            className="w-48"
+            aria-label="Entidade"
+            data-ativo={!!params.entity}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -677,7 +682,7 @@ function AuditLogsContent() {
         </Select>
 
         {params.record && (
-          <span className="inline-flex items-center gap-1 rounded-full border bg-card py-1.5 pl-3 pr-1.5 text-sm shadow-xs">
+          <span className="inline-flex items-center gap-1 rounded-chip border bg-card py-1.5 pl-3 pr-1.5 text-sm">
             <History className="h-3.5 w-3.5 text-muted-foreground" />
             <span className="max-w-64 truncate">{recordLabel}</span>
             <button
@@ -698,7 +703,7 @@ function AuditLogsContent() {
             className="text-muted-foreground"
             onClick={() => router.replace("?", { scroll: false })}
           >
-            <X className="mr-1 h-3.5 w-3.5" />
+            <X className="h-3.5 w-3.5" />
             Limpar filtros
           </Button>
         )}
@@ -711,149 +716,153 @@ function AuditLogsContent() {
         </p>
       )}
 
-      <div className="rounded-2xl border bg-card shadow-xs">
-        <table className="w-full table-fixed">
-          <colgroup>
-            <col className="w-20" />
-            <col className="w-[16%]" />
-            <col className="w-32" />
-            <col className="w-[24%]" />
-            <col />
-            <col className="w-24" />
-          </colgroup>
-          <thead>
-            <tr className="border-b text-left text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-              <th className="py-3 pl-4 pr-3 font-medium">Hora</th>
-              <th className="py-3 pr-3 font-medium">Quem</th>
-              <th className="py-3 pr-3 font-medium">Ação</th>
-              <th className="py-3 pr-3 font-medium">Registro</th>
-              <th className="py-3 pr-3 font-medium">O que mudou</th>
-              <th className="py-3 pr-4">
-                <span className="sr-only">Ações</span>
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {isLoading ? (
-              <tr>
-                <td colSpan={6} className="py-16 text-center">
-                  <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
-                </td>
+      <div className={QUADRO}>
+        <div data-slot="table-container" className="overflow-x-auto">
+          <table className="w-full table-fixed max-md:min-w-[52rem]">
+            <colgroup>
+              <col className="w-20" />
+              <col className="w-[16%]" />
+              <col className="w-32" />
+              <col className="w-[24%]" />
+              <col />
+              <col className="w-24" />
+            </colgroup>
+            <thead>
+              <tr className="border-b text-left text-xs font-semibold text-muted-foreground">
+                <th className="py-3 pl-4 pr-3 font-medium">Hora</th>
+                <th className="py-3 pr-3 font-medium">Quem</th>
+                <th className="py-3 pr-3 font-medium">Ação</th>
+                <th className="py-3 pr-3 font-medium">Registro</th>
+                <th className="py-3 pr-3 font-medium">O que mudou</th>
+                <th className="py-3 pr-4">
+                  <span className="sr-only">Ações</span>
+                </th>
               </tr>
-            ) : isError ? (
-              <tr>
-                <td colSpan={6} className="px-4 py-12 text-center text-sm">
-                  <p className="font-medium">
-                    Não foi possível carregar os registros.
-                  </p>
-                  <p className="mt-1 text-muted-foreground">
-                    Algumas combinações de filtros ainda não têm índice no
-                    banco. Tente remover um filtro.
-                  </p>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="mt-3"
-                    onClick={() => refresh()}
+            </thead>
+            <tbody>
+              {isLoading ? (
+                <tr>
+                  <td colSpan={6} className="py-16 text-center">
+                    <Loader2 className="mx-auto h-6 w-6 animate-spin text-muted-foreground" />
+                  </td>
+                </tr>
+              ) : isError ? (
+                <tr>
+                  <td colSpan={6} className="px-4 py-12 text-center text-sm">
+                    <p className="font-medium">
+                      Não foi possível carregar os registros.
+                    </p>
+                    <p className="mt-1 text-muted-foreground">
+                      Algumas combinações de filtros ainda não têm índice no
+                      banco. Tente remover um filtro.
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="mt-3"
+                      onClick={() => refresh()}
+                    >
+                      Tentar de novo
+                    </Button>
+                  </td>
+                </tr>
+              ) : logs.length === 0 ? (
+                <tr>
+                  <td
+                    colSpan={6}
+                    className="py-16 text-center text-sm text-muted-foreground"
                   >
-                    Tentar de novo
-                  </Button>
-                </td>
-              </tr>
-            ) : logs.length === 0 ? (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="py-16 text-center text-sm text-muted-foreground"
-                >
-                  <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
-                  {activeLabels.length
-                    ? "Nenhum registro com esses filtros."
-                    : "Nenhum registro ainda."}
-                </td>
-              </tr>
-            ) : (
-              items.map((item) => {
-                if (item.kind === "day") {
+                    <ShieldCheck className="mx-auto mb-2 h-8 w-8 text-muted-foreground/30" />
+                    {activeLabels.length
+                      ? "Nenhum registro com esses filtros."
+                      : "Nenhum registro ainda."}
+                  </td>
+                </tr>
+              ) : (
+                items.map((item) => {
+                  if (item.kind === "day") {
+                    return (
+                      <tr key={item.key} className={cn("border-b", GRUPO)}>
+                        <td colSpan={6} className="pl-4 first-letter:uppercase">
+                          {item.label}
+                        </td>
+                      </tr>
+                    );
+                  }
+                  if (item.kind === "log") {
+                    return (
+                      <LogRow key={item.log.id} log={item.log} {...rowProps} />
+                    );
+                  }
+                  const first = item.logs[0];
+                  const last = item.logs[item.logs.length - 1];
+                  const open = expandedRuns.has(item.key);
+                  const entityLabel =
+                    ENTITY_LABELS[first.entity] ?? first.entity;
+                  const sensitiveCount = item.logs.filter((l) =>
+                    isSensitive(l.action, l.details),
+                  ).length;
                   return (
-                    <tr key={item.key} className="border-b">
-                      <td
-                        colSpan={6}
-                        className="pb-2 pl-4 pt-5 text-sm font-semibold capitalize text-foreground"
-                      >
-                        {item.label}
-                      </td>
-                    </tr>
-                  );
-                }
-                if (item.kind === "log") {
-                  return (
-                    <LogRow key={item.log.id} log={item.log} {...rowProps} />
-                  );
-                }
-                const first = item.logs[0];
-                const last = item.logs[item.logs.length - 1];
-                const open = expandedRuns.has(item.key);
-                const entityLabel = ENTITY_LABELS[first.entity] ?? first.entity;
-                const sensitiveCount = item.logs.filter((l) =>
-                  isSensitive(l.action, l.details),
-                ).length;
-                return (
-                  <Fragment key={item.key}>
-                    <tr className="border-b align-top">
-                      <td className="py-2.5 pl-4 pr-3 text-sm tabular-nums">
-                        {format(first.createdAt, "HH:mm")}
-                        <div className="text-xs text-muted-foreground">
-                          desde {format(last.createdAt, "HH:mm")}
-                        </div>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="truncate text-sm font-medium">
-                          {actorName(first, names)}
-                        </div>
-                      </td>
-                      <td className="py-2.5 pr-3">
-                        <div className="flex flex-col items-start gap-1">
-                          <ActionBadge action={first.action} />
-                          {sensitiveCount > 0 && (
-                            <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
-                              <TriangleAlert className="h-3 w-3" aria-hidden />
-                              {sensitiveCount} sensíve
-                              {sensitiveCount === 1 ? "l" : "is"}
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td colSpan={3} className="py-2.5 pr-4">
-                        <button
-                          type="button"
-                          onClick={() => toggleRun(item.key)}
-                          aria-expanded={open}
-                          className="flex items-center gap-1 text-sm font-medium hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
-                        >
-                          {item.logs.length} registros de{" "}
-                          {entityLabel.toLowerCase()}
-                          <ChevronDown
-                            className={cn(
-                              "h-4 w-4 text-muted-foreground transition-transform",
-                              open && "rotate-180",
+                    <Fragment key={item.key}>
+                      <tr className="border-b">
+                        <td className="py-2.5 pl-4 pr-3 text-sm tabular-nums">
+                          <span
+                            title={`Das ${format(last.createdAt, "HH:mm")} às ${format(first.createdAt, "HH:mm")}`}
+                          >
+                            {format(first.createdAt, "HH:mm")}
+                          </span>
+                        </td>
+                        <td className="py-2.5 pr-3">
+                          <div className="truncate text-sm font-medium">
+                            {actorName(first, names)}
+                          </div>
+                        </td>
+                        <td className="py-2.5 pr-3">
+                          <div className="flex flex-wrap items-center gap-x-2">
+                            <ActionBadge action={first.action} />
+                            {sensitiveCount > 0 && (
+                              <span className="inline-flex items-center gap-1 text-xs text-amber-700 dark:text-amber-400">
+                                <TriangleAlert
+                                  className="h-3 w-3"
+                                  aria-hidden
+                                />
+                                {sensitiveCount} sensíve
+                                {sensitiveCount === 1 ? "l" : "is"}
+                              </span>
                             )}
-                          />
-                        </button>
-                      </td>
-                    </tr>
-                    {open &&
-                      item.logs.map((log) => (
-                        <LogRow key={log.id} log={log} nested {...rowProps} />
-                      ))}
-                  </Fragment>
-                );
-              })
-            )}
-          </tbody>
-        </table>
+                          </div>
+                        </td>
+                        <td colSpan={3} className="py-2.5 pr-4">
+                          <button
+                            type="button"
+                            onClick={() => toggleRun(item.key)}
+                            aria-expanded={open}
+                            className="flex items-center gap-1 text-sm font-medium hover:text-foreground focus-visible:outline-2 focus-visible:outline-ring"
+                          >
+                            {item.logs.length} registros de{" "}
+                            {entityLabel.toLowerCase()}
+                            <ChevronDown
+                              className={cn(
+                                "h-4 w-4 text-muted-foreground transition-transform",
+                                open && "rotate-180",
+                              )}
+                            />
+                          </button>
+                        </td>
+                      </tr>
+                      {open &&
+                        item.logs.map((log) => (
+                          <LogRow key={log.id} log={log} nested {...rowProps} />
+                        ))}
+                    </Fragment>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
         {hasMore && logs.length > 0 && (
-          <div className="flex items-center justify-center gap-3 border-t p-4">
+          <div className="flex items-center justify-center gap-3 border-t px-4 py-2">
             <span className="text-sm tabular-nums text-muted-foreground">
               {logs.length.toLocaleString("pt-BR")}
               {total !== undefined && ` de ${total.toLocaleString("pt-BR")}`}
@@ -866,7 +875,7 @@ function AuditLogsContent() {
             >
               {isFetchingNextPage ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Carregando...
                 </>
               ) : (

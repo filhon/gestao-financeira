@@ -42,7 +42,7 @@ export function InvestmentLots({
   return (
     <section
       aria-labelledby="lots-title"
-      className="overflow-hidden rounded-2xl border bg-card shadow-xs"
+      className="overflow-hidden rounded-card border bg-card"
     >
       <header className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 border-b px-4 py-3">
         <h2 id="lots-title" className="text-sm font-semibold">

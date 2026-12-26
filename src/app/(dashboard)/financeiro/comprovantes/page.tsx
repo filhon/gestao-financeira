@@ -47,6 +47,7 @@ import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
+import { QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import { DateRange } from "react-day-picker";
 import { format, endOfDay, startOfDay } from "date-fns";
 import { ptBR } from "date-fns/locale";
@@ -1076,14 +1077,12 @@ export default function ComprovantesPage() {
   );
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className={TELA} data-larga>
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Comprovantes
-          </h1>
-          <div className="mt-1 text-sm text-muted-foreground tabular-nums">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:flex-nowrap">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Comprovantes</Titulo>
+          <div className="text-sm text-muted-foreground tabular-nums">
             {statsLoading || !stats ? (
               <Skeleton className="h-4 w-64" />
             ) : (
@@ -1101,7 +1100,8 @@ export default function ComprovantesPage() {
         <div className="flex shrink-0 gap-2">
           <Button
             variant="outline"
-            size="icon-lg"
+            size="icon"
+            className="max-md:size-11"
             onClick={() => {
               refresh();
               invalidateCounts();
@@ -1110,7 +1110,7 @@ export default function ComprovantesPage() {
           >
             <RefreshCw className="h-4 w-4" />
           </Button>
-          <Button variant="outline" className="h-10 gap-2 px-4" asChild>
+          <Button variant="outline" className="h-11 md:h-9 gap-2 px-4" asChild>
             <Link href="/financeiro/comprovantes/regras">
               <Settings2 className="h-4 w-4" />
               <span className="hidden sm:inline">Regras</span>
@@ -1119,7 +1119,7 @@ export default function ComprovantesPage() {
           {canUpload && (stats?.pendingReview ?? 0) > 0 && (
             <Button
               variant="outline"
-              className="h-10 gap-2 px-4"
+              className="h-11 md:h-9 gap-2 px-4"
               onClick={() => setAutoConfirmOpen(true)}
               disabled={autoBusy}
             >
@@ -1132,7 +1132,10 @@ export default function ComprovantesPage() {
             </Button>
           )}
           {canUpload && (
-            <Button onClick={() => setUploadOpen(true)} className="h-10 gap-2 px-4">
+            <Button
+              onClick={() => setUploadOpen(true)}
+              className="h-11 md:h-9 gap-2 px-4"
+            >
               {uploadStatus === "processing" ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" />
@@ -1154,7 +1157,7 @@ export default function ComprovantesPage() {
       </div>
 
       {/* ── Work surface ─────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-4">
+      <div className={TELA}>
         <Tabs
           value={batchId ? "" : tab}
           onValueChange={(v) => {
@@ -1167,16 +1170,12 @@ export default function ComprovantesPage() {
               const n = tabCounts[key];
               const urgent = key === "pending" && (n ?? 0) > 0;
               return (
-                <TabsTrigger
-                  key={key}
-                  value={key}
-                  className="flex-none"
-                >
+                <TabsTrigger key={key} value={key} className="flex-none">
                   {label}
                   {n !== undefined && (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 text-xs tabular-nums",
+                        "rounded-chip px-1.5 text-xs tabular-nums",
                         urgent
                           ? "bg-amber-500/15 font-semibold text-amber-800 dark:text-amber-300"
                           : "bg-foreground/[0.06] text-muted-foreground",
@@ -1191,40 +1190,14 @@ export default function ComprovantesPage() {
           </TabsList>
         </Tabs>
 
-        <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
-        {batchId && (
-          <div className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2.5 text-sm">
-            <span>
-              Só o último envio
-              {resultCount !== undefined &&
-                `: ${resultCount} comprovante${resultCount !== 1 ? "s" : ""}`}
-              <span className="text-muted-foreground">
-                , o que pede decisão primeiro.
-              </span>
-            </span>
-            <Button
-              variant="ghost"
-              size="sm"
-              className="ml-auto gap-1 text-muted-foreground hover:text-foreground"
-              onClick={() => {
-                setBatchId(null);
-                setTab("pending");
-              }}
-            >
-              <X className="h-3.5 w-3.5" />
-              Voltar para a fila completa
-            </Button>
-          </div>
-        )}
-
         {/* Filters */}
         <div
           className={cn(
-            "flex flex-wrap items-center gap-3 border-b px-4 py-3",
+            "flex flex-wrap items-center gap-2",
             batchId && "hidden",
           )}
         >
-          <div className="relative min-w-0 flex-1 md:min-w-60">
+          <div className="relative min-w-0 flex-1 md:max-w-md">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={
@@ -1234,7 +1207,7 @@ export default function ComprovantesPage() {
               }
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
-              className="h-10 rounded-full pl-9 pr-8"
+              className="h-11 md:h-9 rounded-field pl-9 pr-8"
               aria-label="Buscar comprovantes"
             />
             {searchTerm && (
@@ -1261,9 +1234,9 @@ export default function ComprovantesPage() {
             onClick={() => setMobileFiltersOpen(true)}
             aria-label="Filtrar por período"
             className={cn(
-              "flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-card shadow-xs transition-colors active:bg-muted active:duration-0 md:hidden",
+              "flex h-11 w-11 shrink-0 items-center justify-center rounded-field border bg-card transition-colors active:bg-muted active:duration-0 md:hidden",
               dateRange?.from
-                ? "border-primary bg-primary/10 text-primary"
+                ? "border-primary bg-primary/10 text-link"
                 : "border-input text-muted-foreground",
             )}
           >
@@ -1277,7 +1250,7 @@ export default function ComprovantesPage() {
               className="text-muted-foreground hover:text-foreground"
               onClick={clearFilters}
             >
-              <X className="mr-1 h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" />
               Limpar filtros
             </Button>
           )}
@@ -1288,314 +1261,356 @@ export default function ComprovantesPage() {
           </span>
         </div>
 
-        {/* Bulk bar */}
-        {selectable && (selected.size > 0 || safeIds.length > 0) && (
-          <div className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2.5 text-sm">
-            {selected.size > 0 ? (
-              <>
-                <span className="font-medium tabular-nums">
-                  {selected.size} selecionado{selected.size !== 1 ? "s" : ""}
-                </span>
-                <Button
-                  size="sm"
-                  onClick={handleBulkConfirm}
-                  disabled={bulkBusy}
-                  className="gap-1.5"
-                >
-                  {bulkBusy ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <CheckCircle2 className="h-4 w-4" />
-                  )}
-                  Confirmar {selected.size}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setSelected(new Set())}
-                >
-                  Limpar seleção
-                </Button>
-              </>
-            ) : (
-              <>
+        <div className={QUADRO}>
+          {batchId && (
+            <div className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2.5 text-sm">
+              <span>
+                Só o último envio
+                {resultCount !== undefined &&
+                  `: ${resultCount} comprovante${resultCount !== 1 ? "s" : ""}`}
                 <span className="text-muted-foreground">
-                  {safeIds.length} com evidência forte, sem divergência nem
-                  empate.
+                  , o que pede decisão primeiro.
                 </span>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => setSelected(new Set(safeIds))}
-                >
-                  Selecionar esses
-                </Button>
-              </>
-            )}
-          </div>
-        )}
+              </span>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="ml-auto gap-1 text-muted-foreground hover:text-foreground"
+                onClick={() => {
+                  setBatchId(null);
+                  setTab("pending");
+                }}
+              >
+                <X className="h-3.5 w-3.5" />
+                Voltar para a fila completa
+              </Button>
+            </div>
+          )}
 
-        {/* ── List ─────────────────────────────────────────────────────── */}
-        {listLoading ? (
-          <div className="space-y-3 p-4">
-            {Array.from({ length: 8 }).map((_, i) => (
-              <Skeleton key={i} className="h-10 w-full" />
-            ))}
-          </div>
-        ) : tab === "missing" ? (
-          <>
-            {cutoff && (
-              <p className="border-b px-4 py-2 text-sm text-muted-foreground">
-                Contando pagamentos desde{" "}
-                <span className="font-medium text-foreground">
-                  {format(cutoff, "dd/MM/yyyy")}
-                </span>
-                {!receiptsStart &&
-                  " (sugestão: mês do primeiro pagamento com comprovante)"}
-                .{" "}
-                <Link
-                  href="/financeiro/comprovantes/regras#inicio"
-                  className="text-foreground underline underline-offset-2 hover:no-underline"
-                >
-                  {receiptsStart ? "Alterar" : "Definir data de início"}
-                </Link>
-              </p>
-            )}
-            {missing.length === 0 ? (
-              emptyState
-            ) : (
-              <Table className="w-full table-fixed">
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="pl-4">Título pago</TableHead>
-                    <TableHead className="w-36 text-right">Valor</TableHead>
-                    <TableHead className="hidden w-28 md:table-cell">
-                      Pago em
-                    </TableHead>
-                    {canUpload && <TableHead className="w-48" />}
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {missing.slice(0, missingShown).map((t) => (
-                    <TableRow key={t.id}>
-                      <TableCell className="max-w-0 pl-4">
-                        <p className="truncate text-sm font-medium">
-                          {t.description}
-                        </p>
-                        <p className="truncate text-xs text-muted-foreground">
-                          {t.supplierOrClient}
-                        </p>
-                      </TableCell>
-                      <TableCell className="text-right font-financial text-sm">
-                        {formatCurrency(t.finalAmount ?? t.amount)}
-                      </TableCell>
-                      <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
-                        {t.paymentDate
-                          ? format(t.paymentDate, "dd/MM/yyyy")
-                          : "sem data"}
-                      </TableCell>
-                      {canUpload && (
-                        <TableCell className="text-right">
-                          <Button
-                            size="sm"
-                            variant="ghost"
-                            className="gap-1.5"
-                            onClick={() => setUploadOpen(true)}
-                          >
-                            <Upload className="h-3.5 w-3.5" />
-                            Enviar comprovante
-                          </Button>
-                        </TableCell>
-                      )}
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-            {missing.length > missingShown && (
-              <div ref={missingEndRef} className="h-px" />
-            )}
-          </>
-        ) : isError ? (
-          errorState
-        ) : items.length === 0 ? (
-          emptyState
-        ) : (
-          <>
-            {/* Desktop */}
-            <div className="hidden md:block">
-              <Table className="w-full table-fixed">
-                <TableHeader>
-                  <TableRow>
-                    {selectable && (
-                      <TableHead className="w-10 pl-4">
-                        <Checkbox
-                          checked={allSelected}
-                          onCheckedChange={(v) =>
-                            setSelected(
-                              v
-                                ? new Set(pendingLoaded.map((c) => c.id))
-                                : new Set(),
-                            )
-                          }
-                          aria-label="Selecionar todos os pendentes carregados"
-                        />
-                      </TableHead>
+          {/* Bulk bar */}
+          {selectable && (selected.size > 0 || safeIds.length > 0) && (
+            <div className="flex flex-wrap items-center gap-3 border-b bg-muted px-4 py-2.5 text-sm">
+              {selected.size > 0 ? (
+                <>
+                  <span className="font-medium tabular-nums">
+                    {selected.size} selecionado{selected.size !== 1 ? "s" : ""}
+                  </span>
+                  <Button
+                    size="sm"
+                    onClick={handleBulkConfirm}
+                    disabled={bulkBusy}
+                    className="gap-1.5"
+                  >
+                    {bulkBusy ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <CheckCircle2 className="h-4 w-4" />
                     )}
-                    <TableHead className={cn(!selectable && "pl-4")}>
-                      Título
-                    </TableHead>
-                    <TableHead className="w-40 text-right">Valor</TableHead>
-                    <TableHead className="w-28">Pago em</TableHead>
-                    <TableHead className="w-72">
-                      {tab === "all" ? "Situação" : "Motivo"}
-                    </TableHead>
-                    <TableHead className="w-14" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {items.map((c) => {
-                    const txs = txsFor(c);
-                    const first = txs[0];
-                    const diff = amountDifference(c, txs);
-                    const date = c.matchedDate ?? first?.paymentDate;
-                    const settled =
-                      tab === "pending" && !ACTIONABLE.has(c.matchStatus);
-                    return (
-                      <TableRow
-                        key={c.id}
-                        tabIndex={0}
-                        data-state={
-                          reviewId === c.id || selected.has(c.id)
-                            ? "selected"
-                            : undefined
-                        }
-                        onClick={() => openReview(c)}
-                        onKeyDown={(e) => {
-                          if (e.key === "Enter" && e.target === e.currentTarget)
-                            openReview(c);
-                        }}
-                        className={cn(
-                          "cursor-pointer focus-visible:bg-muted/60 focus-visible:outline-none",
-                          settled && "opacity-55",
-                        )}
-                      >
-                        {selectable && (
-                          <TableCell
-                            className="pl-4"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {c.matchStatus === "pending_review" && (
-                              <Checkbox
-                                checked={selected.has(c.id)}
-                                onCheckedChange={() => toggleSelected(c.id)}
-                                aria-label="Selecionar comprovante"
-                              />
-                            )}
-                          </TableCell>
-                        )}
-
-                        <TableCell
-                          className={cn("max-w-0", !selectable && "pl-4")}
-                        >
-                          <div className="truncate text-sm font-medium">
-                            {first?.description ??
-                              (linkedTransactionIds(c).length ? (
-                                <Skeleton className="h-4 w-48" />
-                              ) : (
-                                <span className="text-muted-foreground">
-                                  Sem título vinculado
-                                </span>
-                              ))}
-                            {txs.length > 1 && (
-                              <span className="font-normal text-muted-foreground">
-                                {" "}
-                                e mais {txs.length - 1}
-                              </span>
-                            )}
-                          </div>
-                          <p className="truncate text-xs text-muted-foreground">
-                            {[
-                              first?.supplierOrClient ?? c.matchedEntity,
-                              `pág. ${c.pageNumber}/${c.totalPages}`,
-                            ]
-                              .filter(Boolean)
-                              .join(" · ")}
-                            {readNameDiffers(
-                              c.matchedEntity,
-                              first?.supplierOrClient,
-                            ) && (
-                              <span className="text-amber-800 dark:text-amber-300">
-                                {" · lido como "}
-                                {c.matchedEntity}
-                              </span>
-                            )}
-                          </p>
-                        </TableCell>
-
-                        <TableCell className="text-right">
-                          <p className="font-financial text-sm">
-                            {c.matchedAmount != null
-                              ? formatCurrency(c.matchedAmount)
-                              : txs.length
-                                ? formatCurrency(titlesTotal(txs))
-                                : "sem valor"}
-                          </p>
-                          {diff !== null && (
-                            <p className="font-financial text-xs text-amber-800 dark:text-amber-300">
-                              título {formatCurrency(titlesTotal(txs))}
-                            </p>
-                          )}
-                        </TableCell>
-
-                        <TableCell className="text-sm text-muted-foreground">
-                          {date ? format(date, "dd/MM/yyyy") : "sem data"}
-                        </TableCell>
-
-                        <TableCell className="max-w-0">
-                          <div className="flex min-w-0 items-center gap-2">
-                            {tab === "all" && (
-                              <ComprovanteStatusBadge status={c.matchStatus} />
-                            )}
-                            <InsightLine insight={receiptInsight(c, txs)} />
-                          </div>
-                        </TableCell>
-
-                        <TableCell className="pr-3 text-right">
-                          <RowActions {...actionProps(c)} />
-                        </TableCell>
-                      </TableRow>
-                    );
-                  })}
-                </TableBody>
-              </Table>
-            </div>
-
-            {/* Mobile */}
-            <div className="divide-y md:hidden">
-              {items.map((c) => (
-                <MobileComprovanteCard
-                  key={c.id}
-                  txs={txsFor(c)}
-                  {...actionProps(c)}
-                />
-              ))}
-            </div>
-
-            {/* Infinite scroll sentinel */}
-            <div
-              ref={sentinelRef}
-              className={
-                isFetchingNextPage ? "flex justify-center py-3" : "h-px"
-              }
-            >
-              {isFetchingNextPage && (
-                <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                    Confirmar {selected.size}
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setSelected(new Set())}
+                  >
+                    Limpar seleção
+                  </Button>
+                </>
+              ) : (
+                <>
+                  <span className="text-muted-foreground">
+                    {safeIds.length} com evidência forte, sem divergência nem
+                    empate.
+                  </span>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => setSelected(new Set(safeIds))}
+                  >
+                    Selecionar esses
+                  </Button>
+                </>
               )}
             </div>
-          </>
-        )}
-      </div>
+          )}
+
+          {/* ── List ─────────────────────────────────────────────────────── */}
+          {/* Quem rola é este bloco, e não a tabela: os sentinelas de carregar mais ficam dentro. */}
+          <div className="painel:min-h-0 painel:overflow-y-auto painel:[&_[data-slot=table-container]]:overflow-visible!">
+            {listLoading ? (
+              <div className="space-y-3 p-4">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <Skeleton key={i} className="h-10 w-full" />
+                ))}
+              </div>
+            ) : tab === "missing" ? (
+              <>
+                {cutoff && (
+                  <p className="border-b px-4 py-2 text-sm text-muted-foreground">
+                    Contando pagamentos desde{" "}
+                    <span className="font-medium text-foreground">
+                      {format(cutoff, "dd/MM/yyyy")}
+                    </span>
+                    {!receiptsStart &&
+                      " (sugestão: mês do primeiro pagamento com comprovante)"}
+                    .{" "}
+                    <Link
+                      href="/financeiro/comprovantes/regras#inicio"
+                      className="text-foreground underline underline-offset-2 hover:no-underline"
+                    >
+                      {receiptsStart ? "Alterar" : "Definir data de início"}
+                    </Link>
+                  </p>
+                )}
+                {missing.length === 0 ? (
+                  emptyState
+                ) : (
+                  <Table className="w-full table-fixed">
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead className="pl-4">Título pago</TableHead>
+                        <TableHead className="w-36 text-right">Valor</TableHead>
+                        <TableHead className="hidden w-28 md:table-cell">
+                          Pago em
+                        </TableHead>
+                        {canUpload && <TableHead className="w-48" />}
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {missing.slice(0, missingShown).map((t) => (
+                        <TableRow key={t.id}>
+                          <TableCell className="max-w-0 pl-4">
+                            <div className="flex min-w-0 items-baseline gap-2 max-md:flex-col max-md:gap-0">
+                              <span className="max-w-full truncate font-medium">
+                                {t.description}
+                              </span>
+                              <span className="max-w-full min-w-16 truncate text-xs text-muted-foreground">
+                                {t.supplierOrClient}
+                              </span>
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-right font-financial text-sm">
+                            {formatCurrency(t.finalAmount ?? t.amount)}
+                          </TableCell>
+                          <TableCell className="hidden text-sm text-muted-foreground md:table-cell">
+                            {t.paymentDate
+                              ? format(t.paymentDate, "dd/MM/yyyy")
+                              : "sem data"}
+                          </TableCell>
+                          {canUpload && (
+                            <TableCell className="text-right">
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="gap-1.5"
+                                onClick={() => setUploadOpen(true)}
+                              >
+                                <Upload className="h-3.5 w-3.5" />
+                                Enviar comprovante
+                              </Button>
+                            </TableCell>
+                          )}
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                )}
+                {missing.length > missingShown && (
+                  <div ref={missingEndRef} className="h-px" />
+                )}
+              </>
+            ) : isError ? (
+              errorState
+            ) : items.length === 0 ? (
+              emptyState
+            ) : (
+              <>
+                {/* Desktop */}
+                <div className="hidden md:block">
+                  <Table className="w-full table-fixed">
+                    <TableHeader>
+                      <TableRow>
+                        {selectable && (
+                          <TableHead className="w-10 pl-4">
+                            <Checkbox
+                              checked={allSelected}
+                              onCheckedChange={(v) =>
+                                setSelected(
+                                  v
+                                    ? new Set(pendingLoaded.map((c) => c.id))
+                                    : new Set(),
+                                )
+                              }
+                              aria-label="Selecionar todos os pendentes carregados"
+                            />
+                          </TableHead>
+                        )}
+                        <TableHead className={cn(!selectable && "pl-4")}>
+                          Título
+                        </TableHead>
+                        <TableHead className="w-32 text-right 2xl:w-56">
+                          Valor
+                        </TableHead>
+                        <TableHead className="w-28">Pago em</TableHead>
+                        <TableHead className="w-72 2xl:w-96">
+                          {tab === "all" ? "Situação" : "Motivo"}
+                        </TableHead>
+                        <TableHead className="w-14" />
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {items.map((c) => {
+                        const txs = txsFor(c);
+                        const first = txs[0];
+                        const diff = amountDifference(c, txs);
+                        const date = c.matchedDate ?? first?.paymentDate;
+                        const settled =
+                          tab === "pending" && !ACTIONABLE.has(c.matchStatus);
+                        return (
+                          <TableRow
+                            key={c.id}
+                            tabIndex={0}
+                            data-state={
+                              reviewId === c.id || selected.has(c.id)
+                                ? "selected"
+                                : undefined
+                            }
+                            onClick={() => openReview(c)}
+                            onKeyDown={(e) => {
+                              if (
+                                e.key === "Enter" &&
+                                e.target === e.currentTarget
+                              )
+                                openReview(c);
+                            }}
+                            className={cn(
+                              "cursor-pointer focus-visible:bg-muted/60 focus-visible:outline-none",
+                              settled && "opacity-55",
+                            )}
+                          >
+                            {selectable && (
+                              <TableCell
+                                className="pl-4"
+                                onClick={(e) => e.stopPropagation()}
+                              >
+                                {c.matchStatus === "pending_review" && (
+                                  <Checkbox
+                                    checked={selected.has(c.id)}
+                                    onCheckedChange={() => toggleSelected(c.id)}
+                                    aria-label="Selecionar comprovante"
+                                  />
+                                )}
+                              </TableCell>
+                            )}
+
+                            <TableCell
+                              className={cn("max-w-0", !selectable && "pl-4")}
+                            >
+                              <div className="flex min-w-0 items-baseline gap-2">
+                                <div className="max-w-[65%] shrink-0 truncate text-sm font-medium">
+                                  {first?.description ??
+                                    (linkedTransactionIds(c).length ? (
+                                      <Skeleton className="h-4 w-48" />
+                                    ) : (
+                                      <span className="text-muted-foreground">
+                                        Sem título vinculado
+                                      </span>
+                                    ))}
+                                  {txs.length > 1 && (
+                                    <span className="font-normal text-muted-foreground">
+                                      {" "}
+                                      e mais {txs.length - 1}
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="min-w-24 truncate text-xs text-muted-foreground">
+                                  {[
+                                    first?.supplierOrClient ?? c.matchedEntity,
+                                    `pág. ${c.pageNumber}/${c.totalPages}`,
+                                  ]
+                                    .filter(Boolean)
+                                    .join(" · ")}
+                                  {readNameDiffers(
+                                    c.matchedEntity,
+                                    first?.supplierOrClient,
+                                  ) && (
+                                    <span className="text-amber-800 dark:text-amber-300">
+                                      {" · lido como "}
+                                      {c.matchedEntity}
+                                    </span>
+                                  )}
+                                </p>
+                              </div>
+                            </TableCell>
+
+                            <TableCell>
+                              <div className="flex flex-wrap items-baseline justify-end gap-x-2">
+                                <p className="order-last font-financial text-sm font-medium">
+                                  {c.matchedAmount != null
+                                    ? formatCurrency(c.matchedAmount)
+                                    : txs.length
+                                      ? formatCurrency(titlesTotal(txs))
+                                      : "sem valor"}
+                                </p>
+                                {diff !== null && (
+                                  <p className="font-financial text-xs text-amber-800 max-2xl:hidden dark:text-amber-300">
+                                    título {formatCurrency(titlesTotal(txs))}
+                                  </p>
+                                )}
+                              </div>
+                            </TableCell>
+
+                            <TableCell className="text-sm text-muted-foreground">
+                              {date ? format(date, "dd/MM/yyyy") : "sem data"}
+                            </TableCell>
+
+                            <TableCell className="max-w-0">
+                              <div className="flex min-w-0 items-center gap-2">
+                                {tab === "all" && (
+                                  <ComprovanteStatusBadge
+                                    status={c.matchStatus}
+                                  />
+                                )}
+                                <InsightLine insight={receiptInsight(c, txs)} />
+                              </div>
+                            </TableCell>
+
+                            <TableCell className="pr-3 text-right">
+                              <RowActions {...actionProps(c)} />
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })}
+                    </TableBody>
+                  </Table>
+                </div>
+
+                {/* Mobile */}
+                <div className="divide-y md:hidden">
+                  {items.map((c) => (
+                    <MobileComprovanteCard
+                      key={c.id}
+                      txs={txsFor(c)}
+                      {...actionProps(c)}
+                    />
+                  ))}
+                </div>
+
+                {/* Infinite scroll sentinel */}
+                <div
+                  ref={sentinelRef}
+                  className={
+                    isFetchingNextPage ? "flex justify-center py-3" : "h-px"
+                  }
+                >
+                  {isFetchingNextPage && (
+                    <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+        </div>
       </div>
 
       {/* ── Panels & dialogs ─────────────────────────────────────────────── */}
@@ -1662,7 +1677,7 @@ export default function ComprovantesPage() {
       <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[92dvh] overflow-y-auto rounded-t-2xl px-4 pb-6 pt-3"
+          className="max-h-[92dvh] overflow-y-auto rounded-t-card px-4 pb-6 pt-3"
         >
           <div className="mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/25" />
           <SheetTitle className="mb-4 text-base font-semibold">

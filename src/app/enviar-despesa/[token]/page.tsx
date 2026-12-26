@@ -191,7 +191,9 @@ export default function EnviarDespesaPage() {
     <main className="min-h-dvh bg-background">
       <div className="mx-auto max-w-md px-4 pt-6 pb-16">
         <p className="text-xs text-muted-foreground">{companyName}</p>
-        <h1 className="mt-0.5 text-xl font-semibold">Olá, {firstName}</h1>
+        <h1 className="mt-0.5 font-heading text-xl font-semibold tracking-[-0.03em]">
+          Olá, {firstName}
+        </h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Mande a nota de cada despesa que você pagou do seu bolso. A foto
           inteira, sem cortar o QR code.
@@ -203,7 +205,7 @@ export default function EnviarDespesaPage() {
             className="h-14 text-base"
             onClick={() => cameraRef.current?.click()}
           >
-            <Camera className="mr-2 h-5 w-5" />
+            <Camera className="h-5 w-5" />
             Fotografar nota
           </Button>
           <Button
@@ -212,7 +214,7 @@ export default function EnviarDespesaPage() {
             className="h-12"
             onClick={() => fileRef.current?.click()}
           >
-            <Upload className="mr-2 h-4 w-4" />
+            <Upload className="h-4 w-4" />
             Enviar foto ou PDF
           </Button>
           <input

@@ -152,7 +152,7 @@ function RulesBox({
     >
       <p
         className={cn(
-          "mb-2.5 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide",
+          "mb-2.5 flex items-center gap-1.5 text-xs font-semibold",
           warn ? "text-amber-800 dark:text-amber-300" : "text-muted-foreground",
         )}
       >
@@ -238,7 +238,7 @@ function Topic({
         <h3 className="flex flex-wrap items-center gap-2 text-lg font-semibold tracking-tight">
           {topic.title}
           {mine && (
-            <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
+            <span className="rounded-chip bg-primary/10 px-2 py-0.5 text-xs font-medium text-link">
               seu papel
             </span>
           )}
@@ -288,7 +288,7 @@ function Topic({
                   {count !== undefined && (
                     <span
                       className={cn(
-                        "ml-2 whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-medium tabular-nums",
+                        "ml-2 whitespace-nowrap rounded-chip px-2 py-0.5 text-xs font-medium tabular-nums",
                         item.badge === "overdue" && count > 0
                           ? "bg-destructive/10 text-red-700 dark:text-red-300"
                           : "bg-muted text-foreground",
@@ -370,7 +370,7 @@ function RoleCard({
           <li key={i} className="flex gap-2">
             <Check
               aria-hidden
-              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary"
+              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-link"
             />
             <span>{d}</span>
           </li>
@@ -585,7 +585,7 @@ export function PlaybookView() {
       <div className="min-w-0 space-y-12">
         <header className={cn("space-y-4", PROSE)}>
           <div className="space-y-1.5">
-            <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+            <h1 className="font-heading text-2xl font-semibold tracking-[-0.035em] md:text-3xl">
               Manual de operação
             </h1>
             <p className="text-muted-foreground">

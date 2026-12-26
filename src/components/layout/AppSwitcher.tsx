@@ -29,7 +29,7 @@ export function AppSwitcher() {
         <button
           aria-label="Apps da Hebron"
           title="Apps da Hebron"
-          className="flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+          className="flex h-11 w-11 md:h-9 md:w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         >
           <LayoutGrid className="h-4.5 w-4.5" />
         </button>
@@ -40,9 +40,14 @@ export function AppSwitcher() {
         </DropdownMenuLabel>
         {apps.map((a) => (
           <DropdownMenuItem key={a.id} asChild className="cursor-pointer">
-            <a href={a.url} aria-current={a.id === "financeiro" ? "page" : undefined}>
+            <a
+              href={a.url}
+              aria-current={a.id === "financeiro" ? "page" : undefined}
+            >
               {a.name}
-              {a.id === "financeiro" && <Check className="ml-auto h-3.5 w-3.5" />}
+              {a.id === "financeiro" && (
+                <Check className="ml-auto h-3.5 w-3.5" />
+              )}
             </a>
           </DropdownMenuItem>
         ))}

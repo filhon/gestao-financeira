@@ -40,7 +40,6 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Pagination } from "@/components/ui/pagination";
 import {
@@ -59,6 +58,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import {
   EntityFormSheet,
   entitiesQueryKey,
@@ -124,21 +124,21 @@ function SortIcon({
     );
   }
   return sortConfig.direction === "asc" ? (
-    <ChevronUp className="ml-1 inline h-3.5 w-3.5 text-primary" />
+    <ChevronUp className="ml-1 inline h-3.5 w-3.5 text-link" />
   ) : (
-    <ChevronDown className="ml-1 inline h-3.5 w-3.5 text-primary" />
+    <ChevronDown className="ml-1 inline h-3.5 w-3.5 text-link" />
   );
 }
 
 function TableSkeleton() {
   return (
-    <div className="space-y-2 px-6 py-2">
+    <div className="divide-y">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 py-2">
+        <div key={i} className="flex h-10 items-center gap-4 px-4">
           <Skeleton className="h-4 w-4" />
           <Skeleton className="h-4 flex-1" />
           <Skeleton className="h-4 w-32" />
-          <Skeleton className="h-5 w-20 rounded-full" />
+          <Skeleton className="h-5 w-20 rounded-chip" />
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-4 w-24" />
         </div>
@@ -415,15 +415,15 @@ export default function EntitiesPage() {
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end">
           <DropdownMenuItem onClick={() => openEdit(entity)}>
-            <Pencil className="mr-2 h-4 w-4" /> Editar
+            <Pencil className="h-4 w-4" /> Editar
           </DropdownMenuItem>
           {isActive(entity) ? (
             <DropdownMenuItem onClick={() => setToDeactivate([entity])}>
-              <Archive className="mr-2 h-4 w-4" /> Inativar
+              <Archive className="h-4 w-4" /> Inativar
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onClick={() => setActive([entity], true)}>
-              <ArchiveRestore className="mr-2 h-4 w-4" /> Reativar
+              <ArchiveRestore className="h-4 w-4" /> Reativar
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
@@ -431,7 +431,7 @@ export default function EntitiesPage() {
             onClick={() => requestDelete(entity)}
             className="text-destructive focus:text-destructive"
           >
-            <Trash2 className="mr-2 h-4 w-4" /> Excluir
+            <Trash2 className="h-4 w-4" /> Excluir
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -468,7 +468,7 @@ export default function EntitiesPage() {
       ) : (
         canManageEntities && (
           <Button size="sm" className="mt-4" onClick={openCreate}>
-            <Plus className="mr-2 h-4 w-4" /> Cadastrar entidade
+            <Plus className="h-4 w-4" /> Cadastrar entidade
           </Button>
         )
       )}
@@ -480,12 +480,12 @@ export default function EntitiesPage() {
       <AlertTriangle className="h-8 w-8 text-destructive" />
       <div>
         <p className="font-medium">Erro ao carregar entidades</p>
-        <p className="mt-1 text-sm text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           Não foi possível buscar os dados. Tente novamente.
         </p>
       </div>
       <Button variant="outline" size="sm" onClick={() => fetchEntities()}>
-        <RefreshCw className="mr-2 h-3.5 w-3.5" />
+        <RefreshCw className="h-3.5 w-3.5" />
         Tentar novamente
       </Button>
     </div>
@@ -506,7 +506,7 @@ export default function EntitiesPage() {
 
   const sortableHead = (key: string, label: string, className?: string) => (
     <TableHead
-      className={cn("cursor-pointer select-none hover:text-primary", className)}
+      className={cn("cursor-pointer select-none hover:text-link", className)}
       onClick={() => requestSort(key)}
       aria-sort={
         sortConfig?.key === key
@@ -522,17 +522,15 @@ export default function EntitiesPage() {
   );
 
   return (
-    <div className="space-y-4">
+    <div className={TELA} data-larga>
       {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-2 md:items-center">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Entidades
-          </h1>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Entidades</Titulo>
           {isLoading ? (
-            <Skeleton className="mt-2 h-4 w-56" />
+            <Skeleton className="h-4 w-56" />
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground tabular-nums">
                 {activeRows.length}
               </span>{" "}
@@ -553,18 +551,18 @@ export default function EntitiesPage() {
         <div className="flex shrink-0 gap-2">
           <Button
             variant="outline"
-            className="h-10 px-4"
+            className="h-11 md:h-9 px-4"
             onClick={() => handleExport(sortedRows)}
             loading={exporting}
             disabled={isLoading || sortedRows.length === 0}
           >
             <Download className="h-4 w-4" />
-            <span className="ml-2 hidden sm:inline">Exportar</span>
+            <span className="hidden sm:inline">Exportar</span>
           </Button>
           {canManageEntities && (
-            <Button className="h-10 px-4" onClick={openCreate}>
+            <Button className="h-11 md:h-9 px-4" onClick={openCreate}>
               <Plus className="h-4 w-4" />
-              <span className="ml-2 hidden sm:inline">Nova entidade</span>
+              <span className="hidden sm:inline">Nova entidade</span>
             </Button>
           )}
         </div>
@@ -573,7 +571,7 @@ export default function EntitiesPage() {
       {canApproveBankChanges &&
         pendingBank.length > 0 &&
         filter !== "pending_bank" && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-card border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200">
             <p className="flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 shrink-0" />
               {pendingBank.length === 1
@@ -595,315 +593,305 @@ export default function EntitiesPage() {
           </div>
         )}
 
-      <Card className="gap-0 py-0">
-        <CardHeader className="gap-3 border-b px-4 py-4 md:px-6">
-          <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
-            <div className="relative flex-1 lg:max-w-sm">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                placeholder="Nome, nome fantasia ou CNPJ/CPF"
-                value={searchTerm}
-                onChange={(e) => handleSearch(e.target.value)}
-                className="h-10 rounded-full pl-9 pr-8"
-                aria-label="Buscar entidades"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => handleSearch("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
-                  aria-label="Limpar busca"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-            <Tabs value={activeTab} onValueChange={resetPage(setActiveTab)}>
-              <TabsList className="w-full lg:w-auto">
-                <TabsTrigger value="all" className="flex-1 lg:flex-initial">
-                  Todos
-                </TabsTrigger>
-                <TabsTrigger
-                  value="supplier"
-                  className="flex-1 lg:flex-initial"
-                >
-                  Fornecedores
-                </TabsTrigger>
-                <TabsTrigger value="client" className="flex-1 lg:flex-initial">
-                  Clientes
-                </TabsTrigger>
-              </TabsList>
-            </Tabs>
-            <div className="flex gap-2">
-              <Select
-                value={status}
-                onValueChange={(v) => resetPage(setStatus)(v as typeof status)}
-              >
-                <SelectTrigger
-                  className="h-9 w-full lg:w-32"
-                  aria-label="Situação"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="active">Ativas</SelectItem>
-                  <SelectItem value="inactive">Inativas</SelectItem>
-                  <SelectItem value="all">Todas</SelectItem>
-                </SelectContent>
-              </Select>
-              <Select
-                value={filter}
-                onValueChange={(v) => resetPage(setFilter)(v as Filter)}
-              >
-                <SelectTrigger
-                  className="h-9 w-full lg:w-56"
-                  aria-label="Filtro"
-                >
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  {Object.entries(FILTER_LABELS).map(([v, label]) => (
-                    <SelectItem key={v} value={v}>
-                      {label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            {!isLoading && !isError && (
-              <span className="shrink-0 text-xs text-muted-foreground tabular-nums lg:ml-auto">
-                {sortedRows.length} resultado
-                {sortedRows.length !== 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-
-          {selectedRows.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm">
-              <span className="font-medium">
-                {selectedRows.length} selecionada
-                {selectedRows.length !== 1 ? "s" : ""}
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                className="h-8 bg-background"
-                onClick={() => handleExport(selectedRows)}
-              >
-                <Download className="mr-1.5 h-3.5 w-3.5" /> Exportar
-              </Button>
-              {canManageEntities && (
-                <>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 bg-background"
-                    onClick={() =>
-                      setToDeactivate(selectedRows.filter(isActive))
-                    }
-                    disabled={!selectedRows.some(isActive)}
-                  >
-                    <Archive className="mr-1.5 h-3.5 w-3.5" /> Inativar
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 bg-background"
-                    onClick={() =>
-                      setActive(
-                        selectedRows.filter((r) => !isActive(r)),
-                        true,
-                      )
-                    }
-                    disabled={selectedRows.every(isActive)}
-                  >
-                    <ArchiveRestore className="mr-1.5 h-3.5 w-3.5" /> Reativar
-                  </Button>
-                </>
-              )}
-              <Button
-                size="sm"
-                variant="ghost"
-                className="h-8"
-                onClick={() => setSelected(new Set())}
-              >
-                Limpar seleção
-              </Button>
-            </div>
+      <div className="flex flex-col gap-2 lg:flex-row lg:items-center">
+        <div className="relative flex-1 lg:max-w-sm">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Nome, nome fantasia ou CNPJ/CPF"
+            value={searchTerm}
+            onChange={(e) => handleSearch(e.target.value)}
+            className="h-11 md:h-9 rounded-field pl-9 pr-8"
+            aria-label="Buscar entidades"
+          />
+          {searchTerm && (
+            <button
+              type="button"
+              onClick={() => handleSearch("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground transition-colors hover:text-foreground"
+              aria-label="Limpar busca"
+            >
+              <X className="h-4 w-4" />
+            </button>
           )}
-        </CardHeader>
+        </div>
+        <Tabs value={activeTab} onValueChange={resetPage(setActiveTab)}>
+          <TabsList className="w-full lg:w-auto">
+            <TabsTrigger value="all" className="flex-1 lg:flex-initial">
+              Todos
+            </TabsTrigger>
+            <TabsTrigger value="supplier" className="flex-1 lg:flex-initial">
+              Fornecedores
+            </TabsTrigger>
+            <TabsTrigger value="client" className="flex-1 lg:flex-initial">
+              Clientes
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+        <div className="flex gap-2">
+          <Select
+            value={status}
+            onValueChange={(v) => resetPage(setStatus)(v as typeof status)}
+          >
+            <SelectTrigger
+              className="h-9 w-full lg:w-32"
+              data-ativo={status !== "active"}
+              aria-label="Situação"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="active">Ativas</SelectItem>
+              <SelectItem value="inactive">Inativas</SelectItem>
+              <SelectItem value="all">Todas</SelectItem>
+            </SelectContent>
+          </Select>
+          <Select
+            value={filter}
+            onValueChange={(v) => resetPage(setFilter)(v as Filter)}
+          >
+            <SelectTrigger
+              className="h-9 w-full lg:w-56"
+              data-ativo={filter !== "all"}
+              aria-label="Filtro"
+            >
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {Object.entries(FILTER_LABELS).map(([v, label]) => (
+                <SelectItem key={v} value={v}>
+                  {label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        {!isLoading && !isError && (
+          <span className="shrink-0 text-xs text-muted-foreground tabular-nums lg:ml-auto">
+            {sortedRows.length} resultado
+            {sortedRows.length !== 1 ? "s" : ""}
+          </span>
+        )}
+      </div>
 
-        <CardContent className="p-0">
-          {isError ? (
-            errorState
-          ) : isLoading ? (
-            <TableSkeleton />
-          ) : sortedRows.length === 0 ? (
-            emptyState
-          ) : (
-            <>
-              {/* ── Desktop: Table ─────────────────────────────────────── */}
-              <div className="hidden md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead className="w-10 pl-6">
-                        <Checkbox
-                          checked={allOnPageSelected}
-                          onCheckedChange={togglePage}
-                          aria-label="Selecionar todas da página"
-                        />
-                      </TableHead>
-                      {sortableHead("sortName", "Nome")}
-                      {sortableHead("document", "CPF/CNPJ", "w-44")}
-                      {sortableHead("category", "Categoria", "w-40")}
-                      {sortableHead("open", "Em aberto", "w-36 text-right")}
-                      {sortableHead("overdue", "Vencido", "w-36 text-right")}
-                      {sortableHead("lastPaidAt", "Último pgto.", "w-32")}
-                      <TableHead className="w-28">Pagamento</TableHead>
-                      <TableHead className="w-12 pr-6">
-                        <span className="sr-only">Ações</span>
-                      </TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {pageRows.map((entity) => (
-                      <TableRow
-                        key={entity.id}
-                        className={cn(
-                          "cursor-pointer",
-                          !isActive(entity) && "text-muted-foreground",
-                        )}
-                        data-state={
-                          selected.has(entity.id) ? "selected" : undefined
-                        }
-                        onClick={() =>
-                          router.push(`/cadastros/entidades/${entity.id}`)
-                        }
-                      >
-                        <TableCell
-                          className="pl-6"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          <Checkbox
-                            checked={selected.has(entity.id)}
-                            onCheckedChange={() => toggle(entity.id)}
-                            aria-label={`Selecionar ${entity.name}`}
-                          />
-                        </TableCell>
-                        <TableCell className="max-w-0">
-                          <div className="flex min-w-0 items-center gap-2">
-                            <span className="truncate font-medium">
-                              {entity.name}
-                            </span>
-                            <EntityFlags entity={entity} />
-                            {entity.duplicate && (
-                              <span className="shrink-0 text-xs text-amber-700 dark:text-amber-400">
-                                Possível duplicado
-                              </span>
-                            )}
-                          </div>
-                          {entity.tradeName && (
-                            <p className="truncate text-xs text-muted-foreground">
-                              {entity.tradeName}
-                            </p>
-                          )}
-                        </TableCell>
-                        <TableCell className="font-financial text-xs text-muted-foreground">
-                          {displayDocument(entity.document)}
-                        </TableCell>
-                        <TableCell>
-                          <CategoryBadge category={entity.category} />
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {money(entity.open)}
-                        </TableCell>
-                        <TableCell className="text-right">
-                          {money(
-                            entity.overdue,
-                            "font-medium text-destructive",
-                          )}
-                        </TableCell>
-                        <TableCell className="font-financial text-xs text-muted-foreground">
-                          {entity.position.lastPaid
-                            ? format(entity.position.lastPaid, "dd/MM/yyyy")
-                            : "—"}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {entity.pixKey ? (
-                            "PIX"
-                          ) : entity.account ? (
-                            "Conta"
-                          ) : entity.category === "client" ? (
-                            <span className="text-muted-foreground/50">—</span>
-                          ) : (
-                            <span className="text-amber-700 dark:text-amber-400">
-                              Faltando
-                            </span>
-                          )}
-                        </TableCell>
-                        <TableCell
-                          className="pr-6 text-right"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {rowMenu(entity)}
-                        </TableCell>
-                      </TableRow>
-                    ))}
-                  </TableBody>
-                </Table>
-                <div className="px-6 py-4">{pagination}</div>
-              </div>
-
-              {/* ── Mobile: lista ───────────────────────────────────────── */}
-              <div className="divide-y md:hidden">
-                {pageRows.map((entity) => (
-                  <div
-                    key={entity.id}
-                    className="flex items-center gap-3 px-4 py-3.5"
-                  >
-                    <button
-                      type="button"
-                      className="min-w-0 flex-1 text-left"
+      <div className={QUADRO}>
+        {selectedRows.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 border-b bg-muted px-4 py-2 text-sm">
+            <span className="font-medium">
+              {selectedRows.length} selecionada
+              {selectedRows.length !== 1 ? "s" : ""}
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 bg-background"
+              onClick={() => handleExport(selectedRows)}
+            >
+              <Download className="h-3.5 w-3.5" /> Exportar
+            </Button>
+            {canManageEntities && (
+              <>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 bg-background"
+                  onClick={() => setToDeactivate(selectedRows.filter(isActive))}
+                  disabled={!selectedRows.some(isActive)}
+                >
+                  <Archive className="h-3.5 w-3.5" /> Inativar
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-8 bg-background"
+                  onClick={() =>
+                    setActive(
+                      selectedRows.filter((r) => !isActive(r)),
+                      true,
+                    )
+                  }
+                  disabled={selectedRows.every(isActive)}
+                >
+                  <ArchiveRestore className="h-3.5 w-3.5" /> Reativar
+                </Button>
+              </>
+            )}
+            <Button
+              size="sm"
+              variant="ghost"
+              className="h-8"
+              onClick={() => setSelected(new Set())}
+            >
+              Limpar seleção
+            </Button>
+          </div>
+        )}
+        {isError ? (
+          errorState
+        ) : isLoading ? (
+          <TableSkeleton />
+        ) : sortedRows.length === 0 ? (
+          emptyState
+        ) : (
+          <>
+            {/* ── Desktop: Table ─────────────────────────────────────── */}
+            <div className="hidden md:block painel:flex painel:min-h-0 painel:flex-col">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10">
+                      <Checkbox
+                        checked={allOnPageSelected}
+                        onCheckedChange={togglePage}
+                        aria-label="Selecionar todas da página"
+                      />
+                    </TableHead>
+                    {sortableHead("sortName", "Nome", "w-full")}
+                    {sortableHead("document", "CPF/CNPJ")}
+                    {sortableHead("category", "Categoria")}
+                    {sortableHead("open", "Em aberto", "text-right")}
+                    {sortableHead("overdue", "Vencido", "text-right")}
+                    {sortableHead(
+                      "lastPaidAt",
+                      "Último pgto.",
+                      "hidden 2xl:table-cell",
+                    )}
+                    <TableHead>Pagamento</TableHead>
+                    <TableHead className="w-12">
+                      <span className="sr-only">Ações</span>
+                    </TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {pageRows.map((entity) => (
+                    <TableRow
+                      key={entity.id}
+                      className={cn(
+                        "cursor-pointer",
+                        !isActive(entity) && "text-muted-foreground",
+                      )}
+                      data-state={
+                        selected.has(entity.id) ? "selected" : undefined
+                      }
                       onClick={() =>
                         router.push(`/cadastros/entidades/${entity.id}`)
                       }
                     >
-                      <div className="flex items-center gap-2">
-                        <p className="truncate text-sm font-medium">
-                          {entity.name}
-                        </p>
-                        <EntityFlags entity={entity} />
-                      </div>
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        <span className="font-financial">
-                          {displayDocument(entity.document)}
-                        </span>
-                        {entity.open > 0 && (
-                          <>
-                            {" · "}
-                            <span className="font-financial">
-                              {formatCurrency(entity.open)} em aberto
+                      <TableCell onClick={(e) => e.stopPropagation()}>
+                        <Checkbox
+                          checked={selected.has(entity.id)}
+                          onCheckedChange={() => toggle(entity.id)}
+                          aria-label={`Selecionar ${entity.name}`}
+                        />
+                      </TableCell>
+                      <TableCell className="w-full max-w-0">
+                        <div className="flex min-w-0 items-center gap-2">
+                          <span className="truncate font-medium">
+                            {entity.name}
+                          </span>
+                          <EntityFlags entity={entity} />
+                          {entity.duplicate && (
+                            <span className="shrink-0 text-xs text-amber-700 dark:text-amber-400">
+                              Possível duplicado
                             </span>
-                          </>
-                        )}
-                        {entity.overdue > 0 && (
-                          <span className="text-destructive">
-                            {" · "}
-                            {formatCurrency(entity.overdue)} vencido
+                          )}
+                          {entity.tradeName && (
+                            <span className="truncate text-xs text-muted-foreground">
+                              {entity.tradeName}
+                            </span>
+                          )}
+                        </div>
+                      </TableCell>
+                      <TableCell className="font-financial text-xs text-muted-foreground">
+                        {displayDocument(entity.document)}
+                      </TableCell>
+                      <TableCell>
+                        <CategoryBadge category={entity.category} />
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {money(entity.open)}
+                      </TableCell>
+                      <TableCell className="text-right">
+                        {money(entity.overdue, "font-medium text-destructive")}
+                      </TableCell>
+                      <TableCell className="hidden font-financial text-xs text-muted-foreground 2xl:table-cell">
+                        {entity.position.lastPaid
+                          ? format(entity.position.lastPaid, "dd/MM/yyyy")
+                          : "—"}
+                      </TableCell>
+                      <TableCell className="text-xs">
+                        {entity.pixKey ? (
+                          "PIX"
+                        ) : entity.account ? (
+                          "Conta"
+                        ) : entity.category === "client" ? (
+                          <span className="text-muted-foreground/50">—</span>
+                        ) : (
+                          <span className="text-amber-700 dark:text-amber-400">
+                            Faltando
                           </span>
                         )}
+                      </TableCell>
+                      <TableCell
+                        className="text-right"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        {rowMenu(entity)}
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+              <div className="border-t px-4 py-2">{pagination}</div>
+            </div>
+
+            {/* ── Mobile: lista ───────────────────────────────────────── */}
+            <div className="divide-y md:hidden">
+              {pageRows.map((entity) => (
+                <div
+                  key={entity.id}
+                  className="flex items-center gap-3 px-4 py-3.5"
+                >
+                  <button
+                    type="button"
+                    className="min-w-0 flex-1 text-left"
+                    onClick={() =>
+                      router.push(`/cadastros/entidades/${entity.id}`)
+                    }
+                  >
+                    <div className="flex items-center gap-2">
+                      <p className="truncate text-sm font-medium">
+                        {entity.name}
                       </p>
-                    </button>
-                    {rowMenu(entity)}
-                  </div>
-                ))}
-                <div className="px-4 py-3">{pagination}</div>
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+                      <EntityFlags entity={entity} />
+                    </div>
+                    <p className="mt-0.5 text-xs text-muted-foreground">
+                      <span className="font-financial">
+                        {displayDocument(entity.document)}
+                      </span>
+                      {entity.open > 0 && (
+                        <>
+                          {" · "}
+                          <span className="font-financial">
+                            {formatCurrency(entity.open)} em aberto
+                          </span>
+                        </>
+                      )}
+                      {entity.overdue > 0 && (
+                        <span className="text-destructive">
+                          {" · "}
+                          {formatCurrency(entity.overdue)} vencido
+                        </span>
+                      )}
+                    </p>
+                  </button>
+                  {rowMenu(entity)}
+                </div>
+              ))}
+              <div className="px-4 py-3">{pagination}</div>
+            </div>
+          </>
+        )}
+      </div>
 
       <EntityFormSheet
         open={formOpen}

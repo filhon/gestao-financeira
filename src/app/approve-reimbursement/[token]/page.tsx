@@ -9,6 +9,7 @@ import { ptBR } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
+import { Titulo } from "@/components/ui/tela";
 import {
   Card,
   CardContent,
@@ -147,22 +148,20 @@ export default function ApproveReimbursementPage() {
     format(new Date(iso), "dd/MM/yyyy", { locale: ptBR });
 
   return (
-    <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-lg">
         {/* Header */}
         <div className="text-center mb-6">
-          <p className="text-xs text-slate-500 uppercase tracking-widest font-medium">
+          <p className="text-xs text-muted-foreground font-semibold">
             Financeiro
           </p>
-          <h1 className="text-2xl font-bold text-slate-900 mt-1">
-            Relatório de Despesas
-          </h1>
+          <Titulo className="mt-1">Relatório de Despesas</Titulo>
         </div>
 
         {pageState === "loading" && (
           <Card>
             <CardContent className="flex items-center justify-center py-12">
-              <Loader2 className="h-8 w-8 animate-spin text-slate-400" />
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground" />
             </CardContent>
           </Card>
         )}
@@ -170,9 +169,9 @@ export default function ApproveReimbursementPage() {
         {pageState === "error" && (
           <Card>
             <CardContent className="py-10 text-center space-y-3">
-              <AlertCircle className="h-10 w-10 text-red-500 mx-auto" />
-              <p className="font-semibold text-slate-800">Link inválido</p>
-              <p className="text-sm text-slate-500">{errorMessage}</p>
+              <AlertCircle className="size-10 text-destructive mx-auto" />
+              <p className="font-semibold">Link inválido</p>
+              <p className="text-sm text-muted-foreground">{errorMessage}</p>
             </CardContent>
           </Card>
         )}
@@ -182,11 +181,11 @@ export default function ApproveReimbursementPage() {
             <CardContent className="py-10 text-center space-y-3">
               {reportData.status === "approved" ||
               reportData.status === "paid" ? (
-                <CheckCircle2 className="h-10 w-10 text-green-500 mx-auto" />
+                <CheckCircle2 className="size-10 text-emerald-600 dark:text-emerald-400 mx-auto" />
               ) : (
-                <XCircle className="h-10 w-10 text-slate-400 mx-auto" />
+                <XCircle className="h-10 w-10 text-muted-foreground mx-auto" />
               )}
-              <p className="font-semibold text-slate-800">
+              <p className="font-semibold">
                 {reportData.status === "approved" ||
                 reportData.status === "paid"
                   ? "Este relatório já foi aprovado."
@@ -194,7 +193,7 @@ export default function ApproveReimbursementPage() {
                     ? "Este relatório já foi recusado."
                     : "Este relatório não está mais aguardando aprovação."}
               </p>
-              <p className="text-sm text-slate-500">
+              <p className="text-sm text-muted-foreground">
                 {reportData.rdNumber} · {reportData.employeeName}
               </p>
             </CardContent>
@@ -204,60 +203,53 @@ export default function ApproveReimbursementPage() {
         {(pageState === "ready" || pageState === "confirming_reject") &&
           reportData && (
             <Card>
-              <CardHeader className="border-b bg-slate-900 rounded-t-lg">
-                <p className="text-xs text-slate-400 uppercase tracking-wider">
-                  Relatório de Despesas
-                </p>
-                <CardTitle className="text-white text-2xl">
-                  {reportData.rdNumber}
-                </CardTitle>
-                <CardDescription className="text-slate-300">
-                  Aguardando sua decisão
-                </CardDescription>
+              <CardHeader className="border-b">
+                <CardTitle className="text-xl">{reportData.rdNumber}</CardTitle>
+                <CardDescription>Aguardando sua decisão</CardDescription>
               </CardHeader>
               <CardContent className="pt-6 space-y-4">
                 <div className="grid grid-cols-2 gap-4 text-sm">
                   <div>
-                    <p className="text-slate-500 text-xs uppercase tracking-wide">
+                    <p className="text-muted-foreground text-xs font-semibold">
                       Funcionário
                     </p>
-                    <p className="font-semibold text-slate-900 mt-0.5">
+                    <p className="font-semibold mt-0.5">
                       {reportData.employeeName}
                     </p>
                     {reportData.employeeDocument && (
-                      <p className="text-slate-500 text-xs">
+                      <p className="text-muted-foreground text-xs">
                         CPF: {formatCpfCnpj(reportData.employeeDocument)}
                       </p>
                     )}
                   </div>
                   <div>
-                    <p className="text-slate-500 text-xs uppercase tracking-wide">
+                    <p className="text-muted-foreground text-xs font-semibold">
                       Período
                     </p>
-                    <p className="font-semibold text-slate-900 mt-0.5">
+                    <p className="font-semibold mt-0.5">
                       {formatDate(reportData.periodStart)} a{" "}
                       {formatDate(reportData.periodEnd)}
                     </p>
-                    <p className="text-slate-500 text-xs">
+                    <p className="text-muted-foreground text-xs">
                       {reportData.transactionCount} lançamento(s)
                     </p>
                   </div>
                 </div>
 
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-                  <p className="text-xs text-green-700 uppercase tracking-wide font-medium">
+                <div className="rounded-control bg-muted p-4">
+                  <p className="text-xs font-semibold text-muted-foreground">
                     Total do Reembolso
                   </p>
-                  <p className="text-3xl font-bold text-green-800 mt-1">
+                  <p className="mt-1 font-financial text-2xl font-semibold">
                     {formatCurrency(reportData.totalAmount)}
                   </p>
                 </div>
 
                 {!!reportData.items?.length && (
-                  <ul className="divide-y rounded-lg border text-sm">
+                  <ul className="divide-y rounded-control border text-sm">
                     {reportData.items.map((item, i) => (
                       <li key={i} className="flex items-start gap-3 px-3 py-2">
-                        <span className="w-12 shrink-0 text-xs text-slate-500 tabular-nums pt-0.5">
+                        <span className="w-12 shrink-0 text-xs text-muted-foreground tabular-nums pt-0.5">
                           {item.date
                             ? format(new Date(item.date), "dd/MM")
                             : ""}
@@ -272,7 +264,7 @@ export default function ApproveReimbursementPage() {
                                   href={a.url}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="text-brand-700 underline underline-offset-2"
+                                  className="text-link underline underline-offset-2"
                                 >
                                   {item.attachments.length > 1
                                     ? `Nota ${j + 1}`
@@ -281,10 +273,12 @@ export default function ApproveReimbursementPage() {
                               ))}
                             </div>
                           ) : (
-                            <p className="text-xs text-amber-700">Sem nota</p>
+                            <p className="text-xs text-amber-700 dark:text-amber-400">
+                              Sem nota
+                            </p>
                           )}
                         </div>
-                        <span className="shrink-0 font-medium tabular-nums text-slate-900">
+                        <span className="shrink-0 font-medium tabular-nums">
                           {formatCurrency(item.amount)}
                         </span>
                       </li>
@@ -293,31 +287,31 @@ export default function ApproveReimbursementPage() {
                 )}
 
                 {reportData.notes && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
-                    <p className="text-xs text-slate-500 uppercase tracking-wide font-medium mb-1">
+                  <div className="rounded-control border p-3">
+                    <p className="text-xs text-muted-foreground font-semibold mb-1">
                       Observações
                     </p>
-                    <p className="text-sm text-slate-700">{reportData.notes}</p>
+                    <p className="text-sm">{reportData.notes}</p>
                   </div>
                 )}
 
                 {pageState === "ready" && (
                   <div className="flex gap-3 pt-2">
                     <Button
-                      className="flex-1 bg-green-600 hover:bg-green-700"
+                      className="flex-1"
                       onClick={handleApprove}
                       loading={isSubmitting}
                     >
-                      <CheckCircle2 className="h-4 w-4 mr-2" />
+                      <CheckCircle2 className="h-4 w-4" />
                       Aprovar Reembolso
                     </Button>
                     <Button
                       variant="outline"
-                      className="flex-1 border-red-300 text-red-600 hover:bg-red-50"
+                      className="flex-1 text-destructive hover:text-destructive"
                       onClick={() => setPageState("confirming_reject")}
                       disabled={isSubmitting}
                     >
-                      <XCircle className="h-4 w-4 mr-2" />
+                      <XCircle className="h-4 w-4" />
                       Recusar
                     </Button>
                   </div>
@@ -370,15 +364,11 @@ export default function ApproveReimbursementPage() {
           <Card>
             <CardContent className="py-12 text-center space-y-4">
               <div className="flex justify-center">
-                <div className="h-16 w-16 rounded-full bg-green-100 flex items-center justify-center">
-                  <CheckCircle2 className="h-9 w-9 text-green-600" />
-                </div>
+                <CheckCircle2 className="size-10 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900">
-                  Reembolso aprovado!
-                </p>
-                <p className="text-slate-500 text-sm mt-2">
+                <p className="text-xl font-semibold">Reembolso aprovado</p>
+                <p className="text-muted-foreground text-sm mt-2">
                   O relatório foi aprovado. O financeiro segue com o pagamento.
                 </p>
               </div>
@@ -390,15 +380,11 @@ export default function ApproveReimbursementPage() {
           <Card>
             <CardContent className="py-12 text-center space-y-4">
               <div className="flex justify-center">
-                <div className="h-16 w-16 rounded-full bg-red-100 flex items-center justify-center">
-                  <XCircle className="h-9 w-9 text-red-600" />
-                </div>
+                <XCircle className="size-10 text-destructive" />
               </div>
               <div>
-                <p className="text-xl font-bold text-slate-900">
-                  Reembolso recusado
-                </p>
-                <p className="text-slate-500 text-sm mt-2">
+                <p className="text-xl font-semibold">Reembolso recusado</p>
+                <p className="text-muted-foreground text-sm mt-2">
                   O relatório foi recusado e as despesas voltaram para o
                   financeiro.
                 </p>
@@ -407,7 +393,7 @@ export default function ApproveReimbursementPage() {
           </Card>
         )}
 
-        <p className="text-center text-xs text-slate-400 mt-6">
+        <p className="text-center text-xs text-muted-foreground mt-6">
           Hebron ASEEC · Financeiro
         </p>
       </div>

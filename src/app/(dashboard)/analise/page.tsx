@@ -20,6 +20,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Titulo } from "@/components/ui/tela";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -260,11 +261,9 @@ function AnalyticsContent() {
     <div className="flex flex-col gap-6">
       {/* ── Cabeçalho e filtros ─────────────────────────────────────── */}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Análise
-          </h1>
-          <p className="mt-0.5 text-sm text-muted-foreground">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Análise</Titulo>
+          <p className="text-sm text-muted-foreground">
             {selectedCompany?.name ? `${selectedCompany.name} · ` : ""}
             {rangeText(range)} · {regimeText}
           </p>
@@ -279,15 +278,12 @@ function AnalyticsContent() {
           </span>
           <Button
             variant="outline"
-            className="h-10 px-4"
+            className="h-11 md:h-9 px-4"
             onClick={() => query.refresh()}
             disabled={query.isFetching}
           >
             <RefreshCcw
-              className={cn(
-                "mr-1.5 h-3.5 w-3.5",
-                query.isFetching && "animate-spin",
-              )}
+              className={cn("h-3.5 w-3.5", query.isFetching && "animate-spin")}
               aria-hidden
             />
             Atualizar
@@ -305,7 +301,7 @@ function AnalyticsContent() {
       </div>
 
       <div
-        className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full [&_[data-slot=select-trigger]]:text-sm"
+        className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-11! md:[&_[data-slot=select-trigger]]:h-9! [&_[data-slot=select-trigger]]:text-sm"
         role="group"
         aria-label="Filtros da análise"
       >
@@ -344,7 +340,7 @@ function AnalyticsContent() {
               onChange={(e) =>
                 e.target.value && setParams({ de: e.target.value })
               }
-              className="h-10 rounded-full border bg-card px-3 text-sm text-foreground"
+              className="h-11 md:h-9 rounded-field border bg-card px-3 text-sm text-foreground"
             />
             a
             <label className="sr-only" htmlFor="analise-ate">
@@ -364,7 +360,7 @@ function AnalyticsContent() {
               onChange={(e) =>
                 e.target.value && setParams({ ate: e.target.value })
               }
-              className="h-10 rounded-full border bg-card px-3 text-sm text-foreground"
+              className="h-11 md:h-9 rounded-field border bg-card px-3 text-sm text-foreground"
             />
           </div>
         )}
@@ -421,7 +417,7 @@ function AnalyticsContent() {
 
       {/* ── Conteúdo ────────────────────────────────────────────────── */}
       {query.isError && !report ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed py-12 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-card border border-dashed py-12 text-center">
           <AlertCircle className="h-8 w-8 text-muted-foreground" aria-hidden />
           <div>
             <p className="text-sm font-medium">
@@ -437,7 +433,7 @@ function AnalyticsContent() {
             className="h-8 text-xs"
             onClick={() => query.refetch()}
           >
-            <RefreshCcw className="mr-1.5 h-3 w-3" aria-hidden />
+            <RefreshCcw className="h-3 w-3" aria-hidden />
             Tentar novamente
           </Button>
         </div>
@@ -447,12 +443,12 @@ function AnalyticsContent() {
           aria-busy="true"
           aria-label="Carregando a análise"
         >
-          <Skeleton className="h-24 w-full rounded-2xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
-          <Skeleton className="h-72 w-full rounded-2xl" />
+          <Skeleton className="h-24 w-full rounded-card" />
+          <Skeleton className="h-72 w-full rounded-card" />
+          <Skeleton className="h-72 w-full rounded-card" />
         </div>
       ) : meta?.transactionCount === 0 ? (
-        <div className="rounded-2xl border border-dashed py-16 text-center">
+        <div className="rounded-card border border-dashed py-16 text-center">
           <p className="text-sm font-medium">Ainda não há lançamentos</p>
           <p className="mx-auto mt-1 max-w-md text-xs text-muted-foreground">
             A análise se forma com as contas a pagar e a receber. Lance as
@@ -527,9 +523,9 @@ function AnalyticsContent() {
                     href={`#${s.id}`}
                     aria-current={active === s.id ? "location" : undefined}
                     className={cn(
-                      "block rounded-full px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                      "block rounded-control px-3 py-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                       active === s.id
-                        ? "bg-card font-medium text-foreground shadow-xs"
+                        ? "bg-card font-medium text-foreground"
                         : "text-muted-foreground hover:text-foreground",
                     )}
                   >

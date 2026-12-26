@@ -17,6 +17,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Titulo } from "@/components/ui/tela";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -105,12 +106,10 @@ export default function BankAccountsPage() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Contas Bancárias
-          </h1>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Contas Bancárias</Titulo>
           {!isEmpty && !isLoading && (
-            <p className="text-sm text-muted-foreground mt-1.5">
+            <p className="text-sm text-muted-foreground">
               Cada conta é conciliada separadamente em{" "}
               <Link
                 href="/financeiro/conciliacao"
@@ -131,7 +130,7 @@ export default function BankAccountsPage() {
       </div>
 
       {isLoading ? (
-        <div className="rounded-2xl border bg-card shadow-xs divide-y">
+        <div className="rounded-card border bg-card divide-y">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex items-center gap-4 px-4 py-3">
               <Skeleton className="h-4 w-48" />
@@ -140,7 +139,7 @@ export default function BankAccountsPage() {
           ))}
         </div>
       ) : isEmpty ? (
-        <div className="rounded-2xl border bg-card shadow-xs px-6 py-12 text-center">
+        <div className="rounded-card border bg-card px-6 py-12 text-center">
           <Landmark className="mx-auto h-8 w-8 text-muted-foreground" />
           <h2 className="mt-3 font-semibold">Nenhuma conta cadastrada</h2>
           <p className="mx-auto mt-1 max-w-md text-sm text-muted-foreground">
@@ -159,11 +158,11 @@ export default function BankAccountsPage() {
           )}
         </div>
       ) : (
-        <div className="rounded-2xl border bg-card shadow-xs overflow-hidden">
+        <div className="rounded-card border bg-card overflow-hidden">
           <div
             className={cn(
               COLS,
-              "hidden md:grid px-4 py-2.5 border-b text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
+              "hidden md:grid px-4 py-2.5 border-b text-xs font-semibold text-muted-foreground",
             )}
           >
             <span>Conta</span>

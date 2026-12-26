@@ -173,7 +173,7 @@ export function DueCell({ batch }: { batch: PaymentBatch }) {
     return <span className="text-sm text-muted-foreground">Sem período</span>;
   const urgency = dueUrgency(batch);
   return (
-    <div className="flex flex-col whitespace-nowrap">
+    <div className="flex items-baseline gap-2 whitespace-nowrap">
       <span className="text-sm tabular-nums">{period}</span>
       {urgency && (
         <span className={cn("text-xs tabular-nums", TONE[urgency.tone])}>

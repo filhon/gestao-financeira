@@ -823,7 +823,7 @@ export function TransactionDetailsDialog({
                   className="h-8"
                   onClick={() => setShowPromiseForm(true)}
                 >
-                  <Handshake className="mr-1.5 h-3.5 w-3.5" />
+                  <Handshake className="h-3.5 w-3.5" />
                   {promise
                     ? "Alterar promessa"
                     : "Registrar promessa de pagamento"}
@@ -1302,7 +1302,7 @@ export function TransactionDetailsDialog({
                             {isProcessing ? (
                               spinner
                             ) : (
-                              <XCircle className="mr-2 h-4 w-4" />
+                              <XCircle className="h-4 w-4" />
                             )}
                             Rejeitar conta
                           </Button>
@@ -1317,7 +1317,7 @@ export function TransactionDetailsDialog({
                             onClick={() => setShowHoldForm(true)}
                             disabled={isProcessing}
                           >
-                            <Lock className="mr-1.5 h-3.5 w-3.5" />
+                            <Lock className="h-3.5 w-3.5" />
                             Bloquear
                           </Button>
                         )}
@@ -1328,7 +1328,7 @@ export function TransactionDetailsDialog({
                             onClick={() => setIsEditing(true)}
                             disabled={isProcessing}
                           >
-                            <Edit2 className="mr-1.5 h-3.5 w-3.5" />
+                            <Edit2 className="h-3.5 w-3.5" />
                             Editar
                           </Button>
                         )}
@@ -1346,7 +1346,7 @@ export function TransactionDetailsDialog({
                               );
                             }}
                           >
-                            <MessageCircle className="mr-1.5 h-3.5 w-3.5" />
+                            <MessageCircle className="h-3.5 w-3.5" />
                             Cobrar por WhatsApp
                           </Button>
                         )}
@@ -1362,7 +1362,7 @@ export function TransactionDetailsDialog({
                               {isProcessing ? (
                                 spinner
                               ) : (
-                                <Send className="mr-2 h-4 w-4" />
+                                <Send className="h-4 w-4" />
                               )}
                               Enviar para aprovação
                             </Button>
@@ -1375,7 +1375,7 @@ export function TransactionDetailsDialog({
                                 onClick={() => setShowRejectForm(true)}
                                 disabled={isProcessing}
                               >
-                                <XCircle className="mr-2 h-4 w-4" />
+                                <XCircle className="h-4 w-4" />
                                 Rejeitar
                               </Button>
                               <Button
@@ -1385,7 +1385,7 @@ export function TransactionDetailsDialog({
                                 {isProcessing ? (
                                   spinner
                                 ) : (
-                                  <CheckCircle2 className="mr-2 h-4 w-4" />
+                                  <CheckCircle2 className="h-4 w-4" />
                                 )}
                                 Aprovar
                               </Button>
@@ -1400,7 +1400,7 @@ export function TransactionDetailsDialog({
                               {isProcessing ? (
                                 spinner
                               ) : (
-                                <Banknote className="mr-2 h-4 w-4" />
+                                <Banknote className="h-4 w-4" />
                               )}
                               {isPayable
                                 ? "Confirmar pagamento"
@@ -1419,7 +1419,7 @@ export function TransactionDetailsDialog({
                 <aside
                   aria-label={`Documento: ${previewDoc.name}`}
                   className={cn(
-                    "absolute inset-0 z-10 flex flex-col bg-background shadow-xl duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8",
+                    "absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8",
                     !beside &&
                       "lg:left-auto lg:right-full lg:w-[min(56rem,calc(100vw-100%-1.5rem))] lg:border-l",
                   )}

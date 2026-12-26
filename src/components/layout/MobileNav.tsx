@@ -67,7 +67,7 @@ export function MobileNav() {
                 href={tab.href}
                 className={cn(
                   "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 transition-colors active:opacity-60 min-w-0",
-                  isActive ? "text-primary" : "text-muted-foreground",
+                  isActive ? "text-link" : "text-muted-foreground",
                 )}
               >
                 <div
@@ -78,7 +78,7 @@ export function MobileNav() {
                 >
                   <Icon className="h-5 w-5 shrink-0" />
                 </div>
-                <span className="text-[10px] font-medium leading-none truncate max-w-full px-1">
+                <span className="text-xs font-medium leading-none truncate max-w-full px-1">
                   {TAB_LABELS[tab.href]}
                 </span>
               </Link>
@@ -89,7 +89,7 @@ export function MobileNav() {
             onClick={() => setMoreOpen(true)}
             className={cn(
               "flex flex-1 flex-col items-center justify-center gap-1 py-2.5 transition-colors active:opacity-60 min-w-0",
-              isMoreActive ? "text-primary" : "text-muted-foreground",
+              isMoreActive ? "text-link" : "text-muted-foreground",
             )}
           >
             <div
@@ -103,7 +103,7 @@ export function MobileNav() {
                 <span className="absolute right-2.5 top-0.5 h-2 w-2 rounded-full bg-primary" />
               )}
             </div>
-            <span className="text-[10px] font-medium leading-none">Mais</span>
+            <span className="text-xs font-medium leading-none">Mais</span>
           </button>
         </div>
       </nav>
@@ -111,7 +111,7 @@ export function MobileNav() {
       <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
         <SheetContent
           side="bottom"
-          className="rounded-t-2xl max-h-[80vh] overflow-y-auto border-t border-x border-border shadow-2xl px-4 pb-6 pt-0"
+          className="rounded-t-card max-h-[80vh] overflow-y-auto border-t border-x border-border px-4 pb-6 pt-0"
         >
           <SheetTitle className="sr-only">Menu de navegação</SheetTitle>
 
@@ -122,7 +122,9 @@ export function MobileNav() {
 
           {/* Header */}
           <div className="flex items-center py-3 mb-1">
-            <span className="text-base font-semibold tracking-tight">Menu</span>
+            <span className="font-heading text-lg font-semibold tracking-[-0.03em]">
+              Menu
+            </span>
           </div>
 
           {/* Nav grid */}
@@ -137,15 +139,15 @@ export function MobileNav() {
                   href={item.href}
                   onClick={() => setMoreOpen(false)}
                   className={cn(
-                    "flex items-center gap-3 rounded-xl px-3.5 py-3.5 transition-all duration-150 active:scale-[0.98]",
+                    "flex items-center gap-3 rounded-lg px-3.5 py-3.5 transition-all duration-150 active:scale-[0.98] active:duration-0",
                     isActive
-                      ? "bg-primary/10 text-primary ring-1 ring-primary/20"
+                      ? "bg-primary/10 text-link ring-1 ring-primary/20"
                       : "bg-muted/40 text-foreground hover:bg-muted",
                   )}
                 >
                   <div
                     className={cn(
-                      "flex h-9 w-9 items-center justify-center rounded-xl shrink-0 transition-colors",
+                      "flex h-9 w-9 items-center justify-center rounded-lg shrink-0 transition-colors",
                       isActive
                         ? "bg-primary text-primary-foreground"
                         : "bg-background text-muted-foreground",
@@ -167,9 +169,9 @@ export function MobileNav() {
             <Link
               href="/manual"
               onClick={() => setMoreOpen(false)}
-              className="flex items-center gap-3 rounded-xl bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98]"
+              className="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98] active:duration-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted-foreground">
                 <BookOpen className="h-[18px] w-[18px]" />
               </div>
               <span className="text-sm font-medium leading-tight">Manual</span>
@@ -177,9 +179,9 @@ export function MobileNav() {
             <Link
               href="/roadmap"
               onClick={() => setMoreOpen(false)}
-              className="flex items-center gap-3 rounded-xl bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98]"
+              className="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98] active:duration-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted-foreground">
                 <MapIcon className="h-[18px] w-[18px]" />
               </div>
               <span className="text-sm font-medium leading-tight">Roadmap</span>
@@ -190,9 +192,9 @@ export function MobileNav() {
                 setMoreOpen(false);
                 openFeedback();
               }}
-              className="flex items-center gap-3 rounded-xl bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98]"
+              className="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98] active:duration-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted-foreground">
                 <MessageSquare className="h-[18px] w-[18px]" />
               </div>
               <span className="text-sm font-medium leading-tight">
@@ -202,9 +204,9 @@ export function MobileNav() {
             <Link
               href="/feedback"
               onClick={() => setMoreOpen(false)}
-              className="flex items-center gap-3 rounded-xl bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98]"
+              className="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98] active:duration-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-muted-foreground">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-muted-foreground">
                 <Inbox className="h-[18px] w-[18px]" />
               </div>
               <span className="text-sm font-medium leading-tight">
@@ -217,9 +219,9 @@ export function MobileNav() {
                 setMoreOpen(false);
                 setNovidadesOpen(true);
               }}
-              className="flex items-center gap-3 rounded-xl bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98]"
+              className="flex items-center gap-3 rounded-lg bg-muted/40 px-3.5 py-3.5 text-foreground transition-all duration-150 hover:bg-muted active:scale-[0.98] active:duration-0"
             >
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-background text-foreground">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-background text-foreground">
                 <Megaphone className="h-[18px] w-[18px]" />
               </div>
               <span className="text-sm font-medium leading-tight">
@@ -237,7 +239,7 @@ export function MobileNav() {
           {/* Company section */}
           <div className="relative flex items-center gap-3 mb-3">
             <div className="h-px flex-1 bg-border" />
-            <span className="text-[11px] font-medium uppercase tracking-widest text-muted-foreground">
+            <span className="text-xs font-semibold text-muted-foreground">
               Empresa
             </span>
             <div className="h-px flex-1 bg-border" />

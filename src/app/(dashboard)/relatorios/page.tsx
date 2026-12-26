@@ -37,11 +37,7 @@ import { entityService } from "@/lib/services/entityService";
 import { reportService } from "@/lib/services/reportService";
 import { recurrenceService } from "@/lib/services/recurrenceService";
 import { dashboardService } from "@/lib/services/dashboardService";
-import {
-  ccFilterIds,
-  descendantIds,
-  flattenTree,
-} from "@/lib/costCenterTree";
+import { ccFilterIds, descendantIds, flattenTree } from "@/lib/costCenterTree";
 import {
   buildDre,
   DRE_MIN_COVERAGE,
@@ -120,6 +116,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Titulo } from "@/components/ui/tela";
 import { ClosingPanel } from "@/components/features/reports/ClosingPanel";
 import { AccuracyView } from "@/components/features/reports/AccuracyView";
 import { RestrictedFunds } from "@/components/features/reports/RestrictedFunds";
@@ -1118,9 +1115,7 @@ function Reports() {
       {/* ── Cabeçalho ─────────────────────────────────────────────────── */}
       <header className="flex flex-wrap items-end justify-between gap-3">
         <div className="space-y-3">
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Relatórios
-          </h1>
+          <Titulo>Relatórios</Titulo>
           <Tabs value={kind} onValueChange={(v) => setKind(v as ReportKind)}>
             <TabsList>
               <TabsTrigger value="cash_flow" className="px-3">
@@ -1185,7 +1180,7 @@ function Reports() {
       {!isAccuracy && (
         <section
           aria-label="Filtros do relatório"
-          className="flex flex-col gap-3 rounded-2xl border bg-card shadow-xs p-4"
+          className="flex flex-col gap-3 rounded-card border bg-card p-4"
         >
           <div className="flex flex-wrap items-center gap-2">
             <Popover
@@ -1447,7 +1442,7 @@ function Reports() {
                   aria-pressed={forecast.includes(s)}
                   onClick={() => toggleStage(s)}
                   className={cn(
-                    "h-7 rounded-full border px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                    "h-7 rounded-field border px-2.5 text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                     forecast.includes(s)
                       ? "border-foreground/30 bg-foreground/6 text-foreground"
                       : "border-dashed text-muted-foreground hover:text-foreground",
@@ -1505,7 +1500,7 @@ function Reports() {
 
       {/* ── Relatório ─────────────────────────────────────────────────── */}
       {isAccuracy ? null : loadError ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card shadow-xs py-16 text-center">
+        <div className="flex flex-col items-center gap-3 rounded-card border bg-card py-16 text-center">
           <AlertCircle className="h-6 w-6 text-muted-foreground" />
           <p className="text-sm">Não foi possível carregar os lançamentos.</p>
           <Button
@@ -1525,7 +1520,7 @@ function Reports() {
           <Skeleton className="h-72 w-full" />
         </div>
       ) : isEmpty ? (
-        <div className="rounded-2xl border bg-card shadow-xs py-16 text-center">
+        <div className="rounded-card border bg-card py-16 text-center">
           <p className="text-sm">
             Nenhum lançamento no período com esses filtros.
           </p>
@@ -1597,7 +1592,7 @@ function Reports() {
             }
             table={
               !hasMatrix ? undefined : matrixError ? (
-                <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card shadow-xs py-12 text-center">
+                <div className="flex flex-col items-center gap-3 rounded-card border bg-card py-12 text-center">
                   <AlertCircle className="h-6 w-6 text-muted-foreground" />
                   <p className="text-sm">
                     Não foi possível carregar os dados da matriz.
@@ -1633,7 +1628,7 @@ function Reports() {
           {current.data?.competenceMissing && (
             <div
               role="status"
-              className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              className="rounded-card border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
             >
               <p className="font-medium">Esta DRE pode estar incompleta.</p>
               <p className="mt-1 text-amber-900 dark:text-amber-200">
@@ -1647,7 +1642,7 @@ function Reports() {
           {lowCoverage && (
             <div
               role="status"
-              className="rounded-2xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
+              className="rounded-card border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100"
             >
               <p className="font-medium">
                 Só {formatPercent(dre.coverage)} do movimento do período tem

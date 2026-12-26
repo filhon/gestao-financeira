@@ -102,7 +102,7 @@ function GroupedRows({
       <div
         className={cn(
           groupCols,
-          "hidden border-b px-4 py-2.5 text-[11px] font-medium uppercase tracking-wider text-muted-foreground @3xl:grid",
+          "hidden border-b px-4 py-2.5 text-xs font-semibold text-muted-foreground @3xl:grid",
         )}
         aria-hidden
       >
@@ -215,7 +215,7 @@ function Section({
   const hidden = section.count - section.items.length;
 
   return (
-    <div className="@container flex flex-col overflow-hidden rounded-2xl border bg-card shadow-xs">
+    <div className="@container flex flex-col overflow-hidden rounded-card border bg-card">
       <div className="flex items-center justify-between gap-3 border-b px-4 py-3.5">
         <div className="min-w-0">
           <h3
@@ -225,7 +225,7 @@ function Section({
             )}
           >
             {section.label}
-            <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
+            <span className="rounded-chip bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
               {section.count}
             </span>
           </h3>
@@ -236,7 +236,7 @@ function Section({
         <Link
           href={section.href}
           className={cn(
-            "inline-flex shrink-0 items-center gap-1 rounded-full border bg-card px-3 py-1 text-xs font-medium text-muted-foreground shadow-xs hover:text-foreground active:bg-muted active:duration-0",
+            "inline-flex shrink-0 items-center gap-1 rounded-chip border bg-card px-3 py-1 text-xs font-medium text-muted-foreground hover:text-foreground active:bg-muted active:duration-0",
             focusRing,
           )}
         >
@@ -286,7 +286,7 @@ export function ActionQueue({
 
   if (open.length === 0) {
     return (
-      <p className="flex items-center gap-2 rounded-2xl border bg-card px-4 py-3.5 text-sm text-muted-foreground shadow-xs">
+      <p className="flex items-center gap-2 rounded-card border bg-card px-4 py-3.5 text-sm text-muted-foreground">
         <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
         Nada vencido, nada vencendo hoje e nenhuma conta esperando sua ação.
       </p>

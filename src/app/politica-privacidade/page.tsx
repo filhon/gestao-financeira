@@ -80,7 +80,7 @@ export default function PrivacyPolicyPage() {
           {/* Body skeleton */}
           <div className="flex flex-col md:flex-row gap-6 items-start">
             {/* Sidebar skeleton */}
-            <div className="hidden md:flex flex-col w-64 border bg-card rounded-xl px-4 py-6 gap-3">
+            <div className="hidden md:flex flex-col w-64 border bg-card rounded-lg px-4 py-6 gap-3">
               <Skeleton className="h-5 w-24 mb-2" />
               {[...Array(4)].map((_, i) => (
                 <Skeleton key={i} className="h-14 w-full rounded-lg" />
@@ -121,7 +121,7 @@ export default function PrivacyPolicyPage() {
         {/* Header */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0">
+            <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary/10 text-link shrink-0">
               <ShieldCheck className="h-4.5 w-4.5" />
             </div>
             <div>
@@ -141,7 +141,7 @@ export default function PrivacyPolicyPage() {
           </div>
           <Link href="/">
             <Button variant="ghost" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />
+              <ArrowLeft className="h-4 w-4" />
               Voltar
             </Button>
           </Link>

@@ -58,7 +58,7 @@ export function RestrictedFunds({
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
+          <div className="overflow-x-auto rounded-card border bg-card">
             <table className="w-full text-sm">
               <thead>
                 <tr className="border-b text-left">
