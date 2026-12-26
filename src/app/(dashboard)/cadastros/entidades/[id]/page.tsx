@@ -69,6 +69,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { Titulo } from "@/components/ui/tela";
 import { StatusBadge } from "@/components/features/finance/TransactionList";
 import { RecordHistory } from "@/components/features/audit/RecordHistory";
 import { EntityFormSheet } from "@/components/features/entities/EntityFormSheet";
@@ -364,7 +365,7 @@ export default function EntityPage() {
           size="sm"
           onClick={() => entityQuery.refetch()}
         >
-          <RefreshCw className="mr-2 h-3.5 w-3.5" /> Tentar novamente
+          <RefreshCw className="h-3.5 w-3.5" /> Tentar novamente
         </Button>
       </div>
     );
@@ -464,7 +465,7 @@ export default function EntityPage() {
           <Button
             variant="ghost"
             size="icon-sm"
-            className="mt-0.5 shrink-0"
+            className="mt-0.5 shrink-0 md:hidden"
             onClick={() => router.back()}
             aria-label="Voltar"
           >
@@ -472,9 +473,7 @@ export default function EntityPage() {
           </Button>
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-                {entity.name}
-              </h1>
+              <Titulo>{entity.name}</Titulo>
               <CategoryBadge category={entity.category} />
               <EntityFlags entity={entity} />
             </div>
@@ -498,7 +497,7 @@ export default function EntityPage() {
 
         <div className="flex shrink-0 flex-wrap gap-2">
           {kinds.filter(canCreate).map((k) => (
-            <Button key={k} className="h-10 px-4" asChild>
+            <Button key={k} className="h-11 md:h-9 px-4" asChild>
               <Link href={newTransactionHref(k)}>
                 <Plus className="h-4 w-4" />
                 Conta {k === "payable" ? "a pagar" : "a receber"}
@@ -509,7 +508,7 @@ export default function EntityPage() {
             <>
               <Button
                 variant="outline"
-                className="h-10 px-4"
+                className="h-11 md:h-9 px-4"
                 onClick={() => setEditOpen(true)}
               >
                 <Pencil className="h-4 w-4" /> Editar
@@ -530,11 +529,11 @@ export default function EntityPage() {
                     <DropdownMenuItem
                       onClick={() => setConfirmDeactivate(true)}
                     >
-                      <Archive className="mr-2 h-4 w-4" /> Inativar
+                      <Archive className="h-4 w-4" /> Inativar
                     </DropdownMenuItem>
                   ) : (
                     <DropdownMenuItem onClick={toggleActive}>
-                      <ArchiveRestore className="mr-2 h-4 w-4" /> Reativar
+                      <ArchiveRestore className="h-4 w-4" /> Reativar
                     </DropdownMenuItem>
                   )}
                 </DropdownMenuContent>
@@ -546,7 +545,7 @@ export default function EntityPage() {
 
       {/* ── Troca bancária pendente ── */}
       {pending && (
-        <section className="rounded-2xl border border-amber-300 bg-amber-50/60 p-4 dark:border-amber-900 dark:bg-amber-950/30">
+        <section className="rounded-card border border-amber-300 bg-amber-50/60 p-4 dark:border-amber-900 dark:bg-amber-950/30">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h2 className="flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-200">
@@ -653,7 +652,7 @@ export default function EntityPage() {
             {txQuery.isLoading ? (
               <Skeleton className="h-24 w-full" />
             ) : txQuery.isError ? (
-              <div className="flex items-center justify-between rounded-2xl border bg-card shadow-xs p-4 text-sm">
+              <div className="flex items-center justify-between rounded-card border bg-card p-4 text-sm">
                 <span className="text-destructive">
                   Não foi possível carregar os lançamentos.
                 </span>
@@ -666,9 +665,9 @@ export default function EntityPage() {
                 </Button>
               </div>
             ) : (
-              <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
-                <table className="w-full text-sm">
-                  <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
+              <div className="overflow-x-auto rounded-card border bg-card">
+                <table className="w-full text-sm whitespace-nowrap [&_td]:px-3 [&_th]:px-3 [&_tr>*:first-child]:pl-4 [&_tr>*:last-child]:pr-4 [&_tr>*:last-child]:whitespace-normal">
+                  <thead className="text-xs text-muted-foreground font-semibold">
                     <tr>
                       <th className="px-4 py-2 text-left font-medium">
                         <span className="sr-only">Tipo</span>
@@ -749,7 +748,7 @@ export default function EntityPage() {
           </section>
 
           {/* ── Movimento mensal ── */}
-          <section className="rounded-2xl border bg-card shadow-xs p-4">
+          <section className="rounded-card border bg-card p-4">
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <div>
                 <h2 className="text-sm font-semibold">Movimento por mês</h2>
@@ -812,7 +811,7 @@ export default function EntityPage() {
                     tickLine={false}
                     axisLine={false}
                     fontSize={11}
-                    width={56}
+                    width={68}
                     tick={{ fill: "var(--muted-foreground)" }}
                     tickFormatter={(v: number) => formatCurrencyAbbr(v)}
                   />
@@ -820,7 +819,7 @@ export default function EntityPage() {
                     cursor={{ fill: "var(--muted)", opacity: 0.5 }}
                     content={({ active, payload, label }) =>
                       active && payload?.length ? (
-                        <div className="space-y-0.5 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+                        <div className="space-y-0.5 rounded-md border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-float">
                           <p className="font-medium capitalize">
                             {label} {year}
                           </p>
@@ -866,7 +865,7 @@ export default function EntityPage() {
           </section>
 
           {/* ── Lançamentos ── */}
-          <section className="rounded-2xl border bg-card shadow-xs">
+          <section className="rounded-card border bg-card">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b px-4 py-3">
               <h2 className="text-sm font-semibold">
                 Lançamentos
@@ -915,7 +914,7 @@ export default function EntityPage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b text-[11px] uppercase tracking-wider text-muted-foreground">
+                    <tr className="border-b text-xs text-muted-foreground font-semibold">
                       <th className="px-4 py-2 text-left font-medium">
                         {listTab === "paid" ? "Pagamento" : "Vencimento"}
                       </th>
@@ -952,7 +951,7 @@ export default function EntityPage() {
                               </span>
                             )}
                           </td>
-                          <td className="max-w-0 px-4 py-2.5">
+                          <td className="w-full max-w-0 px-4 py-2.5">
                             <button
                               type="button"
                               className="block w-full truncate text-left font-medium hover:underline"
@@ -1004,7 +1003,7 @@ export default function EntityPage() {
         </div>
 
         {/* ── Cadastro ── */}
-        <aside className="h-fit rounded-2xl border bg-card shadow-xs px-4 xl:sticky xl:top-4">
+        <aside className="h-fit rounded-card border bg-card px-4 xl:sticky xl:top-4">
           <Panel
             title="Dados de pagamento"
             action={

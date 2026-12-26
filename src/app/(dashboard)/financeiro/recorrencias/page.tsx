@@ -19,14 +19,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Chip, GRUPO, QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   ArrowDown,
@@ -122,24 +116,22 @@ const STATUS_LABEL = { active: "Ativa", paused: "Pausada", ended: "Encerrada" };
 function StatusBadge({ t }: { t: RecurringTransactionTemplate }) {
   const s = statusOf(t);
   return (
-    <Badge variant="secondary" className="gap-1.5">
-      <span
-        className={cn(
-          "size-1.5 rounded-full",
-          s === "active"
-            ? "bg-emerald-500"
-            : s === "paused"
-              ? "bg-amber-500"
-              : "bg-muted-foreground",
-        )}
-      />
+    <Chip
+      ponto={
+        s === "active"
+          ? "bg-emerald-500"
+          : s === "paused"
+            ? "bg-amber-500"
+            : undefined
+      }
+    >
       {STATUS_LABEL[s]}
-    </Badge>
+    </Chip>
   );
 }
 
 const FLAG_STYLE =
-  "h-5 px-2 text-[10px] font-medium border-transparent bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300";
+  "h-5 border-transparent bg-amber-500/25 px-2 text-xs font-semibold text-foreground dark:bg-amber-500/35";
 
 function Flags({
   t,
@@ -158,7 +150,7 @@ function Flags({
       {t.lastError && (
         <Badge
           variant="outline"
-          className="h-5 px-2 text-[10px] font-medium border-transparent bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
+          className="h-5 border-transparent bg-red-500/15 px-2 text-xs font-semibold text-foreground dark:bg-red-500/25"
           title={t.lastError.message}
         >
           falhou
@@ -183,14 +175,14 @@ function Flags({
         </Badge>
       )}
       {t.amountIsEstimate && (
-        <Badge variant="secondary" className="h-5 px-2 text-[10px] font-medium">
+        <Badge variant="secondary" className="h-5 px-2 text-xs font-medium">
           valor varia
         </Badge>
       )}
       {t.adjustmentRule && (
         <Badge
           variant="secondary"
-          className="h-5 px-2 text-[10px] font-medium"
+          className="h-5 px-2 text-xs font-medium"
           title={
             adjustedThisYear
               ? `Reajustada em ${t.lastAdjustment!.year}: de ${formatCurrency(t.lastAdjustment!.from)} para ${formatCurrency(t.lastAdjustment!.to)}`
@@ -210,8 +202,10 @@ function Flags({
 function AmountCell({ t }: { t: RecurringTransactionTemplate }) {
   const notMonthly = t.frequency !== "monthly" || (t.interval || 1) > 1;
   return (
-    <div className="text-right">
-      <Amount t={t} />
+    <div className="flex items-baseline justify-end gap-2">
+      <span className="order-last">
+        <Amount t={t} />
+      </span>
       {notMonthly && (
         <p className="text-xs font-normal text-muted-foreground tabular-nums">
           ≈ {formatCurrency(monthlyAmount(t))}/mês
@@ -258,12 +252,12 @@ function DueDate({ t }: { t: RecurringTransactionTemplate }) {
         {format(t.nextDueDate, "dd/MM/yyyy")}
       </span>
       {urgency === "overdue" && (
-        <Badge className="h-4 bg-red-100 px-1.5 text-[10px] text-red-800 dark:bg-red-950/60 dark:text-red-300">
+        <Badge className="h-5 bg-red-100 px-1.5 text-xs text-red-800 dark:bg-red-950/60 dark:text-red-300">
           Atrasada
         </Badge>
       )}
       {urgency === "critical" && (
-        <Badge className="h-4 bg-orange-100 px-1.5 text-[10px] text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
+        <Badge className="h-5 bg-orange-100 px-1.5 text-xs text-orange-800 dark:bg-orange-900/30 dark:text-orange-400">
           {Math.max(0, differenceInDays(t.nextDueDate, startOfDay(new Date())))}{" "}
           d
         </Badge>
@@ -276,14 +270,14 @@ function TableSkeleton() {
   return (
     <div className="space-y-0">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-6 py-3 border-b">
+        <div key={i} className="flex h-10 items-center gap-4 border-b px-4">
           <Skeleton className="h-4 w-4" />
           <Skeleton className="h-4 flex-1" />
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-4 w-24" />
           <Skeleton className="h-4 w-20" />
           <Skeleton className="h-4 w-24" />
-          <Skeleton className="h-5 w-14 rounded-full" />
+          <Skeleton className="h-5 w-14 rounded-chip" />
           <Skeleton className="h-8 w-20" />
         </div>
       ))}
@@ -304,7 +298,7 @@ function MobileCardSkeleton() {
             <Skeleton className="h-3 w-28" />
             <div className="flex items-center gap-2">
               <Skeleton className="h-3 w-24" />
-              <Skeleton className="h-5 w-14 rounded-full" />
+              <Skeleton className="h-5 w-14 rounded-chip" />
             </div>
           </div>
           <Skeleton className="h-11 w-11 rounded shrink-0" />
@@ -378,16 +372,16 @@ function MobileRecurrenceCard({
             <DropdownMenuLabel>Ações</DropdownMenuLabel>
             <DropdownMenuItem onClick={onOpen}>Detalhes</DropdownMenuItem>
             <DropdownMenuItem onClick={onEdit}>
-              <Pencil className="mr-2 h-4 w-4" /> Editar
+              <Pencil className="h-4 w-4" /> Editar
             </DropdownMenuItem>
             {!t.endedAt && (
               <>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={onToggleActive}>
                   {t.active ? (
-                    <PauseCircle className="mr-2 h-4 w-4" />
+                    <PauseCircle className="h-4 w-4" />
                   ) : (
-                    <PlayCircle className="mr-2 h-4 w-4" />
+                    <PlayCircle className="h-4 w-4" />
                   )}
                   {t.active ? "Pausar" : "Retomar"}
                 </DropdownMenuItem>
@@ -414,8 +408,8 @@ function Kpi({
   hint?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-2xl border bg-card shadow-xs px-4 py-4 md:px-5">
-      <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">{label}</div>
+    <div className="rounded-card border bg-card px-4 py-4 md:px-5">
+      <div className="text-xs font-semibold text-muted-foreground">{label}</div>
       {loading ? (
         <div className="mt-2 h-7 w-24 animate-pulse rounded bg-muted" />
       ) : (
@@ -850,24 +844,22 @@ function Recorrencias() {
   ].filter((i) => i.n > 0);
 
   return (
-    <div className="space-y-6">
+    <div className={TELA} data-larga>
       {/* Header */}
-      <div className="flex items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Recorrências
-          </h1>
-          <p className="mt-1 text-muted-foreground">
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Recorrências</Titulo>
+          <p className="text-sm text-muted-foreground">
             Contas que se repetem e geram lançamentos sozinhas.
           </p>
         </div>
         <Button
           variant="outline"
-          className="h-10 px-4"
+          className="h-11 md:h-9 px-4"
           onClick={exportCsv}
           disabled={filteredTemplates.length === 0}
         >
-          <Download className="mr-2 h-4 w-4" /> Exportar
+          <Download className="h-4 w-4" /> Exportar
         </Button>
       </div>
 
@@ -900,13 +892,13 @@ function Recorrencias() {
         </Kpi>
         <div
           className={cn(
-            "rounded-2xl border px-4 py-4 shadow-xs md:px-5",
+            "rounded-card border px-4 py-4 md:px-5",
             attentionItems.length > 0
               ? "border-amber-200 bg-amber-50 dark:border-amber-900 dark:bg-amber-950/20"
               : "bg-card",
           )}
         >
-          <div className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <div className="text-xs font-semibold text-muted-foreground">
             Atenção
           </div>
           {isLoading ? (
@@ -934,426 +926,397 @@ function Recorrencias() {
       </div>
 
       {/* Table card */}
-      <Card>
-        <CardHeader>
-          {/* ── Desktop ── */}
-          <div className="hidden md:flex flex-col gap-4 md:flex-row md:items-center justify-between">
-            <div className="space-y-1">
-              <CardTitle>Modelos de Recorrência</CardTitle>
-              <CardDescription>
-                {isLoading || isError
-                  ? "Cada modelo gera um lançamento a cada vencimento."
-                  : `${filteredTemplates.length} de ${allTemplates.length} modelos`}
-              </CardDescription>
-            </div>
-            <div className="flex items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
-              <div className="relative flex-1 max-w-sm">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Descrição ou fornecedor"
-                  aria-label="Buscar recorrências"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="h-10 w-[260px] rounded-full pl-9"
-                />
-              </div>
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger
-                  className="w-40"
-                  aria-label="Filtrar por situação"
-                >
-                  <SelectValue placeholder="Situação" />
-                </SelectTrigger>
-                <SelectContent>
-                  {STATUS_OPTIONS.map((o) => (
-                    <SelectItem key={o.value} value={o.value}>
-                      {o.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-              <Select
-                value={groupBy}
-                onValueChange={(v) => setGroupBy(v as GroupBy)}
-              >
-                <SelectTrigger className="w-52" aria-label="Agrupar por">
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="none">Sem agrupamento</SelectItem>
-                  <SelectItem value="cc">
-                    Agrupar por centro de custo
-                  </SelectItem>
-                  <SelectItem value="supplier">
-                    Agrupar por fornecedor
-                  </SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
+      {/* ── Desktop ── */}
+      <div className="hidden flex-wrap items-center gap-2 md:flex">
+        <div className="relative">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input
+            placeholder="Descrição ou fornecedor"
+            aria-label="Buscar recorrências"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-11 md:h-9 w-[260px] rounded-field pl-9"
+          />
+        </div>
+        <Select value={statusFilter} onValueChange={setStatusFilter}>
+          <SelectTrigger
+            className="w-40"
+            data-ativo={statusFilter !== "all"}
+            aria-label="Filtrar por situação"
+          >
+            <SelectValue placeholder="Situação" />
+          </SelectTrigger>
+          <SelectContent>
+            {STATUS_OPTIONS.map((o) => (
+              <SelectItem key={o.value} value={o.value}>
+                {o.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+        <Select value={groupBy} onValueChange={(v) => setGroupBy(v as GroupBy)}>
+          <SelectTrigger
+            className="w-52"
+            aria-label="Agrupar por"
+            data-ativo={groupBy !== "none"}
+          >
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="none">Sem agrupamento</SelectItem>
+            <SelectItem value="cc">Agrupar por centro de custo</SelectItem>
+            <SelectItem value="supplier">Agrupar por fornecedor</SelectItem>
+          </SelectContent>
+        </Select>
+        {!isLoading && !isError && (
+          <span className="ml-auto text-sm text-muted-foreground tabular-nums">
+            {filteredTemplates.length} de {allTemplates.length} modelos
+          </span>
+        )}
+      </div>
 
-          {/* ── Mobile: título ── */}
-          <div className="flex md:hidden items-center justify-between gap-2">
-            <CardTitle>Modelos de Recorrência</CardTitle>
-            {!isLoading && !isError && (
-              <span className="text-xs text-muted-foreground tabular-nums shrink-0">
-                {filteredTemplates.length} resultado
-                {filteredTemplates.length !== 1 ? "s" : ""}
-              </span>
-            )}
-          </div>
-
-          {/* ── Mobile: busca + filtros ── */}
-          <div className="flex items-center gap-2 md:hidden">
-            <div className="relative flex-1 min-w-0">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Buscar recorrências..."
-                aria-label="Buscar recorrências"
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="h-10 rounded-full pl-9 pr-8"
-              />
-              {searchTerm && (
-                <button
-                  type="button"
-                  onClick={() => setSearchTerm("")}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-                  aria-label="Limpar busca"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              )}
-            </div>
-
+      {/* ── Mobile: busca + filtros ── */}
+      <div className="flex items-center gap-2 md:hidden">
+        <div className="relative flex-1 min-w-0">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+          <Input
+            placeholder="Buscar recorrências..."
+            aria-label="Buscar recorrências"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="h-11 md:h-9 rounded-field pl-9 pr-8"
+          />
+          {searchTerm && (
             <button
               type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              aria-label="Abrir filtros"
-              className={cn(
-                "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border shadow-xs transition-colors active:duration-0",
-                hasActiveFilters
-                  ? "border-primary bg-primary/10 text-primary"
-                  : "border-input bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
-              )}
+              onClick={() => setSearchTerm("")}
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+              aria-label="Limpar busca"
             >
-              <SlidersHorizontal className="h-4 w-4" />
+              <X className="h-4 w-4" />
             </button>
+          )}
+        </div>
+
+        <button
+          type="button"
+          onClick={() => setMobileFiltersOpen(true)}
+          aria-label="Abrir filtros"
+          className={cn(
+            "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-field border transition-colors active:duration-0",
+            hasActiveFilters
+              ? "border-primary bg-primary/10 text-link"
+              : "border-input bg-card text-muted-foreground hover:bg-accent hover:text-accent-foreground",
+          )}
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+        </button>
+      </div>
+
+      {hasActiveFilters && (
+        <div className="flex md:hidden items-center gap-2">
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-chip border border-primary/30 bg-primary/10 pl-2.5 pr-1 py-0.5 text-xs font-medium text-link">
+            {filterLabel}
+            <button
+              onClick={() => setStatusFilter("all")}
+              className="flex h-4 w-4 items-center justify-center rounded-sm hover:bg-primary/20 transition-colors"
+              aria-label="Remover filtro"
+            >
+              <X className="h-2.5 w-2.5" />
+            </button>
+          </span>
+        </div>
+      )}
+      <div className={QUADRO}>
+        {canManageRecurrences && selected.size > 0 && (
+          <div className="flex items-center gap-2 border-b bg-muted px-4 py-2 text-sm">
+            <span className="font-medium tabular-nums">
+              {selected.size} selecionada(s)
+            </span>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={selectedTargets(false).length === 0}
+              onClick={() =>
+                selectedTargets(false).length > 1
+                  ? setConfirmBulkPause(true)
+                  : bulkSetActive(false)
+              }
+            >
+              <PauseCircle className="h-4 w-4" /> Pausar
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              disabled={selectedTargets(true).length === 0}
+              onClick={() => bulkSetActive(true)}
+            >
+              <PlayCircle className="h-4 w-4" /> Retomar
+            </Button>
+            <Button
+              size="sm"
+              variant="ghost"
+              onClick={() => setSelected(new Set())}
+            >
+              Limpar seleção
+            </Button>
           </div>
+        )}
 
-          {hasActiveFilters && (
-            <div className="flex md:hidden items-center gap-2">
-              <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-primary/30 bg-primary/10 pl-2.5 pr-1 py-0.5 text-xs font-medium text-primary">
-                {filterLabel}
-                <button
-                  onClick={() => setStatusFilter("all")}
-                  className="flex h-4 w-4 items-center justify-center rounded-full hover:bg-primary/20 transition-colors"
-                  aria-label="Remover filtro"
-                >
-                  <X className="h-2.5 w-2.5" />
-                </button>
-              </span>
+        {isError ? (
+          <div className="flex flex-col items-center gap-3 py-16 px-4 text-center">
+            <div className="rounded-full bg-red-100 p-4 dark:bg-red-900/30">
+              <AlertTriangle className="h-8 w-8 text-red-600 dark:text-red-400" />
             </div>
-          )}
-        </CardHeader>
-
-        <CardContent className="p-0">
-          {canManageRecurrences && selected.size > 0 && (
-            <div className="flex items-center gap-2 border-y bg-muted px-6 py-2.5 text-sm">
-              <span className="font-medium tabular-nums">
-                {selected.size} selecionada(s)
-              </span>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={selectedTargets(false).length === 0}
-                onClick={() =>
-                  selectedTargets(false).length > 1
-                    ? setConfirmBulkPause(true)
-                    : bulkSetActive(false)
-                }
-              >
-                <PauseCircle className="mr-2 h-4 w-4" /> Pausar
-              </Button>
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={selectedTargets(true).length === 0}
-                onClick={() => bulkSetActive(true)}
-              >
-                <PlayCircle className="mr-2 h-4 w-4" /> Retomar
-              </Button>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => setSelected(new Set())}
-              >
-                Limpar seleção
-              </Button>
+            <div>
+              <p className="font-medium">Erro ao carregar recorrências</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Não foi possível buscar os dados. Tente novamente.
+              </p>
             </div>
-          )}
-
-          {isError ? (
-            <div className="flex flex-col items-center gap-3 py-16 px-4 text-center">
-              <div className="rounded-full bg-red-100 p-4 dark:bg-red-900/30">
-                <AlertTriangle className="h-8 w-8 text-red-600 dark:text-red-400" />
-              </div>
-              <div>
-                <p className="font-medium">Erro ao carregar recorrências</p>
-                <p className="mt-1 text-sm text-muted-foreground">
-                  Não foi possível buscar os dados. Tente novamente.
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => fetchTemplates()}
-              >
-                <RefreshCw className="mr-2 h-3.5 w-3.5" />
-                Tentar novamente
-              </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => fetchTemplates()}
+            >
+              <RefreshCw className="h-3.5 w-3.5" />
+              Tentar novamente
+            </Button>
+          </div>
+        ) : isLoading ? (
+          <>
+            <div className="hidden md:block">
+              <TableSkeleton />
             </div>
-          ) : isLoading ? (
-            <>
-              <div className="hidden md:block">
-                <TableSkeleton />
-              </div>
-              <div className="md:hidden">
-                <MobileCardSkeleton />
-              </div>
-            </>
-          ) : (
-            <>
-              {/* ── Desktop: Table ── */}
-              <div className="hidden md:block">
-                <Table>
-                  <TableHeader>
-                    <TableRow className="hover:bg-transparent">
-                      {canManageRecurrences && (
-                        <TableHead className="w-10 pl-6">
-                          <Checkbox
-                            checked={allPageSelected}
-                            onCheckedChange={(v) => togglePage(v === true)}
-                            aria-label="Selecionar todas desta página"
-                            className={CHECKBOX_CLASS}
-                          />
-                        </TableHead>
-                      )}
-                      <SortHead
-                        label="Descrição"
-                        k="description"
-                        sort={sort}
-                        onSort={toggleSort}
-                      />
-                      {showCcColumn && <TableHead>Centro de custo</TableHead>}
-                      <SortHead
-                        label="Valor"
-                        k="amount"
-                        sort={sort}
-                        onSort={toggleSort}
-                        right
-                      />
-                      <TableHead>Frequência</TableHead>
-                      <SortHead
-                        label="Próx. vencimento"
-                        k="due"
-                        sort={sort}
-                        onSort={toggleSort}
-                      />
-                      {canManageRecurrences && (
-                        <TableHead className="pr-6 text-right">Ações</TableHead>
-                      )}
+            <div className="md:hidden">
+              <MobileCardSkeleton />
+            </div>
+          </>
+        ) : (
+          <>
+            {/* ── Desktop: Table ── */}
+            <div className="hidden md:block painel:flex painel:min-h-0 painel:flex-col">
+              <Table>
+                <TableHeader>
+                  <TableRow className="hover:bg-transparent">
+                    {canManageRecurrences && (
+                      <TableHead className="w-10">
+                        <Checkbox
+                          checked={allPageSelected}
+                          onCheckedChange={(v) => togglePage(v === true)}
+                          aria-label="Selecionar todas desta página"
+                          className={CHECKBOX_CLASS}
+                        />
+                      </TableHead>
+                    )}
+                    <SortHead
+                      label="Descrição"
+                      k="description"
+                      sort={sort}
+                      onSort={toggleSort}
+                    />
+                    {showCcColumn && <TableHead>Centro de custo</TableHead>}
+                    <SortHead
+                      label="Valor"
+                      k="amount"
+                      sort={sort}
+                      onSort={toggleSort}
+                      right
+                    />
+                    <TableHead>Frequência</TableHead>
+                    <SortHead
+                      label="Próx. vencimento"
+                      k="due"
+                      sort={sort}
+                      onSort={toggleSort}
+                    />
+                    {canManageRecurrences && (
+                      <TableHead className="w-12">
+                        <span className="sr-only">Ações</span>
+                      </TableHead>
+                    )}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {templates.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={colCount} className="py-16">
+                        {emptyState}
+                      </TableCell>
                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {templates.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={colCount} className="py-16">
-                          {emptyState}
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      templates.map((t, i) => {
-                        const group = groupName(t);
-                        const showGroup =
-                          groupBy !== "none" &&
-                          (i === 0 || group !== groupName(templates[i - 1]));
-                        const totals = groupTotals.get(group);
-                        return (
-                          <Fragment key={t.id}>
-                            {showGroup && totals && (
-                              <TableRow className="hover:bg-transparent">
-                                <TableCell
-                                  colSpan={colCount}
-                                  className="px-6 py-3 text-sm font-semibold"
-                                >
-                                  <span
-                                    aria-hidden
-                                    className="mr-2 inline-block size-1.5 rounded-full bg-foreground/70 align-middle"
-                                  />
-                                  {group}
-                                  <span className="ml-2 text-xs font-normal text-muted-foreground tabular-nums">
-                                    {totals.count} recorrência(s)
-                                    {totals.monthly.value > 0 &&
-                                      ` · ${formatCurrency(totals.monthly.value)} por mês`}
-                                  </span>
-                                </TableCell>
-                              </TableRow>
+                  ) : (
+                    templates.map((t, i) => {
+                      const group = groupName(t);
+                      const showGroup =
+                        groupBy !== "none" &&
+                        (i === 0 || group !== groupName(templates[i - 1]));
+                      const totals = groupTotals.get(group);
+                      return (
+                        <Fragment key={t.id}>
+                          {showGroup && totals && (
+                            <TableRow className={GRUPO}>
+                              <TableCell colSpan={colCount} className="py-0">
+                                {group}
+                                <span className="ml-2 text-xs font-normal text-muted-foreground tabular-nums">
+                                  {totals.count} recorrência(s)
+                                  {totals.monthly.value > 0 &&
+                                    ` · ${formatCurrency(totals.monthly.value)} por mês`}
+                                </span>
+                              </TableCell>
+                            </TableRow>
+                          )}
+                          <TableRow
+                            className={cn(
+                              "transition-colors",
+                              !t.active && "text-muted-foreground",
                             )}
-                            <TableRow
-                              className={cn(
-                                "transition-colors",
-                                !t.active && "text-muted-foreground",
-                              )}
-                              data-state={
-                                selected.has(t.id) ? "selected" : undefined
-                              }
-                            >
-                              {canManageRecurrences && (
-                                <TableCell className="pl-6">
-                                  <Checkbox
-                                    checked={selected.has(t.id)}
-                                    onCheckedChange={(v) =>
-                                      toggleOne(t.id, v === true)
-                                    }
-                                    aria-label={`Selecionar ${t.description}`}
-                                    className={CHECKBOX_CLASS}
-                                  />
-                                </TableCell>
-                              )}
-                              <TableCell className="font-medium">
-                                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                                  <button
-                                    type="button"
-                                    onClick={() => setOpenId(t.id)}
-                                    className="rounded-sm text-left hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                                  >
-                                    {t.description}
-                                  </button>
-                                  <Flags
-                                    t={t}
-                                    missingAccount={missingAccount(t)}
-                                    duplicate={duplicateIds.has(t.id)}
-                                  />
-                                </div>
+                            data-state={
+                              selected.has(t.id) ? "selected" : undefined
+                            }
+                          >
+                            {canManageRecurrences && (
+                              <TableCell>
+                                <Checkbox
+                                  checked={selected.has(t.id)}
+                                  onCheckedChange={(v) =>
+                                    toggleOne(t.id, v === true)
+                                  }
+                                  aria-label={`Selecionar ${t.description}`}
+                                  className={CHECKBOX_CLASS}
+                                />
+                              </TableCell>
+                            )}
+                            <TableCell className="w-2/5 max-w-0 font-medium">
+                              <div className="flex flex-wrap items-center gap-x-2">
+                                <button
+                                  type="button"
+                                  onClick={() => setOpenId(t.id)}
+                                  className="max-w-full truncate rounded-sm text-left hover:underline underline-offset-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                                >
+                                  {t.description}
+                                </button>
+                                <Flags
+                                  t={t}
+                                  missingAccount={missingAccount(t)}
+                                  duplicate={duplicateIds.has(t.id)}
+                                />
                                 {groupBy !== "supplier" && supplierOf(t) && (
-                                  <p className="text-xs font-normal text-muted-foreground">
+                                  <span className="max-w-full truncate text-xs font-normal text-muted-foreground">
                                     {supplierOf(t)}
-                                  </p>
+                                  </span>
                                 )}
-                              </TableCell>
-                              {showCcColumn && (
-                                <TableCell className="text-sm text-muted-foreground">
-                                  {ccLabel(t) || NO_CC}
-                                </TableCell>
-                              )}
-                              <TableCell>
-                                <AmountCell t={t} />
-                              </TableCell>
+                              </div>
+                            </TableCell>
+                            {showCcColumn && (
                               <TableCell className="text-sm text-muted-foreground">
-                                {frequencyLabel(t.frequency, t.interval)}
+                                {ccLabel(t) || NO_CC}
                               </TableCell>
-                              <TableCell>
+                            )}
+                            <TableCell>
+                              <AmountCell t={t} />
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">
+                              {frequencyLabel(t.frequency, t.interval)}
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
                                 <DueDate t={t} />
                                 {t.lastGeneratedAt && (
-                                  <p className="text-xs font-normal text-muted-foreground tabular-nums">
+                                  <p className="max-2xl:hidden text-xs font-normal text-muted-foreground tabular-nums">
                                     gerada em{" "}
                                     {format(t.lastGeneratedAt, "dd/MM/yyyy")}
                                   </p>
                                 )}
+                              </div>
+                            </TableCell>
+                            {canManageRecurrences && (
+                              <TableCell className="text-right">
+                                <DropdownMenu>
+                                  <DropdownMenuTrigger asChild>
+                                    <Button
+                                      variant="ghost"
+                                      size="icon"
+                                      className="h-8 w-8"
+                                      aria-label={`Ações de ${t.description}`}
+                                    >
+                                      <MoreHorizontal className="h-4 w-4" />
+                                    </Button>
+                                  </DropdownMenuTrigger>
+                                  <DropdownMenuContent align="end">
+                                    <DropdownMenuItem
+                                      onClick={() => setOpenId(t.id)}
+                                    >
+                                      Detalhes
+                                    </DropdownMenuItem>
+                                    <DropdownMenuItem
+                                      onClick={() => setEditTemplate(t)}
+                                    >
+                                      <Pencil className="h-4 w-4" /> Editar
+                                    </DropdownMenuItem>
+                                    {!t.endedAt && (
+                                      <>
+                                        <DropdownMenuSeparator />
+                                        <DropdownMenuItem
+                                          onClick={() => handleToggleActive(t)}
+                                        >
+                                          {t.active ? (
+                                            <PauseCircle className="h-4 w-4" />
+                                          ) : (
+                                            <PlayCircle className="h-4 w-4" />
+                                          )}
+                                          {t.active ? "Pausar" : "Retomar"}
+                                        </DropdownMenuItem>
+                                      </>
+                                    )}
+                                  </DropdownMenuContent>
+                                </DropdownMenu>
                               </TableCell>
-                              {canManageRecurrences && (
-                                <TableCell className="pr-6 text-right">
-                                  <DropdownMenu>
-                                    <DropdownMenuTrigger asChild>
-                                      <Button
-                                        variant="ghost"
-                                        size="icon"
-                                        className="h-8 w-8"
-                                        aria-label={`Ações de ${t.description}`}
-                                      >
-                                        <MoreHorizontal className="h-4 w-4" />
-                                      </Button>
-                                    </DropdownMenuTrigger>
-                                    <DropdownMenuContent align="end">
-                                      <DropdownMenuItem
-                                        onClick={() => setOpenId(t.id)}
-                                      >
-                                        Detalhes
-                                      </DropdownMenuItem>
-                                      <DropdownMenuItem
-                                        onClick={() => setEditTemplate(t)}
-                                      >
-                                        <Pencil className="mr-2 h-4 w-4" />{" "}
-                                        Editar
-                                      </DropdownMenuItem>
-                                      {!t.endedAt && (
-                                        <>
-                                          <DropdownMenuSeparator />
-                                          <DropdownMenuItem
-                                            onClick={() =>
-                                              handleToggleActive(t)
-                                            }
-                                          >
-                                            {t.active ? (
-                                              <PauseCircle className="mr-2 h-4 w-4" />
-                                            ) : (
-                                              <PlayCircle className="mr-2 h-4 w-4" />
-                                            )}
-                                            {t.active ? "Pausar" : "Retomar"}
-                                          </DropdownMenuItem>
-                                        </>
-                                      )}
-                                    </DropdownMenuContent>
-                                  </DropdownMenu>
-                                </TableCell>
-                              )}
-                            </TableRow>
-                          </Fragment>
-                        );
-                      })
-                    )}
-                  </TableBody>
-                </Table>
+                            )}
+                          </TableRow>
+                        </Fragment>
+                      );
+                    })
+                  )}
+                </TableBody>
+              </Table>
 
-                <div className="border-t px-6 py-4">{pagination}</div>
-              </div>
+              <div className="border-t px-4 py-2">{pagination}</div>
+            </div>
 
-              {/* ── Mobile: Card list ── */}
-              <div className="md:hidden">
-                {templates.length === 0 ? (
-                  <div className="py-10 px-4">{emptyState}</div>
-                ) : (
-                  <>
-                    <div className="divide-y">
-                      {templates.map((t) => (
-                        <MobileRecurrenceCard
-                          key={t.id}
-                          template={t}
-                          canManage={canManageRecurrences}
-                          missingAccount={missingAccount(t)}
-                          duplicate={duplicateIds.has(t.id)}
-                          onOpen={() => setOpenId(t.id)}
-                          onEdit={() => setEditTemplate(t)}
-                          onToggleActive={() => handleToggleActive(t)}
-                        />
-                      ))}
-                    </div>
+            {/* ── Mobile: Card list ── */}
+            <div className="md:hidden">
+              {templates.length === 0 ? (
+                <div className="py-10 px-4">{emptyState}</div>
+              ) : (
+                <>
+                  <div className="divide-y">
+                    {templates.map((t) => (
+                      <MobileRecurrenceCard
+                        key={t.id}
+                        template={t}
+                        canManage={canManageRecurrences}
+                        missingAccount={missingAccount(t)}
+                        duplicate={duplicateIds.has(t.id)}
+                        onOpen={() => setOpenId(t.id)}
+                        onEdit={() => setEditTemplate(t)}
+                        onToggleActive={() => handleToggleActive(t)}
+                      />
+                    ))}
+                  </div>
 
-                    <div className="border-t px-4 py-3">{pagination}</div>
-                  </>
-                )}
-              </div>
-            </>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="border-t px-4 py-3">{pagination}</div>
+                </>
+              )}
+            </div>
+          </>
+        )}
+      </div>
 
       {/* ── Mobile filter sheet ── */}
       <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <SheetContent
           side="bottom"
-          className="rounded-t-2xl max-h-[60dvh] overflow-y-auto px-4 pb-6 pt-3"
+          className="rounded-t-card max-h-[60dvh] overflow-y-auto px-4 pb-6 pt-3"
         >
           <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-muted-foreground/25 shrink-0" />
           <SheetTitle className="mb-4 text-base font-semibold">
@@ -1361,7 +1324,7 @@ function Recorrencias() {
           </SheetTitle>
           <div className="space-y-5">
             <div className="space-y-2">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Situação
               </p>
               <Select value={statusFilter} onValueChange={setStatusFilter}>

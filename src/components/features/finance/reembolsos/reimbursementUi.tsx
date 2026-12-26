@@ -7,19 +7,19 @@ import {
 import { ptBR } from "date-fns/locale";
 import { ReimbursementReport, Transaction } from "@/lib/types";
 import { approvalStatus } from "@/lib/services/reimbursementReportService";
-import { cn } from "@/lib/utils";
+import { Chip } from "@/components/ui/tela";
 
-// Ponto colorido no chip cinza, como nas contas; fundo só no que volta.
-const BADGE: Record<string, { label: string; dot?: string; className?: string }> =
-  {
-    draft: { label: "Rascunho", dot: "bg-muted-foreground" },
-    pending_approval: { label: "Em aprovação", dot: "bg-amber-500" },
-    approved: { label: "Aprovado", dot: "bg-emerald-500" },
-    rejected: {
-      label: "Rejeitado",
-      className: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
-    },
-  };
+// Mesmo chip das contas; o que volta fica mais tingido.
+const BADGE: Record<string, { label: string; dot?: string; asks?: boolean }> = {
+  draft: { label: "Rascunho", dot: "bg-muted-foreground" },
+  pending_approval: { label: "Em aprovação", dot: "bg-amber-500" },
+  approved: { label: "Aprovado", dot: "bg-emerald-500" },
+  rejected: {
+    label: "Rejeitado",
+    dot: "bg-red-500",
+    asks: true,
+  },
+};
 
 export function ApprovalBadge({
   report,
@@ -28,15 +28,9 @@ export function ApprovalBadge({
 }) {
   const cfg = BADGE[approvalStatus(report)] ?? BADGE.draft;
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full bg-muted px-2 py-0.5 text-xs font-medium whitespace-nowrap text-foreground/80",
-        cfg.className,
-      )}
-    >
-      {cfg.dot && <span className={cn("size-1.5 rounded-full", cfg.dot)} />}
+    <Chip ponto={cfg.dot} pede={cfg.asks}>
       {cfg.label}
-    </span>
+    </Chip>
   );
 }
 

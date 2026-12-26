@@ -1,13 +1,28 @@
+/* Cópia de hebron-suite/packages/ui/src/globals.css, sem o Conforto; aqui entra o plugin typography. */
 @import "tailwindcss";
 @plugin "@tailwindcss/typography";
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Visual 2 (ClickUp com as cores e fontes Hebron): só onde o <html> tem .ds-v2. */
+@custom-variant v2 (&:where(.ds-v2 *));
+/* Tela de lista: a tabela rola dentro da moldura. Em janela baixa, a página volta a rolar inteira. */
+@custom-variant painel (@media (min-width: 48rem) and (min-height: 37.5rem));
 
 @theme inline {
+  /* Raios e borda por papel: o visual 2 troca os valores sem tocar nas classes. */
+  --radius-control: var(--r-control);
+  --radius-field: var(--r-field);
+  --radius-chip: var(--r-chip);
+  --radius-card: var(--r-card);
+  --shadow-edge: var(--edge);
+  --shadow-float: var(--float);
+  --shadow-dialog: var(--dialog);
+  /* Azul de ação como texto ou ícone; no escuro do visual 2 é mais claro que o do botão. */
+  --color-link: var(--link);
   --color-background: var(--background);
-  --color-canvas: var(--canvas);
   --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
   --font-sans: var(--font-titillium), system-ui, sans-serif;
   --font-heading: var(--font-parkinsans), var(--font-titillium), sans-serif;
   --font-mono: var(--font-geist-mono);
@@ -92,6 +107,15 @@
      O cinza é só o fundo da moldura (canvas); background segue branco
      porque diálogos, painéis e cabeçalhos fixos o usam como superfície. */
   --radius: 0.75rem;
+  --r-control: 9999px;
+  --r-field: calc(var(--radius) - 2px);
+  --r-chip: 9999px;
+  --r-card: 1rem;
+  --edge: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  /* Menu e diálogo: os valores de shadow-md e shadow-lg do Tailwind. */
+  --float: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+  --dialog: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --link: var(--primary);
   --canvas: oklch(0.966 0.002 95);
   --background: oklch(1 0 0);
   --foreground: oklch(0.145 0 0);
@@ -113,7 +137,8 @@
   --destructive: oklch(0.577 0.245 27.325);
   --border: oklch(0.918 0.003 95);
   --input: oklch(0.905 0.003 95);
-  --ring: oklch(0.719 0.138 227.3);
+  /* Azul claro mais escuro no claro: o 500 dá 2.3:1 sobre o fundo; este, 3.6:1. */
+  --ring: oklch(0.6 0.13 227.3);
   --chart-1: oklch(0.347 0.148 270.5);
   --chart-2: oklch(0.648 0.193 42.1);
   --chart-3: oklch(0.77 0.179 122.3);
@@ -153,7 +178,51 @@
   --sidebar-accent: oklch(0.952 0.003 95);
   --sidebar-accent-foreground: oklch(0.145 0 0);
   --sidebar-border: oklch(0.918 0.003 95);
-  --sidebar-ring: oklch(0.719 0.138 227.3);
+  --sidebar-ring: oklch(0.6 0.13 227.3);
+}
+
+/*
+ * Visual 2: o design system do ClickUp (docs/design/clickup.design.md) com as
+ * cores e fontes da Hebron ASEEC. Tela branca, texto grafite em vez de preto,
+ * cinzas frios, fio de 1px no lugar de sombra, raios pequenos por papel
+ * (chip 4, controle e campo 8, cartão 12), azul Hebron como cor de ação.
+ * O escuro é o .ds-v2.dark, depois do .dark.
+ * ponytail: escopo por classe enquanto só o Projetos e o Contas usam; quando todos os
+ * apps migrarem, estes valores sobem para o :root e a classe sai.
+ */
+.ds-v2 {
+  --radius: 0.5rem;
+  --r-control: 0.5rem;
+  --r-field: 0.5rem;
+  --r-chip: 0.25rem;
+  --r-card: 0.75rem;
+  --edge: 0 0 #0000;
+  /* Sombra tingida do azul da marca, como a do ClickUp; cinza neutro destoa. */
+  --float: 0 4px 16px rgb(32 44 133 / 0.12), 0 1px 3px rgb(32 44 133 / 0.08);
+  --dialog: 0 20px 60px rgb(32 44 133 / 0.2);
+  /* A Titillium não tem 500: sem isto, todo font-medium sairia igual ao texto comum. */
+  --font-weight-medium: 600;
+
+  --canvas: #ffffff;
+  --foreground: #292d34;
+  --card-foreground: #292d34;
+  --popover-foreground: #292d34;
+  --secondary: #e9ebf0;
+  --secondary-foreground: #202020;
+  --muted: #f0f1f4;
+  --muted-foreground: #646464;
+  --accent: #f3f4f6;
+  --accent-foreground: #292d34;
+  --border: #e8e8e8;
+  --input: #d9d9d9;
+  --ring: oklch(0.47 0.19 270.5);
+
+  --sidebar: #f8f9fa;
+  --sidebar-foreground: #292d34;
+  --sidebar-border: #e8e8e8;
+  /* Item ativo tingido do azul Hebron, como o roxo claro do ClickUp. */
+  --sidebar-accent: oklch(0.94 0.03 270.5);
+  --sidebar-accent-foreground: #202c85;
 }
 
 .dark {
@@ -161,19 +230,19 @@
      então o azul claro assume o papel de primária. */
   --background: oklch(0.17 0.03 270.5);
   --canvas: var(--background);
-  --foreground: oklch(0.985 0 0);
+  --foreground: oklch(0.97 0.006 270.5);
   --card: oklch(0.22 0.035 270.5);
-  --card-foreground: oklch(0.985 0 0);
+  --card-foreground: oklch(0.97 0.006 270.5);
   --popover: oklch(0.22 0.035 270.5);
-  --popover-foreground: oklch(0.985 0 0);
+  --popover-foreground: oklch(0.97 0.006 270.5);
   --primary: oklch(0.719 0.138 227.3);
   --primary-foreground: oklch(0.25 0.08 270.5);
   --secondary: oklch(0.28 0.04 270.5);
-  --secondary-foreground: oklch(0.985 0 0);
+  --secondary-foreground: oklch(0.97 0.006 270.5);
   --muted: oklch(0.28 0.04 270.5);
   --muted-foreground: oklch(0.72 0.02 270.5);
   --accent: oklch(0.28 0.04 270.5);
-  --accent-foreground: oklch(0.985 0 0);
+  --accent-foreground: oklch(0.97 0.006 270.5);
   --destructive: oklch(0.704 0.191 22.216);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
@@ -200,13 +269,55 @@
   --state-allocated: oklch(0.72 0.13 270.5);
 
   --sidebar: oklch(0.22 0.035 270.5);
-  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.97 0.006 270.5);
   --sidebar-primary: oklch(0.5 0.17 270.5);
-  --sidebar-primary-foreground: oklch(1 0 0);
+  --sidebar-primary-foreground: oklch(0.97 0.006 270.5);
   --sidebar-accent: oklch(0.28 0.04 270.5);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-accent-foreground: oklch(0.97 0.006 270.5);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.719 0.138 227.3);
+}
+
+/*
+ * Visual 2 no escuro: grafite neutro, como o app do ClickUp, e um só azul de ação
+ * (o matiz da marca, clareado). Nada de ciano em botão nem fundo azul-marinho.
+ */
+.ds-v2.dark {
+  --float: 0 4px 16px rgb(0 0 0 / 0.45), 0 1px 3px rgb(0 0 0 / 0.4);
+  --dialog: 0 20px 60px rgb(0 0 0 / 0.6);
+
+  --background: #191a1d;
+  --canvas: #191a1d;
+  --foreground: #e8e9ec;
+  --card: #1f2023;
+  --card-foreground: #e8e9ec;
+  --popover: #292a2e;
+  --popover-foreground: #e8e9ec;
+  --primary: oklch(0.56 0.19 270.5);
+  --primary-foreground: #ffffff;
+  --link: oklch(0.78 0.1 270.5);
+  --secondary: #303237;
+  --secondary-foreground: #e8e9ec;
+  --muted: #2b2c31;
+  --muted-foreground: #a3a6ae;
+  --accent: #35373d;
+  --accent-foreground: #e8e9ec;
+  --border: #33353a;
+  --input: #484b52;
+  --ring: oklch(0.7 0.14 270.5);
+
+  --sidebar: #141517;
+  --sidebar-foreground: #e8e9ec;
+  --sidebar-border: #2a2c30;
+  --sidebar-accent: oklch(0.32 0.075 270.5);
+  --sidebar-accent-foreground: oklch(0.9 0.045 270.5);
+  --sidebar-ring: oklch(0.7 0.14 270.5);
+}
+
+/* Foco do visual 2: o anel dos componentes usa --ring a 50%, que no branco dá 1,9:1. Fora de
+   camada de propósito, para vencer as classes; o mínimo da WCAG é 3:1. */
+.ds-v2 :focus-visible:not([aria-invalid="true"]) {
+  --tw-ring-color: color-mix(in oklab, var(--ring) 80%, transparent);
 }
 
 @layer base {
@@ -227,14 +338,31 @@
     font-family: var(--font-heading);
   }
 
-  /* Regra da suíte (cópia de hebron-suite/packages/ui/src/globals.css): todo toque tem resposta visual no
-     instante em que o dedo desce (não no fim do clique). Rede de segurança para o que não tem estado próprio;
-     os componentes (Button, menu, abas) trazem o seu e vencem esta regra, que está na camada base e tem
-     especificidade zero (:where). */
-  :where(a[href], button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], label:has(input, [role="checkbox"], [role="radio"])):where(:not(:disabled, [aria-disabled="true"])) {
+  /* Regra da suíte: todo toque tem resposta visual no instante em que o dedo desce (não no fim do clique).
+     Rede de segurança para o que não tem estado próprio; os componentes (Button, menu, abas) trazem o seu
+     e vencem esta regra, que está na camada base e tem especificidade zero (:where). */
+  :where(
+    a[href],
+    button,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    label:has(input, [role="checkbox"], [role="radio"])
+  ):where(:not(:disabled, [aria-disabled="true"])) {
     cursor: pointer;
   }
-  :where(a[href], button, summary, [role="button"], [role="tab"], [role="menuitem"], [role="option"], label:has(input, [role="checkbox"], [role="radio"])):where(:not(:disabled, [aria-disabled="true"])):active {
+  :where(
+      a[href],
+      button,
+      summary,
+      [role="button"],
+      [role="tab"],
+      [role="menuitem"],
+      [role="option"],
+      label:has(input, [role="checkbox"], [role="radio"])
+    ):where(:not(:disabled, [aria-disabled="true"])):active {
     opacity: 0.7;
   }
 }
@@ -251,11 +379,42 @@
   }
 }
 
+/* O gradiente da marca, como o do ClickUp (rosa, roxo, ciano), com laranja, azul e azul claro
+   da Hebron. Só no que é feito pela IA: nunca fundo de seção nem botão comum. */
+/* Caixa que rola para o lado: sombra na borda direita enquanto há mais para ver. A cobertura rola com
+   o conteúdo e a esconde no fim. O fundo é o do cartão. */
+@utility rola-mais {
+  background:
+    linear-gradient(to left, var(--card) 40%, transparent) right / 2.5rem 100%
+      no-repeat local,
+    linear-gradient(
+        to left,
+        color-mix(in oklab, var(--foreground) 16%, transparent),
+        transparent
+      )
+      right / 0.875rem 100% no-repeat scroll;
+}
+
+@utility bg-hebron-gradient {
+  background-image: linear-gradient(
+    263deg,
+    #ea5a06 -35%,
+    #202c85 41%,
+    #07b4e7 135%
+  );
+}
+
 @layer utilities {
+  /* Valores: a fonte do texto, com algarismos da mesma largura. */
   .font-financial {
-    font-family: var(--font-ibm-plex-sans), system-ui, sans-serif;
     font-variant-numeric: tabular-nums;
-    font-feature-settings: "tnum";
+  }
+
+  /* Filtro em uso: tingido como o item ativo do menu. */
+  [data-ativo="true"] {
+    border-color: color-mix(in oklab, var(--primary) 40%, transparent);
+    background-color: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
   }
 
   /* Safe area insets for iOS notch / home indicator */

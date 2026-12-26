@@ -36,6 +36,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
+import { QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import {
   ArrowDown,
   ArrowUp,
@@ -369,14 +370,12 @@ export default function ReembolsosPage() {
 
   // ── Render ───────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-5">
-      <div className="flex items-end justify-between gap-4">
-        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-          Reembolsos
-        </h1>
+    <div className={TELA} data-larga={activeView === "reports"}>
+      <div className="flex items-center justify-between gap-4">
+        <Titulo>Reembolsos</Titulo>
         {canManage && (
-          <Button className="h-10 px-4" onClick={() => openCreate()}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button className="h-11 md:h-9 px-4" onClick={() => openCreate()}>
+            <Plus className="h-4 w-4" />
             Novo relatório
           </Button>
         )}
@@ -384,7 +383,7 @@ export default function ReembolsosPage() {
 
       {/* Resumo: quanto o financeiro deve aos funcionários, por etapa */}
       {isPending ? (
-        <Skeleton className="h-[92px] w-full rounded-2xl" />
+        <Skeleton className="h-[92px] w-full rounded-card" />
       ) : (
         <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
           {(
@@ -433,13 +432,13 @@ export default function ReembolsosPage() {
               type="button"
               onClick={s.onClick}
               className={cn(
-                "rounded-2xl border bg-card shadow-xs px-4 py-4 text-left transition-colors hover:border-foreground/15 active:bg-muted/60 active:duration-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex flex-col items-start rounded-card border bg-card px-4 py-3 text-left transition-colors hover:border-foreground/15 active:bg-muted/60 active:duration-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 s.active && "border-primary/40 ring-1 ring-primary/40",
               )}
             >
               <p
                 className={cn(
-                  "text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
+                  "text-xs font-semibold text-muted-foreground",
                   "warn" in s && s.warn && "text-amber-700 dark:text-amber-400",
                 )}
               >
@@ -458,7 +457,7 @@ export default function ReembolsosPage() {
 
       {/* Abas */}
       <div
-        className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-full bg-muted p-1"
+        className="flex w-fit max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-control bg-muted p-1"
         role="tablist"
       >
         {(
@@ -473,14 +472,14 @@ export default function ReembolsosPage() {
             aria-selected={activeView === key}
             onClick={() => setView(key)}
             className={cn(
-              "flex h-8 shrink-0 items-center rounded-full px-3.5 text-sm font-medium transition-colors active:duration-0",
+              "flex h-8 shrink-0 items-center rounded-[calc(var(--r-control)-4px)] px-3.5 text-sm font-medium transition-colors active:duration-0",
               activeView === key
-                ? "bg-card text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm dark:bg-input/30"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
             {label}
-            <span className="ml-1.5 rounded-full bg-foreground/[0.06] px-1.5 text-[11px] text-muted-foreground tabular-nums">
+            <span className="ml-1.5 rounded-chip bg-foreground/[0.06] px-1.5 text-[11px] text-muted-foreground tabular-nums">
               {count}
             </span>
           </button>
@@ -490,7 +489,7 @@ export default function ReembolsosPage() {
       {isPending ? (
         <div className="space-y-2">
           {[...Array(5)].map((_, i) => (
-            <Skeleton key={i} className="h-12 w-full rounded-xl" />
+            <Skeleton key={i} className="h-12 w-full rounded-lg" />
           ))}
         </div>
       ) : activeView === "queue" ? (
@@ -502,7 +501,7 @@ export default function ReembolsosPage() {
                 size="sm"
                 onClick={() => setLinksOpen(true)}
               >
-                <Link2 className="mr-2 h-4 w-4" />
+                <Link2 className="h-4 w-4" />
                 Links de envio
               </Button>
             </div>
@@ -513,11 +512,11 @@ export default function ReembolsosPage() {
             <section>
               <h2 className="mb-3 flex items-center gap-2 text-base font-semibold">
                 Enviadas pelos funcionários
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
+                <span className="rounded-chip bg-muted px-2 py-0.5 text-[11px] font-medium text-muted-foreground tabular-nums">
                   {submissions.length}
                 </span>
               </h2>
-              <ul className="divide-y overflow-hidden rounded-2xl border bg-card shadow-xs">
+              <ul className="divide-y overflow-hidden rounded-card border bg-card">
                 {submissions.map((s) => (
                   <li key={s.id}>
                     <button
@@ -564,7 +563,7 @@ export default function ReembolsosPage() {
           {/* ── Fila: despesas lançadas sem relatório, por funcionário ───── */}
           {queueRows.length === 0 ? (
             submissions.length === 0 && (
-              <div className="rounded-2xl border bg-card shadow-xs px-4 py-14 text-center">
+              <div className="rounded-card border bg-card px-4 py-14 text-center">
                 <p className="font-medium">Nada a reembolsar</p>
                 <p className="mx-auto mt-1 max-w-prose text-sm text-muted-foreground">
                   Toda despesa marcada como reembolso já está em um relatório.
@@ -581,112 +580,118 @@ export default function ReembolsosPage() {
                   Lançadas, sem relatório
                 </h2>
               )}
-              <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                      <th className="px-4 py-2.5 text-left font-medium">
-                        Funcionário
-                      </th>
-                      <th className="px-4 py-2.5 text-right font-medium">
-                        Despesas
-                      </th>
-                      <th className="px-4 py-2.5 text-left font-medium">
-                        Mais antiga
-                      </th>
-                      <th className="px-4 py-2.5 text-right font-medium">
-                        Sem nota
-                      </th>
-                      <th className="px-4 py-2.5 text-right font-medium">
-                        Total
-                      </th>
-                      <th className="px-4 py-2.5" />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {queueRows.map((q) => {
-                      const days = differenceInCalendarDays(
-                        new Date(),
-                        q.oldest,
-                      );
-                      return (
-                        <tr
-                          key={q.employeeId}
-                          className="border-b last:border-b-0 hover:bg-muted/30"
-                        >
-                          <td className="px-4 py-2.5">
-                            <p className="font-medium">{q.name}</p>
-                            {q.document && (
-                              <p className="text-xs text-muted-foreground tabular-nums">
-                                {formatCpfCnpj(q.document)}
-                              </p>
-                            )}
-                          </td>
-                          <td className="px-4 py-2.5 text-right tabular-nums">
-                            {q.count}
-                          </td>
-                          <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">
-                            {format(q.oldest, "dd/MM/yyyy")}
-                            <span
+              <div className={QUADRO}>
+                <div data-slot="table-container" className="overflow-x-auto">
+                  <table className="w-full text-sm">
+                    <thead>
+                      <tr className="border-b text-xs font-semibold text-muted-foreground">
+                        <th className="px-4 py-2.5 text-left font-medium">
+                          Funcionário
+                        </th>
+                        <th className="px-4 py-2.5 text-right font-medium">
+                          Despesas
+                        </th>
+                        <th className="px-4 py-2.5 text-left font-medium">
+                          Mais antiga
+                        </th>
+                        <th className="px-4 py-2.5 text-right font-medium">
+                          Sem nota
+                        </th>
+                        <th className="px-4 py-2.5 text-right font-medium">
+                          Total
+                        </th>
+                        <th className="px-4 py-2.5" />
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {queueRows.map((q) => {
+                        const days = differenceInCalendarDays(
+                          new Date(),
+                          q.oldest,
+                        );
+                        return (
+                          <tr
+                            key={q.employeeId}
+                            className="border-b last:border-b-0 hover:bg-muted/30"
+                          >
+                            <td className="px-4 py-2.5">
+                              <span className="font-medium">{q.name}</span>
+                              {q.document && (
+                                <span className="ml-2 text-xs text-muted-foreground tabular-nums max-md:hidden">
+                                  {formatCpfCnpj(q.document)}
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-4 py-2.5 text-right tabular-nums">
+                              {q.count}
+                            </td>
+                            <td className="px-4 py-2.5 whitespace-nowrap tabular-nums">
+                              {format(q.oldest, "dd/MM/yyyy")}
+                              <span
+                                className={cn(
+                                  "ml-2 text-xs",
+                                  days > STALE_DAYS
+                                    ? "text-amber-700 dark:text-amber-400"
+                                    : "text-muted-foreground",
+                                )}
+                              >
+                                {days > 0 ? `há ${days} dias` : "hoje"}
+                              </span>
+                            </td>
+                            <td
                               className={cn(
-                                "ml-2 text-xs",
-                                days > STALE_DAYS
+                                "px-4 py-2.5 text-right tabular-nums",
+                                q.withoutNote
                                   ? "text-amber-700 dark:text-amber-400"
                                   : "text-muted-foreground",
                               )}
                             >
-                              {days > 0 ? `há ${days} dias` : "hoje"}
-                            </span>
-                          </td>
-                          <td
-                            className={cn(
-                              "px-4 py-2.5 text-right tabular-nums",
-                              q.withoutNote
-                                ? "text-amber-700 dark:text-amber-400"
-                                : "text-muted-foreground",
-                            )}
-                          >
-                            {q.withoutNote || "-"}
-                          </td>
-                          <td className="px-4 py-2.5 text-right font-financial font-semibold tabular-nums whitespace-nowrap">
-                            {formatCurrency(q.total)}
-                          </td>
-                          <td className="px-4 py-2.5 text-right">
-                            {canManage && (
-                              <Button
-                                size="sm"
-                                variant="outline"
-                                onClick={() => openCreate(q.employeeId)}
-                              >
-                                Gerar relatório
-                              </Button>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
+                              {q.withoutNote || "-"}
+                            </td>
+                            <td className="px-4 py-2.5 text-right font-financial font-semibold tabular-nums whitespace-nowrap">
+                              {formatCurrency(q.total)}
+                            </td>
+                            <td className="px-4 py-2.5 text-right">
+                              {canManage && (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openCreate(q.employeeId)}
+                                >
+                                  Gerar relatório
+                                </Button>
+                              )}
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </section>
           )}
         </div>
       ) : (
         /* ── Relatórios ─────────────────────────────────────────────────── */
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
+        <div className={TELA}>
+          <div className="flex flex-wrap items-center gap-2 [&_[data-slot=select-trigger]]:h-11! md:[&_[data-slot=select-trigger]]:h-9!">
             <div className="relative w-full sm:w-64">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Nº, nome ou CPF"
-                className="h-10 rounded-full pl-9"
+                className="h-11 md:h-9 rounded-field pl-9"
                 aria-label="Buscar relatório"
               />
             </div>
             <Select value={filterEmployee} onValueChange={setFilterEmployee}>
-              <SelectTrigger className="w-56" aria-label="Funcionário">
+              <SelectTrigger
+                className="w-56"
+                aria-label="Funcionário"
+                data-ativo={filterEmployee !== "all"}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -701,7 +706,11 @@ export default function ReembolsosPage() {
               </SelectContent>
             </Select>
             <Select value={situation} onValueChange={setSituation}>
-              <SelectTrigger className="w-56" aria-label="Situação">
+              <SelectTrigger
+                className="w-56"
+                aria-label="Situação"
+                data-ativo={situation !== "all"}
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -739,7 +748,7 @@ export default function ReembolsosPage() {
           </div>
 
           {visibleRows.length === 0 ? (
-            <div className="rounded-2xl border bg-card shadow-xs px-4 py-14 text-center">
+            <div className="rounded-card border bg-card px-4 py-14 text-center">
               <p className="font-medium">
                 {reports.length === 0
                   ? "Nenhum relatório ainda"
@@ -752,144 +761,150 @@ export default function ReembolsosPage() {
               </p>
             </div>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
-              <table className="w-full text-sm">
-                <thead>
-                  <tr className="border-b text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
-                    {canManage && (
-                      <th className="w-10 px-4 py-2.5">
-                        <Checkbox
-                          aria-label="Selecionar rascunhos"
-                          disabled={!selectableIds.length}
-                          checked={
-                            selectableIds.length > 0 &&
-                            selectableIds.every((id) => selected.has(id))
-                          }
-                          onCheckedChange={(v) =>
-                            setSelected(v ? new Set(selectableIds) : new Set())
-                          }
-                        />
+            <div className={QUADRO}>
+              <div data-slot="table-container" className="overflow-x-auto">
+                <table className="w-full text-sm">
+                  <thead>
+                    <tr className="border-b text-xs font-semibold text-muted-foreground">
+                      {canManage && (
+                        <th className="w-10 px-4 py-2.5">
+                          <Checkbox
+                            aria-label="Selecionar rascunhos"
+                            disabled={!selectableIds.length}
+                            checked={
+                              selectableIds.length > 0 &&
+                              selectableIds.every((id) => selected.has(id))
+                            }
+                            onCheckedChange={(v) =>
+                              setSelected(
+                                v ? new Set(selectableIds) : new Set(),
+                              )
+                            }
+                          />
+                        </th>
+                      )}
+                      <SortHeader
+                        label="Nº"
+                        active={sort.key === "number"}
+                        desc={sort.desc}
+                        onClick={() => toggleSort("number")}
+                      />
+                      <th className="px-4 py-2.5 text-left font-medium">
+                        Funcionário
                       </th>
-                    )}
-                    <SortHeader
-                      label="Nº"
-                      active={sort.key === "number"}
-                      desc={sort.desc}
-                      onClick={() => toggleSort("number")}
-                    />
-                    <th className="px-4 py-2.5 text-left font-medium">
-                      Funcionário
-                    </th>
-                    <SortHeader
-                      label="Período"
-                      active={sort.key === "period"}
-                      desc={sort.desc}
-                      onClick={() => toggleSort("period")}
-                      className="hidden sm:table-cell"
-                    />
-                    <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell">
-                      Itens
-                    </th>
-                    <SortHeader
-                      label="Total"
-                      active={sort.key === "total"}
-                      desc={sort.desc}
-                      onClick={() => toggleSort("total")}
-                      align="right"
-                    />
-                    <th className="px-4 py-2.5 text-left font-medium">
-                      Situação
-                    </th>
-                    <th className="hidden px-4 py-2.5 text-left font-medium lg:table-cell">
-                      Pagamento
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {visibleRows.map((row) => {
-                    const r = row.report;
-                    const isDraft = row.status === "draft";
-                    return (
-                      <tr
-                        key={r.id}
-                        onClick={() => setDetailsId(r.id)}
-                        className={cn(
-                          "cursor-pointer border-b last:border-b-0 hover:bg-muted/30",
-                          detailsId === r.id && "bg-muted/50",
-                        )}
-                      >
-                        {canManage && (
-                          <td
-                            className="px-4 py-2.5"
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {isDraft && (
-                              <Checkbox
-                                aria-label={`Selecionar ${r.rdNumber}`}
-                                checked={selected.has(r.id)}
-                                onCheckedChange={(v) =>
-                                  setSelected((prev) => {
-                                    const next = new Set(prev);
-                                    if (v) next.add(r.id);
-                                    else next.delete(r.id);
-                                    return next;
-                                  })
-                                }
-                              />
+                      <SortHeader
+                        label="Período"
+                        active={sort.key === "period"}
+                        desc={sort.desc}
+                        onClick={() => toggleSort("period")}
+                        className="hidden sm:table-cell"
+                      />
+                      <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell">
+                        Itens
+                      </th>
+                      <SortHeader
+                        label="Total"
+                        active={sort.key === "total"}
+                        desc={sort.desc}
+                        onClick={() => toggleSort("total")}
+                        align="right"
+                      />
+                      <th className="px-4 py-2.5 text-left font-medium">
+                        Situação
+                      </th>
+                      <th className="hidden px-4 py-2.5 text-left font-medium lg:table-cell">
+                        Pagamento
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {visibleRows.map((row) => {
+                      const r = row.report;
+                      const isDraft = row.status === "draft";
+                      return (
+                        <tr
+                          key={r.id}
+                          onClick={() => setDetailsId(r.id)}
+                          className={cn(
+                            "cursor-pointer border-b last:border-b-0 hover:bg-muted/30",
+                            detailsId === r.id && "bg-muted/50",
+                          )}
+                        >
+                          {canManage && (
+                            <td
+                              className="px-4 py-2.5"
+                              onClick={(e) => e.stopPropagation()}
+                            >
+                              {isDraft && (
+                                <Checkbox
+                                  aria-label={`Selecionar ${r.rdNumber}`}
+                                  checked={selected.has(r.id)}
+                                  onCheckedChange={(v) =>
+                                    setSelected((prev) => {
+                                      const next = new Set(prev);
+                                      if (v) next.add(r.id);
+                                      else next.delete(r.id);
+                                      return next;
+                                    })
+                                  }
+                                />
+                              )}
+                            </td>
+                          )}
+                          <td className="px-4 py-2.5 font-semibold tabular-nums whitespace-nowrap">
+                            {r.rdNumber}
+                          </td>
+                          <td className="px-4 py-2.5">
+                            <span className="font-medium">
+                              {r.employeeName}
+                            </span>
+                            {r.employeeDocument && (
+                              <span className="ml-2 text-xs text-muted-foreground tabular-nums max-md:hidden">
+                                {formatCpfCnpj(r.employeeDocument)}
+                              </span>
                             )}
                           </td>
-                        )}
-                        <td className="px-4 py-2.5 font-mono text-xs font-semibold whitespace-nowrap">
-                          {r.rdNumber}
-                        </td>
-                        <td className="px-4 py-2.5">
-                          <p className="font-medium">{r.employeeName}</p>
-                          {r.employeeDocument && (
-                            <p className="text-xs text-muted-foreground tabular-nums">
-                              {formatCpfCnpj(r.employeeDocument)}
-                            </p>
-                          )}
-                        </td>
-                        <td className="hidden px-4 py-2.5 whitespace-nowrap sm:table-cell">
-                          {formatPeriod(r.periodStart, r.periodEnd)}
-                        </td>
-                        <td className="hidden px-4 py-2.5 text-right text-muted-foreground tabular-nums md:table-cell">
-                          {r.transactionIds.length}
-                        </td>
-                        <td className="px-4 py-2.5 text-right font-financial font-semibold tabular-nums whitespace-nowrap">
-                          {formatCurrency(row.total)}
-                        </td>
-                        <td className="px-4 py-2.5 whitespace-nowrap">
-                          <ApprovalBadge report={r} />
-                          <span
-                            className={cn(
-                              "ml-2 text-xs",
-                              row.stale
-                                ? "text-amber-700 dark:text-amber-400"
-                                : "text-muted-foreground",
-                            )}
-                            title={
-                              since(r)
-                                ? format(since(r)!, "dd/MM/yyyy")
-                                : undefined
-                            }
-                          >
-                            {row.age > 0 ? `há ${row.age} dias` : "hoje"}
-                          </span>
-                        </td>
-                        <td className="hidden px-4 py-2.5 whitespace-nowrap lg:table-cell">
-                          <PaymentLabel payment={row.payment} />
-                          {row.status === "approved" && row.unpaid > 0 && (
-                            <span className="ml-2 text-xs text-muted-foreground tabular-nums">
-                              falta {formatCurrency(row.unpaid)}
+                          <td className="hidden px-4 py-2.5 whitespace-nowrap sm:table-cell">
+                            {formatPeriod(r.periodStart, r.periodEnd)}
+                          </td>
+                          <td className="hidden px-4 py-2.5 text-right text-muted-foreground tabular-nums md:table-cell">
+                            {r.transactionIds.length}
+                          </td>
+                          <td className="px-4 py-2.5 text-right font-financial font-semibold tabular-nums whitespace-nowrap">
+                            {formatCurrency(row.total)}
+                          </td>
+                          <td className="px-4 py-2.5 whitespace-nowrap">
+                            <ApprovalBadge report={r} />
+                            <span
+                              className={cn(
+                                "ml-2 text-xs",
+                                row.stale
+                                  ? "text-amber-700 dark:text-amber-400"
+                                  : "text-muted-foreground",
+                              )}
+                              title={
+                                since(r)
+                                  ? format(since(r)!, "dd/MM/yyyy")
+                                  : undefined
+                              }
+                            >
+                              {row.age > 0 ? `há ${row.age} dias` : "hoje"}
                             </span>
-                          )}
-                        </td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+                          </td>
+                          <td className="hidden px-4 py-2.5 whitespace-nowrap lg:table-cell">
+                            <PaymentLabel payment={row.payment} />
+                            {row.status === "approved" && row.unpaid > 0 && (
+                              <span className="ml-2 text-xs text-muted-foreground tabular-nums">
+                                falta {formatCurrency(row.unpaid)}
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>
@@ -971,7 +986,7 @@ function SortHeader({
   const Icon = desc ? ArrowDown : ArrowUp;
   return (
     <th
-      className={cn("px-4 py-2.5 font-medium", className)}
+      className={cn("px-4 py-2.5 text-left font-medium", className)}
       aria-sort={active ? (desc ? "descending" : "ascending") : undefined}
     >
       <button

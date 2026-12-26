@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Titulo } from "@/components/ui/tela";
 import {
   getLegalDocument,
   saveLegalDocument,
@@ -125,10 +126,8 @@ export default function LegalDocumentsSettingsPage() {
         className="flex items-center gap-3 animate-in fade-in slide-in-from-bottom-2 duration-300"
         style={{ animationFillMode: "both" }}
       >
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Documentos Legais
-          </h1>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Documentos Legais</Titulo>
           <p className="text-sm text-muted-foreground">
             Edite os Termos de Uso e Política de Privacidade da plataforma.
           </p>
@@ -172,14 +171,14 @@ export default function LegalDocumentsSettingsPage() {
                   </div>
 
                   {/* View mode toggle */}
-                  <div className="flex shrink-0 items-center gap-1 rounded-full bg-muted p-1">
+                  <div className="flex shrink-0 items-center gap-1 rounded-control bg-muted p-1">
                     <Button
                       variant="ghost"
                       size="sm"
                       className={cn(
-                        "h-7 gap-1.5 rounded-full px-3 text-xs text-muted-foreground transition-all",
+                        "h-7 gap-1.5 rounded-[calc(var(--r-control)-4px)] px-3 text-xs text-muted-foreground transition-all",
                         viewMode === "edit" &&
-                          "bg-card text-foreground shadow-sm hover:bg-card",
+                          "bg-card text-foreground shadow-sm hover:bg-card dark:bg-input/30",
                       )}
                       onClick={() => setViewMode("edit")}
                     >
@@ -190,9 +189,9 @@ export default function LegalDocumentsSettingsPage() {
                       variant="ghost"
                       size="sm"
                       className={cn(
-                        "h-7 gap-1.5 rounded-full px-3 text-xs text-muted-foreground transition-all",
+                        "h-7 gap-1.5 rounded-[calc(var(--r-control)-4px)] px-3 text-xs text-muted-foreground transition-all",
                         viewMode === "preview" &&
-                          "bg-card text-foreground shadow-sm hover:bg-card",
+                          "bg-card text-foreground shadow-sm hover:bg-card dark:bg-input/30",
                       )}
                       onClick={() => setViewMode("preview")}
                     >
@@ -211,7 +210,7 @@ export default function LegalDocumentsSettingsPage() {
                 ) : viewMode === "edit" ? (
                   <div className="space-y-2">
                     {/* Markdown toolbar */}
-                    <div className="flex flex-wrap items-center gap-0.5 rounded-xl border bg-muted/40 px-1 py-1">
+                    <div className="flex flex-wrap items-center gap-0.5 rounded-lg border bg-muted/40 px-1 py-1">
                       <Button
                         variant="ghost"
                         size="sm"
@@ -299,7 +298,7 @@ export default function LegalDocumentsSettingsPage() {
                   </div>
                 ) : (
                   /* Preview pane */
-                  <div className="min-h-[500px] rounded-xl border bg-card px-6 py-5">
+                  <div className="min-h-[500px] rounded-lg border bg-card px-6 py-5">
                     {content.trim() ? (
                       <div className="prose prose-sm dark:prose-invert max-w-none">
                         {content.split("\n").map((line, i) => {
@@ -384,9 +383,9 @@ export default function LegalDocumentsSettingsPage() {
                     size="sm"
                   >
                     {saving ? (
-                      <Loader2 className="mr-2 h-3.5 w-3.5 animate-spin" />
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
                     ) : (
-                      <Save className="mr-2 h-3.5 w-3.5" />
+                      <Save className="h-3.5 w-3.5" />
                     )}
                     Salvar Alterações
                   </Button>

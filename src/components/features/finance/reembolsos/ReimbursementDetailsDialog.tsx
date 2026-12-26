@@ -502,7 +502,7 @@ export function ReimbursementDetailsDialog({
                     onClick={() => setSendOpen(true)}
                     disabled={!!busy || !items.length}
                   >
-                    <Send className="mr-2 h-4 w-4" />
+                    <Send className="h-4 w-4" />
                     Enviar para aprovação
                   </Button>
                 )}
@@ -552,16 +552,16 @@ export function ReimbursementDetailsDialog({
                     loading={busy === "recall"}
                     disabled={!!busy}
                   >
-                    <Undo2 className="mr-2 h-4 w-4" />
+                    <Undo2 className="h-4 w-4" />
                     Recolher envio
                   </Button>
                 )}
 
                 <Button variant="outline" onClick={handlePdf} disabled={!!busy}>
                   {busy === "pdf" ? (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                   ) : (
-                    <FileText className="mr-2 h-4 w-4" />
+                    <FileText className="h-4 w-4" />
                   )}
                   PDF
                 </Button>
@@ -587,7 +587,7 @@ export function ReimbursementDetailsDialog({
           {previewDoc && (
             <aside
               aria-label={`Nota: ${previewDoc.name}`}
-              className="absolute inset-0 z-10 flex flex-col bg-background shadow-xl duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8 lg:left-auto lg:right-full lg:w-[min(56rem,calc(100vw-100%-1.5rem))] lg:border-l"
+              className="absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8 lg:left-auto lg:right-full lg:w-[min(56rem,calc(100vw-100%-1.5rem))] lg:border-l"
             >
               <div className="flex shrink-0 items-center gap-1 border-b px-3 py-2">
                 <Button

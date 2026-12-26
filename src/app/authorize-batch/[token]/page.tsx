@@ -188,7 +188,9 @@ export default function BatchAuthorizationPage() {
             {view.icon}
           </div>
           <div role="status" className="space-y-2">
-            <h1 className="text-xl font-semibold text-balance">{view.title}</h1>
+            <h1 className="font-heading text-xl font-semibold tracking-[-0.03em] text-balance">
+              {view.title}
+            </h1>
             <p className="text-pretty text-muted-foreground">{view.body}</p>
           </div>
           {status.kind === "expired" && (
@@ -226,7 +228,7 @@ export default function BatchAuthorizationPage() {
         {batch.companyName && (
           <p className="text-sm text-muted-foreground">{batch.companyName}</p>
         )}
-        <h1 className="text-2xl font-semibold text-balance">
+        <h1 className="font-heading text-2xl font-semibold tracking-[-0.035em] text-balance">
           Autorize o pagamento de{" "}
           <span className="whitespace-nowrap font-financial">{total}</span>
         </h1>

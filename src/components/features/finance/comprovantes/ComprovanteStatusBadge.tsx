@@ -1,24 +1,23 @@
-import { Badge } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/tela";
 import { ComprovanteMatchStatus } from "@/lib/types";
-import { cn } from "@/lib/utils";
 
-// Mesmo vocabulário das contas: ponto colorido no chip cinza; fundo só no
-// que pede ação de volta.
+// Mesmo vocabulário das contas; o que pede ação fica mais tingido.
 const CONFIG: Record<
   ComprovanteMatchStatus,
-  { label: string; dot?: string; className?: string }
+  { label: string; dot?: string; asks?: boolean }
 > = {
   matched: { label: "Associado", dot: "bg-emerald-500" },
   pending_review: { label: "Pendente", dot: "bg-amber-500" },
   unmatched: {
     label: "Sem Associação",
-    className: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
+    dot: "bg-red-500",
+    asks: true,
   },
   rejected_match: { label: "Rejeitado", dot: "bg-muted-foreground" },
   needs_manual: {
     label: "Revisar manualmente",
-    className:
-      "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300",
+    dot: "bg-amber-500",
+    asks: true,
   },
 };
 
@@ -29,9 +28,8 @@ export function ComprovanteStatusBadge({
 }) {
   const cfg = CONFIG[status];
   return (
-    <Badge variant="secondary" className={cn("gap-1.5", cfg.className)}>
-      {cfg.dot && <span className={cn("size-1.5 rounded-full", cfg.dot)} />}
+    <Chip ponto={cfg.dot} pede={cfg.asks}>
       {cfg.label}
-    </Badge>
+    </Chip>
   );
 }

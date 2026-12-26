@@ -180,7 +180,7 @@ function CodeStep({
               onClick={onSend}
               disabled={sending}
             >
-              {sending && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {sending && <Loader2 className="h-4 w-4 animate-spin" />}
               Tentar de novo
             </Button>
           </>
@@ -710,7 +710,9 @@ export default function BatchApprovalPage() {
       <div className="flex items-center justify-center min-h-screen bg-muted/40 p-4">
         <div className="w-full max-w-md text-center space-y-3" role="status">
           <div className="flex justify-center">{view.icon}</div>
-          <h1 className="text-lg font-semibold">{view.title}</h1>
+          <h1 className="font-heading text-lg font-semibold tracking-[-0.03em]">
+            {view.title}
+          </h1>
           <p className="text-sm text-muted-foreground">{view.body}</p>
           <Button
             variant="outline"
@@ -768,7 +770,7 @@ export default function BatchApprovalPage() {
             {batch?.companyName ?? "Financeiro"} · Aprovação de lote de
             pagamentos
           </p>
-          <h1 className="text-lg sm:text-xl font-semibold mt-0.5">
+          <h1 className="mt-0.5 font-heading text-lg font-semibold tracking-[-0.03em] sm:text-xl">
             {batch?.name}
           </h1>
           <p className="text-sm text-muted-foreground mt-1">
@@ -837,7 +839,7 @@ export default function BatchApprovalPage() {
                     type="button"
                     aria-pressed={showOnlyAlerts}
                     onClick={() => setOnlyAlerts((v) => !v)}
-                    className="block text-xs font-normal text-foreground underline underline-offset-2 hover:text-primary focus-visible:outline-2 focus-visible:outline-ring rounded-sm"
+                    className="block text-xs font-normal text-foreground underline underline-offset-2 hover:text-link focus-visible:outline-2 focus-visible:outline-ring rounded-sm"
                   >
                     {showOnlyAlerts ? "Mostrar todas" : "Mostrar só estas"}
                   </button>
@@ -1044,7 +1046,7 @@ export default function BatchApprovalPage() {
                                       setPreview(a);
                                     }
                                   }}
-                                  className="inline-flex items-center gap-1 rounded-sm text-xs text-primary underline decoration-primary/40 underline-offset-2 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
+                                  className="inline-flex items-center gap-1 rounded-sm text-xs text-link underline decoration-primary/40 underline-offset-2 hover:decoration-primary focus-visible:outline-2 focus-visible:outline-ring"
                                 >
                                   <Paperclip
                                     className="h-3 w-3 shrink-0"
@@ -1109,7 +1111,7 @@ export default function BatchApprovalPage() {
                             className="h-9 md:h-8"
                             onClick={() => undoDecision(t.id)}
                           >
-                            <Undo2 className="mr-1.5 h-3.5 w-3.5" />
+                            <Undo2 className="h-3.5 w-3.5" />
                             Desfazer
                           </Button>
                         ) : (
@@ -1269,7 +1271,7 @@ export default function BatchApprovalPage() {
             onClick={() => openDecision(setShowReturnDialog)}
             disabled={isSubmitting}
           >
-            <Undo2 className="mr-2 h-4 w-4" />
+            <Undo2 className="h-4 w-4" />
             Devolver ao gestor
           </Button>
           <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4">
@@ -1303,9 +1305,7 @@ export default function BatchApprovalPage() {
               disabled={approveDisabled}
               className="bg-emerald-700 text-white hover:bg-emerald-800"
             >
-              {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               {approvingCount === 0
                 ? "Todas rejeitadas: devolva ao gestor"
                 : `Aprovar ${plural(approvingCount, "transação", "transações")} · ${formatCurrency(totalAmount)}`}
@@ -1362,9 +1362,7 @@ export default function BatchApprovalPage() {
               disabled={isSubmitting || code.length !== 6}
               className="bg-emerald-700 text-white hover:bg-emerald-800"
             >
-              {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Aprovar
             </Button>
           </AlertDialogFooter>
@@ -1410,9 +1408,7 @@ export default function BatchApprovalPage() {
                 isSubmitting || !returnReason.trim() || code.length !== 6
               }
             >
-              {isSubmitting && (
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              )}
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
               Devolver
             </Button>
           </AlertDialogFooter>

@@ -26,6 +26,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Titulo } from "@/components/ui/tela";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -38,7 +39,11 @@ import { comprovanteService } from "@/lib/services/comprovanteService";
 import { MatchAccuracy } from "@/components/features/finance/MatchAccuracy";
 import { normalizePixKey } from "@/lib/matching/brazilian";
 import { normalize } from "@/lib/matching/text";
-import { cleanDocument, formatCnpj, validateCnpj } from "@/lib/validations/cnpj";
+import {
+  cleanDocument,
+  formatCnpj,
+  validateCnpj,
+} from "@/lib/validations/cnpj";
 import { Entity, Transaction } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { txCandidatesKey } from "@/components/features/finance/comprovantes/MatchReviewPanel";
@@ -109,9 +114,7 @@ export default function ComprovanteRulesPage() {
           <ArrowLeft className="h-3.5 w-3.5" />
           Comprovantes
         </Link>
-        <h1 className="mt-1 text-2xl font-bold md:mt-0 tracking-tight md:text-[2rem] md:leading-tight">
-          Regras de comprovantes
-        </h1>
+        <Titulo>Regras de comprovantes</Titulo>
       </div>
 
       {companyId && actor && (
@@ -443,7 +446,7 @@ function LearnedSection({
         </p>
       </div>
 
-      <div className="overflow-hidden rounded-2xl border bg-card shadow-xs">
+      <div className="overflow-hidden rounded-card border bg-card">
         <div className="flex flex-wrap items-center gap-3 border-b px-4 py-3">
           <div className="relative min-w-0 flex-1 md:max-w-sm">
             <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -544,7 +547,7 @@ function LearnedSection({
                           (e.receiptAliases?.[kind] ?? []).map((value) => (
                             <span
                               key={`${kind}:${value}`}
-                              className="inline-flex max-w-full items-center gap-1.5 rounded-full bg-muted py-0.5 pl-2.5 pr-0.5 text-xs"
+                              className="inline-flex max-w-full items-center gap-1.5 rounded-chip bg-muted py-0.5 pl-2.5 pr-0.5 text-xs"
                             >
                               <span className="text-muted-foreground">
                                 {KIND_LABEL[kind]}

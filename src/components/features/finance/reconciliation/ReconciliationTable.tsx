@@ -124,10 +124,7 @@ export function StatusBadge({ status }: { status: BankTransaction["status"] }) {
   switch (status) {
     case "matched":
       return (
-        <Badge
-          variant="secondary"
-          className="gap-1"
-        >
+        <Badge variant="secondary" className="gap-1">
           <CheckCircle2 className="h-3 w-3 text-emerald-600 dark:text-emerald-400" />
           Conciliado
         </Badge>
@@ -358,7 +355,7 @@ export function RowActions({
         role="status"
         className="inline-flex h-8 items-center gap-1.5 whitespace-nowrap text-xs text-muted-foreground"
       >
-        <Loader2 className="h-3.5 w-3.5 animate-spin text-primary" />
+        <Loader2 className="h-3.5 w-3.5 animate-spin text-link" />
         {progress.stage}
       </span>
     );
@@ -587,10 +584,7 @@ function DayHeaderRow({
     currency(amount).value === balance.computed;
   return (
     <TableRow className="hover:bg-transparent">
-      <TableCell
-        colSpan={cols}
-        className="py-3 text-xs text-muted-foreground"
-      >
+      <TableCell colSpan={cols} className="py-3 text-xs text-muted-foreground">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
           {group.total > 0 ? (
             <button

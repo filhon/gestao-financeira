@@ -45,6 +45,7 @@ import {
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
+import { Titulo } from "@/components/ui/tela";
 import { cn } from "@/lib/utils";
 import {
   Plus,
@@ -115,7 +116,8 @@ const PERMISSION_DESCRIPTIONS: Record<keyof ApiKeyPermissions, string> = {
   budgets: "Orçamentos e limites",
   costCenters: "Centros de custo",
   financialSummary: "Relatórios e resumos consolidados",
-  payables: "Cria contas em rascunho, cadastra o fornecedor e lê o plano de contas",
+  payables:
+    "Cria contas em rascunho, cadastra o fornecedor e lê o plano de contas",
 };
 
 const VALIDITY_OPTIONS = [
@@ -190,7 +192,7 @@ function PermissionToggle({
     <label
       htmlFor={`perm-${permKey}`}
       className={cn(
-        "flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 transition-colors duration-150",
+        "flex cursor-pointer items-center gap-3 rounded-lg border px-3 py-2 transition-colors duration-150",
         checked
           ? "border-primary/40 bg-primary/5"
           : "border-border hover:bg-muted/50",
@@ -475,22 +477,24 @@ export default function ApiKeysPage() {
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-wrap items-start md:items-center justify-between gap-2">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Chaves de API
-          </h1>
-          <p className="text-muted-foreground text-sm mt-1">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Chaves de API</Titulo>
+          <p className="text-sm text-muted-foreground">
             Acesso somente leitura aos dados da empresa para sistemas externos.
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" className="h-10 px-4" disabled={docsBusy}>
+              <Button
+                variant="outline"
+                className="h-11 md:h-9 px-4"
+                disabled={docsBusy}
+              >
                 {docsBusy ? (
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download className="h-4 w-4" />
                 )}
                 Documentação
               </Button>
@@ -506,8 +510,11 @@ export default function ApiKeysPage() {
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-          <Button className="h-10 px-4" onClick={() => setShowCreateDialog(true)}>
-            <Plus className="mr-2 h-4 w-4" />
+          <Button
+            className="h-11 md:h-9 px-4"
+            onClick={() => setShowCreateDialog(true)}
+          >
+            <Plus className="h-4 w-4" />
             Nova chave
           </Button>
         </div>
@@ -519,7 +526,7 @@ export default function ApiKeysPage() {
       ) : loadError ? (
         <div
           role="alert"
-          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-destructive/40 bg-destructive/5 px-4 py-3"
         >
           <p className="text-sm">
             Não foi possível carregar as chaves. Elas podem existir; não crie
@@ -546,7 +553,7 @@ export default function ApiKeysPage() {
               Nenhuma chave ativa.
             </p>
           ) : (
-            <div className="rounded-2xl border bg-card shadow-xs">
+            <div className="rounded-card border bg-card">
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -606,7 +613,7 @@ export default function ApiKeysPage() {
                             className="text-destructive hover:text-destructive"
                             onClick={() => setRevokeTarget(key)}
                           >
-                            <ShieldOff className="h-4 w-4 mr-1" />
+                            <ShieldOff className="h-4 w-4" />
                             Revogar
                           </Button>
                         </TableCell>
@@ -636,7 +643,7 @@ export default function ApiKeysPage() {
                 Revogadas ({revokedKeys.length})
               </button>
               {showRevoked && (
-                <div className="mt-2 rounded-2xl border bg-card shadow-xs">
+                <div className="mt-2 rounded-card border bg-card">
                   <Table>
                     <TableHeader>
                       <TableRow>
@@ -781,7 +788,7 @@ export default function ApiKeysPage() {
               Cancelar
             </Button>
             <Button onClick={handleCreate} disabled={isCreating || !canCreate}>
-              {isCreating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isCreating && <Loader2 className="h-4 w-4 animate-spin" />}
               Criar chave
             </Button>
           </ResponsiveModalFooter>
@@ -870,11 +877,11 @@ export default function ApiKeysPage() {
               </div>
 
               <Button variant="outline" className="w-full" onClick={copyAll}>
-                <Copy className="mr-2 h-4 w-4" />
+                <Copy className="h-4 w-4" />
                 Copiar as duas para o .env
               </Button>
 
-              <div className="space-y-1 rounded-xl border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
+              <div className="space-y-1 rounded-lg border bg-muted/30 px-3 py-2 text-xs text-muted-foreground">
                 <p>
                   Cada requisição leva os headers{" "}
                   <code className="text-foreground">x-api-key</code>,{" "}

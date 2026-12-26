@@ -88,7 +88,7 @@ export function AskSection({
               type="button"
               disabled={ask.isPending || !companyId}
               onClick={() => ask.mutate(s)}
-              className="rounded-full border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
+              className="rounded-chip border px-3 py-1 text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
             >
               {s}
             </button>
@@ -105,18 +105,19 @@ export function AskSection({
           maxLength={MAX}
           onChange={(e) => setQuestion(e.target.value)}
           placeholder="Ex.: quanto da receita veio da mantenedora?"
-          className="h-10 rounded-full px-4 text-sm"
+          className="h-11 md:h-9 rounded-field px-4 text-sm"
           autoComplete="off"
         />
         <Button
           type="submit"
-          className="h-10 shrink-0 px-4"
+          variant="gradient"
+          className="h-11 md:h-9 shrink-0 px-4"
           disabled={!question.trim() || ask.isPending || !companyId}
         >
           {ask.isPending ? (
-            <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
+            <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
           ) : (
-            <CornerDownLeft className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+            <CornerDownLeft className="h-3.5 w-3.5" aria-hidden />
           )}
           Perguntar
         </Button>

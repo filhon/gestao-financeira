@@ -64,16 +64,15 @@ Uma plataforma completa de gestão financeira desenvolvida com **Next.js 16**, *
 
 ## 🎨 Padrão visual
 
-Mesmo padrão dos apps da suíte Hebron (README do `hebron-suite`, "Padrões de interface"): o vídeo de referência com as fontes da Hebron (Parkinsans nos títulos, Titillium no texto, IBM Plex nos valores) e o azul `#202C85` no lugar do preto como única cor de destaque; laranja, âmbar e vermelho só para o que é urgente ou pede ação. Em tela nova:
+O "Visual 2" da suíte: o design system do ClickUp com as cores e as fontes da Hebron ASEEC (Parkinsans nos títulos, Titillium no resto, valores inclusive). A receita completa está no README do `hebron-suite`, "Visual 2", e vale aqui. Este repositório tem cópia própria dos tokens (`src/app/globals.css`, classe `.ds-v2` no `<html>`), dos componentes (`src/components/ui`) e da moldura (`src/components/layout`): mudança lá precisa ser trazida para cá. Em tela nova:
 
-- o cinza fica só na moldura (`bg-canvas`, em `src/app/globals.css`); `--background` segue branco porque diálogos, painéis e cabeçalhos fixos o usam;
-- título `text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight`, com a pílula de localização (`Breadcrumbs`) acima;
-- blocos de conteúdo em cartão `rounded-2xl border bg-card shadow-xs`, caixas internas `rounded-xl`;
-- rótulo de seção e cabeçalho de tabela `text-[11px] font-medium uppercase tracking-wider text-muted-foreground` (o `TableHead` base já vem assim), sem fundo cinza no `thead` nem em linha de grupo;
-- ações do topo, busca e selects de filtro em pílula de altura 10 (`h-10 px-4`; busca `h-10 rounded-full pl-9`; selects pelo invólucro `[&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full`);
-- abas e alternâncias como controle segmentado (`rounded-full bg-muted p-1`, ativo `bg-card shadow-sm`; `TabsList` base ou `Segmented`), contadores em pílula `bg-foreground/[0.06]`;
-- situação e papel em chip neutro `bg-muted` com ponto colorido `size-1.5`; só o que pede ação (rejeitado, devolvido, aguardando, sem saldo) fica com fundo tingido;
-- rodapé fixo de lista acompanha o padding do `main` (`-bottom-4 md:-bottom-8`).
+- título com `<Titulo>` e o resumo na mesma linha de base; as peças prontas estão em `src/components/ui/tela.tsx` (`Titulo`, `Bloco`, `Campo`, `Chip`, `LINK`, `FOCO`, `ROTULO`);
+- tela de lista: `className={TELA}` e `data-larga` na raiz, filtros fora do cartão, tabela dentro de `QUADRO` (cabeçalho fixo, linha de 40px em uma linha de texto, só a tabela rola), linha que abre grupo com `GRUPO`. A `<table>` crua vai dentro de um `div data-slot="table-container"`. Tela larga em que a página inteira rola: `data-larga="rola"`;
+- filtro ativo leva `data-ativo={condição}` no `SelectTrigger` e fica tingido;
+- raios por papel (`rounded-chip`, `rounded-control`, `rounded-field`, `rounded-card`), cartão só com borda, sombra só no que flutua (`shadow-float`, `shadow-dialog`); nada de pílula;
+- rótulo e cabeçalho de tabela em `text-xs font-semibold text-muted-foreground`, sem maiúsculas;
+- situação com `Chip`; azul como texto é `text-link`; `variant="gradient"` só para o que a IA faz;
+- valores com `font-financial` (algarismos de largura fixa).
 
 ## 🏁 Como Iniciar
 

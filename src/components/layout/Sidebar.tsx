@@ -67,7 +67,7 @@ function writePref(key: string, value: unknown) {
 
 const BADGE_TONE: Record<NavBadge, string> = {
   overdue: "bg-destructive/10 text-destructive",
-  queue: "bg-primary/10 text-primary",
+  queue: "bg-primary/10 text-link",
   comprovantes: "bg-foreground/[0.06] text-muted-foreground",
   feedbacks: "bg-foreground/[0.06] text-muted-foreground",
 };
@@ -81,10 +81,11 @@ const DOT_TONE: Record<NavBadge, string> = {
 };
 const DOT_ORDER: NavBadge[] = ["overdue", "queue", "comprovantes", "feedbacks"];
 
-const ACTIVE = "bg-sidebar-accent text-foreground [&>svg]:text-primary";
+const ACTIVE =
+  "bg-sidebar-accent text-sidebar-accent-foreground [&>svg]:text-link";
 // `active:` antecipa o item selecionado já ao pressionar, sem esperar a transição.
 const IDLE =
-  "text-foreground/80 [&>svg]:text-muted-foreground hover:bg-sidebar-accent/70 hover:text-foreground active:bg-sidebar-accent active:text-foreground active:duration-0";
+  "text-foreground/80 [&>svg]:text-muted-foreground hover:bg-foreground/5 hover:text-foreground active:bg-sidebar-accent active:text-sidebar-accent-foreground active:duration-0";
 
 const BADGE_LABEL: Record<NavBadge, string> = {
   overdue: "vencidas",
@@ -98,7 +99,7 @@ function Dot({ tone, inline }: { tone: string; inline?: boolean }) {
   return (
     <span
       className={cn(
-        "h-2 w-2 rounded-full ring-2 ring-card",
+        "h-2 w-2 rounded-full ring-2 ring-sidebar",
         tone,
         !inline && "absolute right-1 top-1",
       )}
@@ -262,7 +263,7 @@ export function Sidebar() {
             <span
               aria-label={`${count} ${BADGE_LABEL[item.badge!]}`}
               className={cn(
-                "rounded-full px-2 py-0.5 text-[11px] font-medium leading-none tabular-nums transition-opacity",
+                "rounded-chip px-1.5 py-0.5 text-[11px] font-medium leading-none tabular-nums transition-opacity",
                 opts.pinnable && "group-hover/item:opacity-0",
                 BADGE_TONE[item.badge!],
               )}
@@ -301,7 +302,7 @@ export function Sidebar() {
             aria-current={item.href === current ? "page" : undefined}
             className={cn(item.href === current && "bg-muted font-medium")}
           >
-            <item.icon className="mr-2 h-3.5 w-3.5" />
+            <item.icon className="h-3.5 w-3.5" />
             <span className="flex-1">{item.title}</span>
             {!!count && (
               <span
@@ -315,7 +316,7 @@ export function Sidebar() {
               </span>
             )}
             {item.shortcut && (
-              <kbd className="ml-2 font-sans text-xs text-muted-foreground">
+              <kbd className="font-sans text-xs text-muted-foreground">
                 g {item.shortcut}
               </kbd>
             )}
@@ -363,14 +364,14 @@ export function Sidebar() {
   return (
     <div
       className={cn(
-        "hidden md:flex h-full flex-col border-r bg-sidebar transition-[width] duration-200 ease-out",
+        "hidden md:flex h-full shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 ease-out",
         collapsed ? "w-14" : "w-64",
       )}
     >
       {/* Marca + recolher */}
       <div
         className={cn(
-          "flex h-16 items-center",
+          "flex h-14 items-center",
           collapsed ? "justify-center" : "gap-3 pl-5 pr-3",
         )}
       >
@@ -393,7 +394,7 @@ export function Sidebar() {
           onClick={toggleCollapsed}
           aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
           title={`${collapsed ? "Expandir" : "Recolher"} menu ( \\ )`}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
+          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground active:bg-sidebar-accent active:duration-0"
         >
           {collapsed ? (
             <PanelLeftOpen className="h-4 w-4" />
@@ -407,7 +408,7 @@ export function Sidebar() {
       <div
         className={cn(
           "pb-3",
-          collapsed ? "flex justify-center" : "mx-4 border-b pb-4",
+          collapsed ? "flex justify-center" : "mx-3 border-b",
         )}
       >
         <CompanySwitcher compact={collapsed} />
@@ -437,7 +438,7 @@ export function Sidebar() {
           <>
             {pinned.length > 0 && (
               <div className="mb-3">
-                <p className="px-3 pb-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+                <p className="px-3 pb-1 text-xs font-semibold text-muted-foreground">
                   Fixados
                 </p>
                 <div className="space-y-0.5">
@@ -461,7 +462,7 @@ export function Sidebar() {
                       <button
                         type="button"
                         className={cn(
-                          "group/sec flex w-full items-center gap-2 rounded-md px-3 py-1 text-[11px] font-medium uppercase tracking-wider transition-colors active:opacity-60 active:duration-0",
+                          "group/sec flex w-full items-center gap-2 rounded-md px-3 py-1 text-xs font-semibold transition-colors active:opacity-60 active:duration-0",
                           activeGroup === e.title
                             ? "text-foreground/70"
                             : "text-muted-foreground hover:text-foreground",
@@ -480,7 +481,8 @@ export function Sidebar() {
                         <ChevronRight
                           className={cn(
                             "h-3 w-3 transition-[transform,opacity] duration-200",
-                            isOpen && "rotate-90 opacity-0 group-hover/sec:opacity-100",
+                            isOpen &&
+                              "rotate-90 opacity-0 group-hover/sec:opacity-100",
                           )}
                         />
                       </button>
@@ -554,9 +556,7 @@ export function Sidebar() {
               className={cn(
                 footerButton,
                 IDLE,
-                collapsed
-                  ? "h-9 w-9 justify-center"
-                  : "w-full gap-3 px-3 py-2",
+                collapsed ? "h-9 w-9 justify-center" : "w-full gap-3 px-3 py-2",
               )}
             >
               <Megaphone className="h-4 w-4 shrink-0" />
@@ -572,7 +572,7 @@ export function Sidebar() {
           <DropdownMenuContent side="top" align="start" className="w-56">
             <DropdownMenuItem asChild>
               <Link href="/manual">
-                <BookOpen className="mr-2 h-3.5 w-3.5" />
+                <BookOpen className="h-3.5 w-3.5" />
                 Manual de operação
                 <span className="ml-auto text-xs text-muted-foreground">
                   g m
@@ -581,28 +581,28 @@ export function Sidebar() {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem onClick={() => setNovidadesOpen(true)}>
-              <Megaphone className="mr-2 h-3.5 w-3.5" />
+              <Megaphone className="h-3.5 w-3.5" />
               Novidades
               {novidadesNew && (
-                <span className="ml-auto text-xs font-medium text-primary">
+                <span className="ml-auto text-xs font-medium text-link">
                   nova versão
                 </span>
               )}
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/roadmap">
-                <MapIcon className="mr-2 h-3.5 w-3.5" />
+                <MapIcon className="h-3.5 w-3.5" />
                 Roadmap e sugestões
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => openFeedback()}>
-              <MessageSquare className="mr-2 h-3.5 w-3.5" />
+              <MessageSquare className="h-3.5 w-3.5" />
               Falar com a equipe
               <span className="ml-auto text-xs text-muted-foreground">g a</span>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
               <Link href="/feedback">
-                <Inbox className="mr-2 h-3.5 w-3.5" />
+                <Inbox className="h-3.5 w-3.5" />
                 Meus chamados
               </Link>
             </DropdownMenuItem>

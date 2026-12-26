@@ -111,7 +111,7 @@ export default function PendingApprovalPage() {
                   Redirecionando para o sistema...
                 </p>
               </div>
-              <Loader2 className="h-5 w-5 animate-spin mx-auto text-primary" />
+              <Loader2 className="h-5 w-5 animate-spin mx-auto text-link" />
             </div>
           </CardContent>
         </Card>
@@ -142,7 +142,7 @@ export default function PendingApprovalPage() {
             <div className="space-y-2">
               {pendingCompany && (
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
-                  <Building2 className="h-4 w-4 text-primary shrink-0" />
+                  <Building2 className="h-4 w-4 text-link shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-muted-foreground">Empresa</p>
                     <p className="text-sm font-medium truncate">
@@ -153,7 +153,7 @@ export default function PendingApprovalPage() {
               )}
               {roleLabel && (
                 <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50 border">
-                  <Briefcase className="h-4 w-4 text-primary shrink-0" />
+                  <Briefcase className="h-4 w-4 text-link shrink-0" />
                   <div className="flex-1 min-w-0">
                     <p className="text-xs text-muted-foreground">
                       Função solicitada
@@ -171,7 +171,7 @@ export default function PendingApprovalPage() {
           </div>
 
           <Button variant="outline" onClick={logout} className="w-full">
-            <LogOut className="mr-2 h-4 w-4" />
+            <LogOut className="h-4 w-4" />
             Sair da conta
           </Button>
         </CardContent>

@@ -161,9 +161,9 @@ export function InvestmentsSection() {
             <p className="mb-3 text-sm font-medium">
               Posição de cada aplicação
             </p>
-            <div className="overflow-x-auto rounded-xl border">
+            <div className="overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
-                <thead className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                <thead className="text-xs text-muted-foreground font-semibold">
                   <tr>
                     <th scope="col" className="px-3 py-2 text-left font-medium">
                       Aplicação

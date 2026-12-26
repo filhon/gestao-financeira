@@ -35,9 +35,7 @@ export function CompanySwitcher({ compact = false }: { compact?: boolean }) {
           variant="outline"
           title={compact ? selectedCompany.name : undefined}
           aria-label={`Empresa: ${selectedCompany.name}. Trocar empresa`}
-          className={
-            compact ? "h-9 w-9 p-0" : "w-full justify-between px-2 mb-4"
-          }
+          className={compact ? "h-9 w-9 p-0" : "w-full justify-between px-2"}
         >
           <div className="flex items-center gap-2 min-w-0">
             <Avatar className={compact ? "h-7 w-7" : "h-6 w-6 shrink-0"}>
@@ -81,7 +79,7 @@ export function CompanySwitcher({ compact = false }: { compact?: boolean }) {
           >
             <Check
               className={cn(
-                "h-3.5 w-3.5 shrink-0 text-primary",
+                "h-3.5 w-3.5 shrink-0 text-link",
                 selectedCompany.id === company.id ? "opacity-100" : "opacity-0",
               )}
             />

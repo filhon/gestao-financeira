@@ -1,7 +1,6 @@
 import { format } from "date-fns";
-import { Badge } from "@/components/ui/badge";
+import { Chip } from "@/components/ui/tela";
 import {
-  FEEDBACK_STATUS_CLASS,
   FEEDBACK_STATUS_DOT,
   feedbackStatusLabel,
   timelineOf,
@@ -19,16 +18,9 @@ export function FeedbackStatusBadge({
   viewer: "user" | "team";
 }) {
   return (
-    <Badge
-      variant="secondary"
-      className={cn("gap-1.5 text-xs", FEEDBACK_STATUS_CLASS[status])}
-    >
-      <span
-        aria-hidden
-        className={cn("size-1.5 rounded-full", FEEDBACK_STATUS_DOT[status])}
-      />
+    <Chip ponto={FEEDBACK_STATUS_DOT[status]} pede={status === "waiting_user"}>
       {feedbackStatusLabel(status, viewer)}
-    </Badge>
+    </Chip>
   );
 }
 
@@ -45,7 +37,7 @@ export function FeedbackTimeline({
 
   return (
     <ol className="space-y-3">
-      <li className="rounded-xl border p-3">
+      <li className="rounded-lg border p-3">
         <p className="mb-1 text-xs text-muted-foreground">
           {author("user", feedback.userName)} · {stamp(feedback.createdAt)}
         </p>
@@ -63,7 +55,7 @@ export function FeedbackTimeline({
           <li
             key={event.id}
             className={cn(
-              "rounded-xl border p-3",
+              "rounded-lg border p-3",
               event.from === "team" && "bg-muted/50",
             )}
           >

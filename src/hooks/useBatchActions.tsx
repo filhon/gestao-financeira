@@ -345,12 +345,12 @@ export function useBatchActions({
                   setEditingBatchName(batch.name);
                 }}
               >
-                <Pencil className="mr-2 h-4 w-4" /> Renomear
+                <Pencil className="h-4 w-4" /> Renomear
               </DropdownMenuItem>
               {(batch.status === "pending_approval" ||
                 batch.status === "pending_authorization") && (
                 <DropdownMenuItem onClick={() => setRecallBatch(batch)}>
-                  <Undo2 className="mr-2 h-4 w-4" /> Recolher envio
+                  <Undo2 className="h-4 w-4" /> Recolher envio
                 </DropdownMenuItem>
               )}
               {batch.status === "paid" && (
@@ -360,7 +360,7 @@ export function useBatchActions({
                     className="text-destructive focus:text-destructive"
                     onClick={() => setRevertBatch(batch)}
                   >
-                    <Undo2 className="mr-2 h-4 w-4" /> Reverter para Aberto
+                    <Undo2 className="h-4 w-4" /> Reverter para Aberto
                   </DropdownMenuItem>
                 </>
               )}
@@ -371,7 +371,7 @@ export function useBatchActions({
                     className="text-destructive focus:text-destructive"
                     onClick={() => setDeleteBatch(batch)}
                   >
-                    <Trash2 className="mr-2 h-4 w-4" /> Excluir lote
+                    <Trash2 className="h-4 w-4" /> Excluir lote
                   </DropdownMenuItem>
                 </>
               )}

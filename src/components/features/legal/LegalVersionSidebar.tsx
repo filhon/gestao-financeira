@@ -24,7 +24,7 @@ export function LegalVersionSidebar({
   return (
     <div
       className={cn(
-        "flex flex-col w-full md:w-64 border bg-card rounded-xl px-4 py-5 shrink-0",
+        "flex flex-col w-full md:w-64 border bg-card rounded-lg px-4 py-5 shrink-0",
         className,
       )}
     >
@@ -55,7 +55,7 @@ export function LegalVersionSidebar({
                     {/* Timeline dot */}
                     <div
                       className={cn(
-                        "absolute left-0 top-2.5 h-3.5 w-3.5 rounded-full border-2 transition-colors",
+                        "absolute left-0 top-2.5 h-3.5 w-3.5 rounded-chip border-2 transition-colors",
                         isCurrent
                           ? "border-primary bg-primary"
                           : "border-border bg-card hover:border-primary/50",
@@ -75,7 +75,7 @@ export function LegalVersionSidebar({
                         <span
                           className={cn(
                             "font-medium text-xs",
-                            isCurrent && "text-primary",
+                            isCurrent && "text-link",
                           )}
                         >
                           {format(version.createdAt, "dd MMM yyyy", {
@@ -85,9 +85,9 @@ export function LegalVersionSidebar({
                         {isLatest && (
                           <span
                             className={cn(
-                              "shrink-0 text-[10px] px-1.5 py-0.5 rounded-full font-medium",
+                              "shrink-0 text-xs px-1.5 py-0.5 rounded-chip font-medium",
                               isCurrent
-                                ? "bg-primary/15 text-primary"
+                                ? "bg-primary/15 text-link"
                                 : "bg-muted text-muted-foreground",
                             )}
                           >

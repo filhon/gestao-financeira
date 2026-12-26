@@ -311,9 +311,7 @@ function SortHead({
         className="inline-flex items-center gap-1 hover:text-foreground"
       >
         {label}
-        <Icon
-          className={cn("h-3 w-3", active ? "text-primary" : "opacity-40")}
-        />
+        <Icon className={cn("h-3 w-3", active ? "text-link" : "opacity-40")} />
       </button>
     </TableHead>
   );
@@ -994,7 +992,7 @@ function SearchContent() {
                 className={cn(
                   "rounded-md border px-2 py-0.5 text-xs tabular-nums transition-colors",
                   year === y
-                    ? "border-primary/30 bg-primary/10 font-medium text-primary"
+                    ? "border-primary/30 bg-primary/10 font-medium text-link"
                     : "text-muted-foreground hover:text-foreground",
                 )}
               >
@@ -1115,7 +1113,7 @@ function SearchContent() {
               className={cn(
                 "rounded-md border px-2 py-0.5 text-xs transition-colors",
                 preset === value
-                  ? "border-primary/30 bg-primary/10 font-medium text-primary"
+                  ? "border-primary/30 bg-primary/10 font-medium text-link"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >
@@ -1202,7 +1200,7 @@ function SearchContent() {
         <TableCell className="min-w-64 whitespace-normal">
           <div className="flex items-baseline gap-2">
             {showTypeTag && (
-              <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+              <span className="shrink-0 text-xs font-semibold text-muted-foreground">
                 {tx.type === "payable" ? "Pagar" : "Receber"}
               </span>
             )}
@@ -1234,7 +1232,7 @@ function SearchContent() {
         <TableCell className="whitespace-normal text-muted-foreground">
           {tx.requestOrigin ? (
             <span className="inline-flex items-baseline gap-1.5">
-              <span className="shrink-0 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground/60">
+              <span className="shrink-0 text-xs font-semibold text-muted-foreground/60">
                 {REQUEST_ORIGIN_TYPE_SHORT[tx.requestOrigin.type]}
               </span>
               {tx.requestOrigin.name}
@@ -1336,9 +1334,9 @@ function SearchContent() {
               disabled={interpreting}
             >
               {interpreting ? (
-                <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                <Loader2 className="h-4 w-4 animate-spin" />
               ) : (
-                <Wand2 className="mr-1.5 h-4 w-4" />
+                <Wand2 className="h-4 w-4" />
               )}
               {interpreting ? "Interpretando…" : "Interpretar frase"}
               {interpreting && <ElapsedSeconds />}
@@ -1579,7 +1577,7 @@ function SearchContent() {
                   <SlidersHorizontal className="h-4 w-4" />
                   <span className="flex-1 text-left">Filtros</span>
                   {facetChips.length > 0 && (
-                    <span className="rounded-full bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
+                    <span className="rounded-chip bg-primary px-1.5 text-[11px] font-semibold text-primary-foreground">
                       {facetChips.length}
                     </span>
                   )}
@@ -1591,7 +1589,7 @@ function SearchContent() {
               >
                 <SheetContent
                   side="bottom"
-                  className="max-h-[80vh] overflow-y-auto rounded-t-2xl px-6 pb-6"
+                  className="max-h-[80vh] overflow-y-auto rounded-t-card px-6 pb-6"
                 >
                   <SheetTitle className="py-3 text-sm">Filtros</SheetTitle>
                   {filterSections}
@@ -1679,12 +1677,12 @@ function SearchContent() {
                           disabled={exporting}
                           onClick={() => exportRows(selectedRows)}
                         >
-                          <Download className="mr-1.5 h-4 w-4" />
+                          <Download className="h-4 w-4" />
                           Exportar seleção
                         </Button>
                         {canAddToBatch && (
                           <Button size="sm" onClick={() => setBatchOpen(true)}>
-                            <Layers className="mr-1.5 h-4 w-4" />
+                            <Layers className="h-4 w-4" />
                             Adicionar ao lote
                           </Button>
                         )}
@@ -1745,7 +1743,7 @@ function SearchContent() {
                                 className={cn(
                                   "rounded-md px-2 py-1 text-xs transition-colors",
                                   groupBy === mode
-                                    ? "bg-primary/10 font-medium text-primary"
+                                    ? "bg-primary/10 font-medium text-link"
                                     : "text-muted-foreground hover:text-foreground",
                                 )}
                               >
@@ -1757,7 +1755,7 @@ function SearchContent() {
                           <Popover open={saveOpen} onOpenChange={setSaveOpen}>
                             <PopoverTrigger asChild>
                               <Button size="sm" variant="ghost">
-                                <Bookmark className="mr-1.5 h-4 w-4" />
+                                <Bookmark className="h-4 w-4" />
                                 Salvar busca
                               </Button>
                             </PopoverTrigger>
@@ -1800,9 +1798,9 @@ function SearchContent() {
                             onClick={() => exportRows(sorted)}
                           >
                             {exporting ? (
-                              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
+                              <Loader2 className="h-4 w-4 animate-spin" />
                             ) : (
-                              <Download className="mr-1.5 h-4 w-4" />
+                              <Download className="h-4 w-4" />
                             )}
                             Exportar
                           </Button>
@@ -1854,7 +1852,7 @@ function SearchContent() {
                           onClick={interpret}
                           disabled={interpreting}
                         >
-                          <Wand2 className="mr-1.5 h-4 w-4" />
+                          <Wand2 className="h-4 w-4" />
                           Interpretar frase
                         </Button>
                       )}

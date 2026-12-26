@@ -259,7 +259,7 @@ export function EntitySidePanel({
     <>
       <aside
         aria-label={title}
-        className="absolute inset-0 z-10 flex flex-col bg-background shadow-xl duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8 lg:left-auto lg:right-full lg:w-[min(48rem,calc(100vw-100%-1.5rem))] lg:border-l"
+        className="absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8 lg:left-auto lg:right-full lg:w-[min(48rem,calc(100vw-100%-1.5rem))] lg:border-l"
       >
         <div className="flex shrink-0 items-center gap-1 border-b px-3 py-2">
           <Button

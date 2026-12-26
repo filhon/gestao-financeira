@@ -51,11 +51,11 @@ function Kpi({
     <Link
       href={href}
       className={cn(
-        "block rounded-2xl border bg-card px-4 py-4 shadow-xs transition-colors hover:border-foreground/15 active:bg-muted/60 active:duration-0 sm:px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+        "block rounded-card border bg-card px-4 py-4 transition-colors hover:border-foreground/15 active:bg-muted/60 active:duration-0 sm:px-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
         className,
       )}
     >
-      <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground leading-none">
+      <p className="text-xs font-semibold text-muted-foreground leading-none">
         {label}
       </p>
       <div className="mt-3 text-xl font-semibold font-financial leading-none md:text-2xl">
