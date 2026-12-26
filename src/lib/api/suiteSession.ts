@@ -23,11 +23,19 @@ export type SuiteSession = {
   name: string;
   emailVerified: boolean;
   roles: string[];
+  /** Atribuições do Contas (gestor, autorizador, avaliador): só para o seletor de apps. */
+  designations: string[];
   finUid?: string;
   photoUrl?: string;
 };
 
-type Mirror = { roles?: string[]; revokedAt?: number; finUid?: string; photoUrl?: string };
+type Mirror = {
+  roles?: string[];
+  designations?: string[];
+  revokedAt?: number;
+  finUid?: string;
+  photoUrl?: string;
+};
 const mirrors = new Map<string, { at: number; data: Mirror | undefined }>();
 
 async function readMirror(uid: string, maxAgeMs: number) {
@@ -77,6 +85,7 @@ export async function readSuiteSession(
     name: (decoded.name as string | undefined) ?? "",
     emailVerified: decoded.email_verified === true,
     roles,
+    designations: mirror?.designations ?? [],
     finUid: mirror?.finUid,
     photoUrl: mirror?.photoUrl,
   };
@@ -160,6 +169,8 @@ export const userEventSchema = z.object({
     name: z.string(),
     email: z.string(),
     roles: z.array(z.string()),
+    // Atribuições do diretor (gestor, autorizador, avaliador). Opcional: evento antigo não tem.
+    designations: z.array(z.string()).optional(),
     disabled: z.boolean(),
     anonymized: z.boolean().optional(),
     // Foto do perfil (URL com token do Storage do Contas). "" = sem foto. Opcional: evento antigo não tem.
@@ -192,7 +203,7 @@ export function verifyWebhook(
 /** Vale só o evento mais recente: repetido ou fora de ordem devolve null. */
 export function mirrorUpdate(currentAt: number | undefined, e: UserEvent) {
   if (currentAt !== undefined && e.at <= currentAt) return null;
-  const { name, email, roles, disabled, photoUrl } = e.data;
+  const { name, email, roles, designations, disabled, photoUrl } = e.data;
   const revokedAt = revokedAtOf(e);
   return {
     name,
@@ -202,6 +213,8 @@ export function mirrorUpdate(currentAt: number | undefined, e: UserEvent) {
     // Evento sem foto (antigo ou foto removida) apaga a cópia: vale o estado mais recente do Contas.
     photoUrl: photoUrl ?? "",
     eventAt: e.at,
+    // Evento sem atribuições (anterior ao Contas mandá-las) não apaga as que a cópia tem.
+    ...(designations !== undefined && { designations }),
     // Evento sem revokedAt (antigo) não mexe no que a cópia já tem (merge).
     ...(revokedAt !== undefined && { revokedAt }),
   };

@@ -13,15 +13,15 @@ import {
 import { switcherApps } from "@/lib/suite";
 
 export function AppSwitcher() {
-  const { data: roles = [] } = useQuery({
+  const { data } = useQuery({
     queryKey: ["suite-roles"],
     queryFn: async () => {
       const r = await fetch("/api/auth/session", { cache: "no-store" });
-      return ((await r.json()) as { roles: string[] }).roles;
+      return (await r.json()) as { roles: string[]; designations?: string[] };
     },
     staleTime: 5 * 60 * 1000,
   });
-  const apps = switcherApps(roles);
+  const apps = switcherApps(data?.roles ?? [], data?.designations ?? []);
 
   return (
     <DropdownMenu>
