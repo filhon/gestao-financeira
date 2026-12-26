@@ -37,7 +37,6 @@ import {
   Banknote,
   UserCircle2,
   CheckCircle2,
-  Clock,
   AlertCircle,
 } from "lucide-react";
 import { format } from "date-fns";
@@ -51,6 +50,8 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Titulo } from "@/components/ui/tela";
+import { StatusBadge } from "@/components/features/finance/TransactionList";
 import { toast } from "sonner";
 import { TransactionDetailsDialog } from "@/components/features/finance/TransactionDetailsDialog";
 import { cn } from "@/lib/utils";
@@ -110,8 +111,7 @@ const ROLE_CONFIG: Record<
     label: "Usuário",
     description:
       "Pode criar transações nos centros de custo autorizados e visualizar apenas suas próprias transações.",
-    badgeClass:
-      "bg-slate-100 text-slate-600 border-slate-200 dark:bg-slate-800/50 dark:text-slate-400 dark:border-slate-700",
+    badgeClass: "border-transparent bg-muted text-foreground/80",
     icon: <UserCircle2 className="h-4 w-4" />,
   },
   none: {
@@ -120,30 +120,6 @@ const ROLE_CONFIG: Record<
     badgeClass:
       "bg-red-50 text-red-600 border-red-200 dark:bg-red-950/50 dark:text-red-400 dark:border-red-800",
     icon: <AlertCircle className="h-4 w-4" />,
-  },
-};
-
-const STATUS_CONFIG: Record<
-  string,
-  { label: string; badgeClass: string; icon: React.ReactNode }
-> = {
-  pending_approval: {
-    label: "Pendente",
-    badgeClass:
-      "bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/50 dark:text-amber-400 dark:border-amber-800",
-    icon: <Clock className="h-3 w-3" />,
-  },
-  approved: {
-    label: "Aprovado",
-    badgeClass:
-      "bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-400 dark:border-emerald-800",
-    icon: <CheckCircle2 className="h-3 w-3" />,
-  },
-  pending_authorization: {
-    label: "Aguard. Autorização",
-    badgeClass:
-      "bg-brand-50 text-brand-700 border-brand-200 dark:bg-brand-950/50 dark:text-brand-400 dark:border-brand-800",
-    icon: <Clock className="h-3 w-3" />,
   },
 };
 
@@ -223,7 +199,7 @@ function CostCenterCard({
   const usagePercent = Math.min(ratio * 100, 100);
 
   return (
-    <Card className="overflow-hidden transition-shadow hover:shadow-md">
+    <Card className="overflow-hidden transition-shadow">
       <div
         className={cn(
           "h-1 w-full",
@@ -432,9 +408,7 @@ export default function UserProfilePage({
 
         <div className="min-w-0 flex-1 space-y-2">
           <div>
-            <h1 className="truncate text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-              {userProfile.displayName}
-            </h1>
+            <Titulo className="truncate">{userProfile.displayName}</Titulo>
             <p className="text-sm text-muted-foreground">{userProfile.email}</p>
           </div>
 
@@ -491,7 +465,7 @@ export default function UserProfilePage({
           <TabsTrigger value="cost-centers">
             Centros de Custo
             {costCenters.length > 0 && (
-              <span className="ml-1.5 rounded-full bg-muted px-1.5 py-0.5 text-xs font-medium">
+              <span className="rounded-chip bg-muted px-1.5 py-0.5 text-xs font-medium">
                 {costCenters.length}
               </span>
             )}
@@ -522,7 +496,7 @@ export default function UserProfilePage({
                     "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md",
                     currentRole === "none"
                       ? "bg-red-100 text-red-600 dark:bg-red-900/50 dark:text-red-400"
-                      : "bg-primary/10 text-primary",
+                      : "bg-primary/10 text-link",
                   )}
                 >
                   {roleConfig.icon}
@@ -581,7 +555,6 @@ export default function UserProfilePage({
                     </TableRow>
                   ) : (
                     upcomingTransactions.map((t) => {
-                      const statusConf = STATUS_CONFIG[t.status] || null;
                       return (
                         <TableRow
                           key={t.id}
@@ -603,25 +576,7 @@ export default function UserProfilePage({
                             {formatCurrencyBR(t.amount)}
                           </TableCell>
                           <TableCell className="pr-6">
-                            {statusConf ? (
-                              <Badge
-                                variant="outline"
-                                className={cn(
-                                  "flex w-fit items-center gap-1 text-xs",
-                                  statusConf.badgeClass,
-                                )}
-                              >
-                                {statusConf.icon}
-                                {statusConf.label}
-                              </Badge>
-                            ) : (
-                              <Badge
-                                variant="outline"
-                                className="text-xs capitalize"
-                              >
-                                {t.status}
-                              </Badge>
-                            )}
+                            <StatusBadge status={t.status} type={t.type} />
                           </TableCell>
                         </TableRow>
                       );

@@ -53,6 +53,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Titulo } from "@/components/ui/tela";
 import { BudgetRequest, CostCenter } from "@/lib/types";
 import { costCenterService } from "@/lib/services/costCenterService";
 import {
@@ -99,7 +100,7 @@ const shortCode = (code?: string) => (code || "").replace(/^CC-/i, "");
 // o espaço extra de um monitor largo se acumulava num vão único entre o centro
 // de custo e seus valores; repartido em frações, ele some.
 const GRID =
-  "grid grid-cols-[minmax(220px,2.4fr)_minmax(160px,1fr)_minmax(150px,1fr)_minmax(110px,0.8fr)_minmax(150px,1fr)_40px] items-center gap-x-4";
+  "grid grid-cols-[minmax(200px,2fr)_minmax(130px,0.8fr)_minmax(200px,1.1fr)_minmax(130px,0.8fr)_minmax(170px,1fr)_36px] items-center gap-x-3";
 
 interface Row {
   cc: CostCenter;
@@ -255,17 +256,17 @@ function RowActions({
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
         <DropdownMenuItem onSelect={onEdit}>
-          <Pencil className="mr-2 h-4 w-4" /> Editar
+          <Pencil className="h-4 w-4" /> Editar
         </DropdownMenuItem>
         {!isRoot && (
           <DropdownMenuItem onSelect={onArchive}>
             {cc.archived ? (
               <>
-                <ArchiveRestore className="mr-2 h-4 w-4" /> Desarquivar
+                <ArchiveRestore className="h-4 w-4" /> Desarquivar
               </>
             ) : (
               <>
-                <Archive className="mr-2 h-4 w-4" /> Arquivar
+                <Archive className="h-4 w-4" /> Arquivar
               </>
             )}
           </DropdownMenuItem>
@@ -277,7 +278,7 @@ function RowActions({
               onSelect={onDelete}
               className="text-destructive focus:text-destructive"
             >
-              <Trash2 className="mr-2 h-4 w-4" /> Excluir
+              <Trash2 className="h-4 w-4" /> Excluir
             </DropdownMenuItem>
           </>
         )}
@@ -364,7 +365,7 @@ function PendingRequests({
   return (
     <section
       aria-labelledby="pedidos-title"
-      className="rounded-2xl border border-amber-500/40 bg-amber-500/5"
+      className="rounded-card border border-amber-500/40 bg-amber-500/5"
     >
       <h2
         id="pedidos-title"
@@ -884,7 +885,7 @@ export function CostCentersScreen({
   // ── Carregamento, erro e vazio ────────────────────────────────────────────
 
   const isLoading =
-    centersQuery.isLoading ||
+    centersQuery.isPending ||
     (costCenters.length > 0 && balancesQuery.isLoading);
 
   if (isLoading) {
@@ -892,7 +893,7 @@ export function CostCentersScreen({
       <div className="space-y-6" role="status">
         <span className="sr-only">Carregando centros de custo…</span>
         <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-28 w-full rounded-2xl" />
+        <Skeleton className="h-28 w-full rounded-card" />
         <div className="space-y-2 pt-2">
           {Array.from({ length: 9 }).map((_, i) => (
             <Skeleton key={i} className="h-10 w-full" />
@@ -905,16 +906,14 @@ export function CostCentersScreen({
   if (!centersQuery.isError && costCenters.length === 0) {
     return (
       <div className="mx-auto max-w-md py-16 text-center">
-        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-          Centros de Custo
-        </h1>
+        <Titulo>Centros de Custo</Titulo>
         <p className="mt-2 text-sm text-muted-foreground">
           Comece pelo centro raiz. Ele recebe todas as receitas da empresa, e
           dele o recurso desce para os demais centros em envelopes anuais.
         </p>
         {canManageCostCenters && (
           <Button className="mt-6" onClick={() => openForm(null)}>
-            <Plus className="mr-2 h-4 w-4" />
+            <Plus className="h-4 w-4" />
             Criar centro raiz
           </Button>
         )}
@@ -932,7 +931,7 @@ export function CostCentersScreen({
 
   if (loadError || !tree || !balances) {
     return (
-      <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-6">
+      <div className="rounded-card border border-destructive/40 bg-destructive/5 p-6">
         <div className="flex items-start gap-3">
           <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
           <div>
@@ -971,25 +970,27 @@ export function CostCentersScreen({
   );
 
   return (
-    <div className="w-full space-y-6 pb-4" onKeyDown={onScreenKeyDown}>
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Centros de Custo
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">
+    <div
+      className="w-full space-y-4 pb-4"
+      data-larga="rola"
+      onKeyDown={onScreenKeyDown}
+    >
+      <header className="flex flex-wrap items-center justify-between gap-4 lg:flex-nowrap">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Centros de Custo</Titulo>
+          <p className="text-sm text-muted-foreground">
             Todo recurso desce de {rootCc.name}. Um centro de custo só gasta o
             que recebeu.
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Select
             value={String(year)}
             onValueChange={(v) => changeYear(Number(v))}
             disabled={isSaving}
           >
             <SelectTrigger
-              className="h-10! w-[150px] rounded-full"
+              className="h-11! md:h-9! w-[150px] rounded-field"
               aria-label="Exercício"
             >
               <SelectValue />
@@ -1015,11 +1016,11 @@ export function CostCentersScreen({
                   setEditing((v) => !v);
                 }}
               >
-                <Wallet className="mr-2 h-4 w-4" />
+                <Wallet className="h-4 w-4" />
                 {editing ? "Concluir distribuição" : "Distribuir recursos"}
               </Button>
               <Button onClick={() => openForm(null)}>
-                <Plus className="mr-2 h-4 w-4" />
+                <Plus className="h-4 w-4" />
                 <span className="hidden sm:inline">Novo centro de custo</span>
                 <span className="sm:hidden">Novo</span>
               </Button>
@@ -1035,7 +1036,7 @@ export function CostCentersScreen({
       */}
       {/* Número em tom neutro: dinheiro parado em {rootCc.name} não é bom nem
           ruim. Cor só quando negativo, que é o único estado que exige ação. */}
-      <section className="rounded-2xl border bg-card shadow-xs px-6 py-5">
+      <section className="rounded-card border bg-card px-5 py-4">
         <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
           <div>
             <p className="text-sm text-muted-foreground">
@@ -1175,9 +1176,9 @@ export function CostCentersScreen({
             }
           >
             {allCollapsed ? (
-              <ChevronsUpDown className="mr-2 h-4 w-4" />
+              <ChevronsUpDown className="h-4 w-4" />
             ) : (
-              <ChevronsDownUp className="mr-2 h-4 w-4" />
+              <ChevronsDownUp className="h-4 w-4" />
             )}
             {allCollapsed ? "Expandir tudo" : "Recolher tudo"}
           </Button>
@@ -1196,7 +1197,7 @@ export function CostCentersScreen({
 
       {/* ── Árvore: desktop ─────────────────────────────────────────────── */}
       <div
-        className="hidden md:block"
+        className="hidden overflow-x-auto rounded-card border bg-card md:block"
         role="treegrid"
         aria-label={`Centros de custo, exercício ${year}`}
         aria-readonly={!editing}
@@ -1204,7 +1205,7 @@ export function CostCentersScreen({
         <div role="rowgroup">
           <div
             role="row"
-            className={`${GRID} border-b px-4 pb-2 text-xs font-medium text-muted-foreground`}
+            className={`${GRID} h-9 min-w-[960px] border-b px-4 text-xs font-semibold text-muted-foreground`}
           >
             <div role="columnheader">Centro de custo</div>
             <ColumnHelp label="Envelope">
@@ -1218,7 +1219,7 @@ export function CostCentersScreen({
                 toda despesa reserva o envelope desde o rascunho.
               </p>
               <p className="mt-2 text-muted-foreground">
-                Abaixo do valor, quanto disso já foi pago.
+                Ao lado do valor, quanto disso já foi pago.
               </p>
             </ColumnHelp>
             <ColumnHelp label="% usado">
@@ -1250,7 +1251,7 @@ export function CostCentersScreen({
 
         <div
           role="rowgroup"
-          className="divide-y divide-border/60"
+          className="min-w-[960px] divide-y"
           onKeyDown={onTreeKeyDown}
         >
           {visibleRows.map((row) => {
@@ -1284,16 +1285,13 @@ export function CostCentersScreen({
                 aria-posinset={row.posInSet}
                 aria-setsize={row.setSize}
                 aria-expanded={row.hasChildren ? !isCollapsed : undefined}
-                className={`${GRID} relative px-4 transition-colors ${
-                  row.depth === 0 ? "border-t border-foreground/15" : ""
-                } ${
+                className={`${GRID} relative min-h-10 px-4 transition-colors active:duration-0 ${
                   negative
                     ? "bg-destructive/6"
                     : isChanged
                       ? "bg-primary/8"
                       : "hover:bg-muted/50"
                 }`}
-                style={{ minHeight: "3rem" }}
               >
                 {/* As guias vivem na linha, não na célula: presas à célula
                     elas paravam no fim do conteúdo e ficavam picotadas. */}
@@ -1301,7 +1299,7 @@ export function CostCentersScreen({
 
                 <div
                   role="gridcell"
-                  className="flex min-w-0 items-center gap-2 py-2"
+                  className="flex min-w-0 items-center gap-2 py-1"
                   style={{ paddingLeft: `${row.depth * INDENT}px` }}
                 >
                   {row.hasChildren ? (
@@ -1356,7 +1354,7 @@ export function CostCentersScreen({
                     de quanto partiu. */}
                 <div
                   role="gridcell"
-                  className="flex flex-col items-end justify-center py-2"
+                  className="flex flex-col items-end justify-center py-1"
                 >
                   {editing ? (
                     <CurrencyInput
@@ -1402,7 +1400,7 @@ export function CostCentersScreen({
                     como zero, e vazio fica para "não se aplica". */}
                 <div
                   role="gridcell"
-                  className="flex flex-col items-end justify-center py-2"
+                  className="flex flex-row-reverse items-baseline gap-2 whitespace-nowrap py-1"
                 >
                   <span className="font-financial text-sm tabular-nums text-muted-foreground">
                     {formatCurrency(outflow)}
@@ -1422,7 +1420,7 @@ export function CostCentersScreen({
 
                 <div
                   role="gridcell"
-                  className="flex flex-col items-end justify-center py-2"
+                  className="flex flex-row-reverse items-baseline gap-2 whitespace-nowrap py-1"
                 >
                   {isLeaf && (
                     <span className="font-financial text-sm tabular-nums text-muted-foreground">
@@ -1441,7 +1439,7 @@ export function CostCentersScreen({
                     é dinheiro a distribuir, não a gastar, e diz isso. */}
                 <div
                   role="gridcell"
-                  className="flex flex-col items-end justify-center py-2"
+                  className="flex flex-row-reverse items-baseline gap-2 whitespace-nowrap py-1"
                 >
                   <span
                     className={`font-financial text-sm tabular-nums ${
@@ -1490,7 +1488,7 @@ export function CostCentersScreen({
 
       {/* ── Leitura: mobile ─────────────────────────────────────────────── */}
       <div className="md:hidden">
-        <div className="divide-y divide-border/60 border-y">
+        <div className="divide-y rounded-card border bg-card">
           {visibleRows.map((row) => {
             const proj = projected[row.cc.id];
             if (!proj) return null;
@@ -1500,8 +1498,8 @@ export function CostCentersScreen({
               <Link
                 key={row.cc.id}
                 href={`/centros-custo/${row.cc.id}`}
-                className="block py-3 pr-1"
-                style={{ paddingLeft: `${row.depth * 14}px` }}
+                className="block py-2.5 pr-4 active:bg-muted"
+                style={{ paddingLeft: `${16 + row.depth * 14}px` }}
               >
                 <div className="flex items-baseline justify-between gap-3">
                   <span
@@ -1540,7 +1538,7 @@ export function CostCentersScreen({
       {/* ── Barra de commit ─────────────────────────────────────────────── */}
       {hasDrafts && (
         <div
-          className="sticky bottom-4 z-10 rounded-2xl border bg-card px-4 py-3 shadow-lg"
+          className="sticky bottom-4 z-10 rounded-card border bg-card px-4 py-3 shadow-float"
           role="region"
           aria-label="Distribuição pendente"
         >
@@ -1574,7 +1572,7 @@ export function CostCentersScreen({
                 onClick={() => setDrafts({})}
                 disabled={isSaving}
               >
-                <RotateCcw className="mr-2 h-3.5 w-3.5" />
+                <RotateCcw className="h-3.5 w-3.5" />
                 Descartar
               </Button>
               <Button
@@ -1585,7 +1583,7 @@ export function CostCentersScreen({
                 aria-keyshortcuts="Control+Enter"
               >
                 Aplicar distribuição
-                <kbd className="ml-2 hidden rounded border border-primary-foreground/30 px-1 font-sans text-[11px] opacity-80 lg:inline">
+                <kbd className="hidden rounded border border-primary-foreground/30 px-1 font-sans text-[11px] opacity-80 lg:inline">
                   Ctrl ↵
                 </kbd>
               </Button>

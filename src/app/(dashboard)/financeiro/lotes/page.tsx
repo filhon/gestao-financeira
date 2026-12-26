@@ -63,6 +63,7 @@ import { usePermissions } from "@/hooks/usePermissions";
 import { useRouter } from "next/navigation";
 import { usePaginatedQuery } from "@/hooks/usePaginatedQuery";
 import { Skeleton } from "@/components/ui/skeleton";
+import { QUADRO, TELA, Titulo } from "@/components/ui/tela";
 
 // ── Abas: de quem é a vez ──────────────────────────────────────────────────
 
@@ -292,7 +293,7 @@ export default function PaymentBatchesPage() {
           className="mt-4"
           onClick={() => setIsCreateOpen(true)}
         >
-          <Plus className="mr-2 h-4 w-4" /> Novo lote
+          <Plus className="h-4 w-4" /> Novo lote
         </Button>
       )}
     </div>
@@ -318,11 +319,11 @@ export default function PaymentBatchesPage() {
             disabled={list.isFetchingNextPage}
           >
             {list.isFetchingNextPage && (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              <Loader2 className="h-4 w-4 animate-spin" />
             )}
             Carregar mais
             {remaining !== null && remaining > 0 && (
-              <span className="ml-1 text-muted-foreground">
+              <span className="text-muted-foreground">
                 ({remaining} restantes)
               </span>
             )}
@@ -337,19 +338,17 @@ export default function PaymentBatchesPage() {
       );
 
   return (
-    <div className="space-y-4 md:space-y-6">
+    <div className={TELA} data-larga>
       {/* ── Cabeçalho ──────────────────────────────────────────────────── */}
-      <div className="flex items-end justify-between gap-2">
-        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-          Lotes de Pagamento
-        </h1>
+      <div className="flex items-center justify-between gap-4">
+        <Titulo>Lotes de Pagamento</Titulo>
 
         {canManageBatches && (
           <ResponsiveModal open={isCreateOpen} onOpenChange={setIsCreateOpen}>
             <ResponsiveModalTrigger asChild>
-              <Button className="h-10 px-4">
+              <Button className="h-11 md:h-9 px-4">
                 <Plus className="h-4 w-4" />
-                <span className="ml-2 hidden sm:inline">Novo lote</span>
+                <span className="hidden sm:inline">Novo lote</span>
                 <span className="sr-only sm:hidden">Novo lote</span>
               </Button>
             </ResponsiveModalTrigger>
@@ -377,7 +376,7 @@ export default function PaymentBatchesPage() {
                               !value && "text-muted-foreground",
                             )}
                           >
-                            <CalendarIcon className="mr-2 h-4 w-4" />
+                            <CalendarIcon className="h-4 w-4" />
                             {value ? format(value, "dd/MM/yyyy") : "Selecione"}
                           </Button>
                         </PopoverTrigger>
@@ -424,13 +423,13 @@ export default function PaymentBatchesPage() {
         )}
       </div>
 
-      <div className="flex flex-col gap-4">
+      <div className={TELA}>
         {/* ── Abas: de quem é a vez, com contagem e total ──────────────── */}
         <div
           role="tablist"
           aria-label="Lotes por responsável"
           onKeyDown={onTabKey}
-          className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-2xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="flex w-fit max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-card bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TABS.map((t) => {
             const selected = t.id === tab;
@@ -451,10 +450,10 @@ export default function PaymentBatchesPage() {
                 tabIndex={selected ? 0 : -1}
                 onClick={() => changeTab(t.id)}
                 className={cn(
-                  "flex shrink-0 flex-col items-start gap-0.5 rounded-xl px-3.5 py-2 text-left transition-colors active:duration-0",
+                  "flex shrink-0 flex-col items-start gap-0.5 rounded-control px-3.5 py-1.5 text-left transition-colors active:duration-0",
                   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
                   selected
-                    ? "bg-card text-foreground shadow-sm"
+                    ? "bg-card text-foreground shadow-sm dark:bg-input/30"
                     : empty
                       ? "text-muted-foreground/70 hover:text-foreground"
                       : "text-muted-foreground hover:text-foreground",
@@ -464,12 +463,12 @@ export default function PaymentBatchesPage() {
                   {t.label}
                   {totals === null ? (
                     failed ? null : (
-                      <Skeleton className="h-4 w-5 rounded-full" />
+                      <Skeleton className="h-4 w-5 rounded-chip" />
                     )
                   ) : (
                     <span
                       className={cn(
-                        "rounded-full px-1.5 text-xs tabular-nums",
+                        "rounded-chip px-1.5 text-xs tabular-nums",
                         !empty && "bg-foreground/[0.06] text-foreground",
                       )}
                     >
@@ -500,7 +499,7 @@ export default function PaymentBatchesPage() {
           role="tabpanel"
           id="batch-panel"
           aria-labelledby={`batch-tab-${tab}`}
-          className="overflow-hidden rounded-2xl border bg-card shadow-xs"
+          className={QUADRO}
         >
           {/* ── Ação em massa ─────────────────────────────────────────── */}
           {selectedRows.length > 0 && (
@@ -616,7 +615,7 @@ export default function PaymentBatchesPage() {
           </div>
 
           {/* ── Desktop: tabela ─────────────────────────────────────────── */}
-          <div className="hidden md:block">
+          <div className="hidden md:block painel:flex painel:min-h-0 painel:flex-col">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -657,8 +656,7 @@ export default function PaymentBatchesPage() {
                   Array.from({ length: 5 }).map((_, i) => (
                     <TableRow key={i}>
                       <TableCell colSpan={colCount}>
-                        <Skeleton className="h-4 w-56" />
-                        <Skeleton className="mt-1.5 h-3 w-28" />
+                        <Skeleton className="h-5 w-56" />
                       </TableCell>
                     </TableRow>
                   ))
@@ -694,27 +692,29 @@ export default function PaymentBatchesPage() {
                           </TableCell>
                         )}
                         <TableCell className="max-w-0 w-[36%]">
-                          <Link
-                            href={batchHref(batch)}
-                            className="block max-w-full truncate rounded-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-                            title={batch.name}
-                            onClick={(e) => e.stopPropagation()}
-                          >
-                            {batch.name}
-                          </Link>
-                          {note && (
-                            <span
-                              className={cn(
-                                "block truncate text-xs",
-                                note.warn
-                                  ? "text-amber-700 dark:text-amber-400"
-                                  : "text-muted-foreground",
-                              )}
-                              title={note.text}
+                          <div className="flex min-w-0 items-baseline gap-2">
+                            <Link
+                              href={batchHref(batch)}
+                              className="max-w-full shrink-0 truncate rounded-sm font-medium hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                              title={batch.name}
+                              onClick={(e) => e.stopPropagation()}
                             >
-                              {note.text}
-                            </span>
-                          )}
+                              {batch.name}
+                            </Link>
+                            {note && (
+                              <span
+                                className={cn(
+                                  "truncate text-xs",
+                                  note.warn
+                                    ? "text-amber-700 dark:text-amber-400"
+                                    : "text-muted-foreground",
+                                )}
+                                title={note.text}
+                              >
+                                {note.text}
+                              </span>
+                            )}
+                          </div>
                         </TableCell>
                         <TableCell>
                           <DueCell batch={batch} />

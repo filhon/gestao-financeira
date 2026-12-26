@@ -16,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { Titulo } from "@/components/ui/tela";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useCompany } from "@/components/providers/CompanyProvider";
@@ -159,12 +160,10 @@ export function RoadmapView() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-start justify-between gap-2 md:items-center">
-        <div>
-          <h1 className="text-xl font-bold tracking-tight md:text-2xl">
-            Roadmap
-          </h1>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Roadmap</Titulo>
           {isLoading ? (
-            <Skeleton className="mt-2 h-4 w-72" />
+            <Skeleton className="h-4 w-72" />
           ) : (
             <p className="mt-1 text-sm text-muted-foreground">
               <Count n={counts.suggestion} /> em votação ·{" "}
@@ -187,7 +186,7 @@ export function RoadmapView() {
         </Button>
       </div>
 
-      <div className="flex flex-col rounded-xl border bg-card">
+      <div className="flex flex-col rounded-lg border bg-card">
         <div
           role="tablist"
           aria-label="Situação"
@@ -215,9 +214,9 @@ export function RoadmapView() {
               >
                 {ROADMAP_STATUS_LABEL[s]}
                 {isLoading ? (
-                  <Skeleton className="h-4 w-5 rounded-full" />
+                  <Skeleton className="h-4 w-5 rounded-chip" />
                 ) : (
-                  <span className="rounded-full bg-muted px-1.5 text-[11px] tabular-nums text-muted-foreground">
+                  <span className="rounded-chip bg-muted px-1.5 text-[11px] tabular-nums text-muted-foreground">
                     {counts[s]}
                   </span>
                 )}
@@ -414,7 +413,7 @@ function Row({
         <span className="flex items-baseline gap-2">
           <span className="truncate text-sm font-medium">{item.title}</span>
           {showStatus && (
-            <span className="shrink-0 rounded-full bg-muted px-2 text-[11px] text-muted-foreground">
+            <span className="shrink-0 rounded-chip bg-muted px-2 text-[11px] text-muted-foreground">
               {ROADMAP_STATUS_LABEL[item.status]}
             </span>
           )}

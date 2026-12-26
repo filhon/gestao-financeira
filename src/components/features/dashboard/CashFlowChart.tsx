@@ -206,7 +206,7 @@ export function CashFlowChart({ year }: { year?: number }) {
             Fluxo de caixa projetado
           </CardTitle>
           {isSimulating && (
-            <span className="inline-flex items-center gap-1 rounded-full bg-brand-100 dark:bg-brand-950/50 px-2 py-0.5 text-[10px] font-semibold text-brand-700 dark:text-brand-400">
+            <span className="inline-flex items-center gap-1 rounded-chip bg-brand-100 dark:bg-brand-950/50 px-2 py-0.5 text-xs font-semibold text-brand-700 dark:text-brand-400">
               <FlaskConical className="h-3 w-3" />
               Simulação
             </span>
@@ -216,7 +216,7 @@ export function CashFlowChart({ year }: { year?: number }) {
           <Popover open={popoverOpen} onOpenChange={setPopoverOpen}>
             <PopoverTrigger asChild>
               <Button variant="outline" size="sm" className="h-8 text-xs">
-                <Plus className="mr-1 h-3 w-3" />
+                <Plus className="h-3 w-3" />
                 Simular lançamento
               </Button>
             </PopoverTrigger>
@@ -279,7 +279,7 @@ export function CashFlowChart({ year }: { year?: number }) {
                   onClick={addSimulation}
                   disabled={!formAmount || !formDate}
                 >
-                  <Plus className="mr-1 h-3 w-3" />
+                  <Plus className="h-3 w-3" />
                   Adicionar
                 </Button>
               </div>
@@ -380,10 +380,7 @@ export function CashFlowChart({ year }: { year?: number }) {
                 disabled={recalculating}
               >
                 <RefreshCcw
-                  className={cn(
-                    "mr-1 h-3 w-3",
-                    recalculating && "animate-spin",
-                  )}
+                  className={cn("h-3 w-3", recalculating && "animate-spin")}
                 />
                 Recalcular saldo
               </Button>
@@ -417,7 +414,7 @@ export function CashFlowChart({ year }: { year?: number }) {
               className="h-8 text-xs"
               onClick={() => refetch()}
             >
-              <RefreshCcw className="mr-1.5 h-3 w-3" />
+              <RefreshCcw className="h-3 w-3" />
               Tentar novamente
             </Button>
           </div>
@@ -570,7 +567,7 @@ export function CashFlowChart({ year }: { year?: number }) {
                       if (!active || !payload?.length) return null;
                       const point = payload[0].payload as ChartPoint;
                       return (
-                        <div className="min-w-44 rounded-lg border bg-popover p-3 shadow-md">
+                        <div className="min-w-44 rounded-lg border bg-popover p-3 shadow-float">
                           <p className="mb-2 text-sm font-medium text-popover-foreground">
                             {mode === "year" ? `Semana de ${label}` : label}
                           </p>

@@ -177,7 +177,7 @@ export function ProjectionSection({
         kicker="Projeção e simulação"
         title="Projeção do caixa"
       >
-        <p className="rounded-2xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
+        <p className="rounded-card border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
           {cash.isError
             ? "Não foi possível ler o caixa de hoje. Use Atualizar para tentar de novo."
             : "A projeção parte do caixa disponível de hoje. Cadastre as contas correntes em Cadastros, Contas Bancárias."}
@@ -813,7 +813,7 @@ function SimulationPanel({
         <p className="text-xs text-muted-foreground">Nada é gravado</p>
       </div>
       <form
-        className="rounded-xl border bg-muted/30 p-3"
+        className="rounded-lg border bg-muted/30 p-3"
         onSubmit={(e) => {
           e.preventDefault();
           add();
@@ -915,7 +915,7 @@ function SimulationPanel({
             className="h-8 text-xs"
             disabled={!valid}
           >
-            <Plus className="mr-1 h-3 w-3" aria-hidden />
+            <Plus className="h-3 w-3" aria-hidden />
             Simular
           </Button>
         </div>
@@ -936,7 +936,7 @@ function SimulationPanel({
             {simulations.map((s) => (
               <li
                 key={s.id}
-                className="flex h-7 items-center gap-1 rounded-full border pl-2.5 pr-1 text-xs"
+                className="flex h-7 items-center gap-1 rounded-field border pl-2.5 pr-1 text-xs"
               >
                 <span
                   aria-hidden

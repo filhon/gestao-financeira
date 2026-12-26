@@ -91,10 +91,10 @@ export default function DashboardShell({
   if (!mounted) {
     return (
       <div className="flex h-screen bg-canvas">
-        <div className="hidden md:block w-64 border-r bg-sidebar" />
+        <div className="hidden md:block w-64 shrink-0 border-r bg-sidebar" />
         <div className="flex flex-1 flex-col overflow-hidden">
-          <div className="h-16" />
-          <main className="relative flex-1 overflow-y-auto p-4 md:px-8 md:pt-2">
+          <div className="h-14" />
+          <main className="relative flex-1 overflow-y-auto p-4 md:px-6 md:py-5">
             {children}
           </main>
         </div>
@@ -111,12 +111,11 @@ export default function DashboardShell({
         <Header />
         <main className="flex flex-1 flex-col overflow-hidden">
           {/* `relative`: sem ancestral posicionado, um `absolute` aqui dentro
-              (ex.: `sr-only`) escapa da rolagem e estica a página inteira. */}
-          <div className="relative flex-1 overflow-y-auto p-4 md:px-8 md:pt-2 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-8 min-h-0">
-            {/* Pílula de localização acima do título grande da tela. */}
-            <div className="hidden md:block">
-              <Breadcrumbs />
-            </div>
+              (ex.: `sr-only`) escapa da rolagem e estica a página inteira.
+              Tela que marca `data-larga` ocupa a altura da janela, e só a
+              tabela rola (`painel:`; em janela baixa, a página rola inteira). */}
+          <div className="relative flex-1 overflow-y-auto p-4 md:px-6 md:pt-5 pb-[calc(env(safe-area-inset-bottom)+5.5rem)] md:pb-5 min-h-0 painel:has-data-[larga=true]:flex painel:has-data-[larga=true]:flex-col">
+            <Breadcrumbs />
             <ErrorBoundary>{children}</ErrorBoundary>
           </div>
         </main>

@@ -37,6 +37,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { TELA, Titulo } from "@/components/ui/tela";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -372,15 +373,13 @@ export default function ChartOfAccountsPage() {
   const unclassifiedCount = unclassifiedRecurrences.length;
 
   return (
-    <div className="space-y-5">
+    <div className={TELA} data-larga>
       {/* Cabeçalho */}
       <div className="flex flex-wrap items-start md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Plano de Contas
-          </h1>
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Plano de Contas</Titulo>
           {hasPlan && (
-            <p className="text-sm text-muted-foreground mt-1">
+            <p className="text-sm text-muted-foreground">
               <span className="font-medium text-foreground">
                 {stats.analytic}
               </span>{" "}
@@ -429,7 +428,7 @@ export default function ChartOfAccountsPage() {
       {hasPlan && !requiredFromLoading && (
         <section
           aria-label="Obrigatoriedade da conta"
-          className="flex flex-col gap-2 border-y py-3 text-sm lg:flex-row lg:items-center lg:gap-6"
+          className="flex flex-col gap-2 text-sm lg:flex-row lg:items-center lg:gap-6"
         >
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <span id="required-from-label" className="font-medium">
@@ -481,7 +480,7 @@ export default function ChartOfAccountsPage() {
       {isError ? (
         <div
           role="alert"
-          className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-6 text-sm"
+          className="rounded-card border border-destructive/30 bg-destructive/5 px-4 py-6 text-sm"
         >
           <p className="font-medium">
             Não foi possível carregar o plano de contas.
@@ -499,7 +498,7 @@ export default function ChartOfAccountsPage() {
           </Button>
         </div>
       ) : isPending ? (
-        <div className="rounded-2xl border bg-card shadow-xs">
+        <div className="rounded-card border bg-card">
           <div className="h-[53px] border-b" />
           {Array.from({ length: 10 }).map((_, i) => (
             <div
@@ -524,10 +523,9 @@ export default function ChartOfAccountsPage() {
           onCreate={() => openPanel(null, null)}
         />
       ) : hasPlan ? (
-        <div className="rounded-2xl border bg-card shadow-xs">
-          {/* Filtros */}
-          <div className="flex flex-col lg:flex-row lg:items-center gap-3 p-3 border-b">
-            <div className="relative flex-1">
+        <>
+          <div className="flex flex-col lg:flex-row lg:items-center gap-2">
+            <div className="relative w-full lg:w-80">
               <Search
                 className="absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground"
                 aria-hidden
@@ -547,7 +545,11 @@ export default function ChartOfAccountsPage() {
                 value={natureFilter}
                 onValueChange={(v) => setNatureFilter(v as NatureFilter)}
               >
-                <SelectTrigger aria-label="Natureza" className="w-fit">
+                <SelectTrigger
+                  aria-label="Natureza"
+                  className="w-fit"
+                  data-ativo={natureFilter !== "all"}
+                >
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -594,156 +596,162 @@ export default function ChartOfAccountsPage() {
             </div>
           </div>
 
-          {/* Cabeçalho da tabela: fica visível ao rolar */}
-          <div
-            aria-hidden
-            className={cn(
-              GRID,
-              "hidden sticky top-0 z-10 px-4 py-2.5 border-b bg-muted text-xs font-medium text-muted-foreground uppercase tracking-wide",
-            )}
-          >
-            <span>Código</span>
-            <span>Conta</span>
-            <span>Natureza</span>
-            <span>Linha da DRE</span>
-          </div>
-
-          {visible.length === 0 ? (
-            <p className="py-12 text-center text-sm text-muted-foreground">
-              Nenhuma conta encontrada
-              {search ? ` para "${search.trim()}"` : ""}.
-            </p>
-          ) : (
-            <ul
-              role="tree"
-              aria-label="Plano de contas"
-              className="divide-y"
-              onKeyDown={onTreeKeyDown}
+          <div className="rounded-card border bg-card painel:min-h-0 painel:overflow-auto">
+            {/* Cabeçalho da tabela: fica visível ao rolar */}
+            <div
+              aria-hidden
+              className={cn(
+                GRID,
+                "sticky top-0 z-10 hidden h-9 rounded-t-card border-b bg-card px-4 text-xs font-semibold text-muted-foreground",
+              )}
             >
-              {visible.map((a) => {
-                const isSynthetic = a.type === "synthetic";
-                const expandable = !search && (childCount.get(a.code) ?? 0) > 0;
-                const collapsed = expandable && isCollapsed(a.code);
-                const parentCode = parentCodeOf(a.code);
-                const parent = parentCode ? byCode.get(parentCode) : undefined;
-                // Natureza e linha da DRE só onde são declaradas; nas filhas
-                // que herdam, o valor fica para leitores de tela e no title.
-                const showNature = !parent || parent.nature !== a.nature;
-                const inheritedGroup = parentCode
-                  ? groupOf(parentCode)
-                  : undefined;
-                const showGroup = !!a.dreGroup && a.dreGroup !== inheritedGroup;
-                const group = a.dreGroup ?? inheritedGroup;
-                const groupLabel = group ? DRE_GROUP_LABEL[group] : undefined;
-                return (
-                  <li
-                    key={a.id}
-                    id={`conta-${a.code}`}
-                    role="treeitem"
-                    aria-level={a.level + 1}
-                    aria-expanded={expandable ? !collapsed : undefined}
-                    aria-selected={false}
-                    tabIndex={a.code === activeCode ? 0 : -1}
-                    onFocus={() => setFocused(a.code)}
-                    onClick={() => canManage && openPanel(a, null)}
-                    className={cn(
-                      GRID,
-                      "flex flex-col px-4 py-2 text-sm outline-none transition-colors hover:bg-muted/40 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
-                      canManage && "cursor-pointer",
-                      a.level === 0 && "bg-muted/25",
-                      a.archived && "text-muted-foreground",
-                    )}
-                  >
-                    <span className="font-financial tabular-nums text-xs text-muted-foreground md:text-sm">
-                      {a.code}
-                    </span>
+              <span>Código</span>
+              <span>Conta</span>
+              <span>Natureza</span>
+              <span>Linha da DRE</span>
+            </div>
 
-                    <div
-                      className="flex items-center gap-1 min-w-0"
-                      style={{ paddingLeft: `${a.level * 16}px` }}
-                    >
-                      {expandable ? (
-                        <button
-                          type="button"
-                          tabIndex={-1}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggle(a.code);
-                          }}
-                          className="h-6 w-6 -ml-1 flex items-center justify-center rounded hover:bg-muted shrink-0"
-                          aria-label={
-                            collapsed ? `Abrir ${a.name}` : `Fechar ${a.name}`
-                          }
-                        >
-                          <ChevronRight
-                            className={cn(
-                              "h-4 w-4 transition-transform",
-                              !collapsed && "rotate-90",
-                            )}
-                          />
-                        </button>
-                      ) : (
-                        <span className="w-5 shrink-0" />
+            {visible.length === 0 ? (
+              <p className="py-12 text-center text-sm text-muted-foreground">
+                Nenhuma conta encontrada
+                {search ? ` para "${search.trim()}"` : ""}.
+              </p>
+            ) : (
+              <ul
+                role="tree"
+                aria-label="Plano de contas"
+                className="divide-y"
+                onKeyDown={onTreeKeyDown}
+              >
+                {visible.map((a) => {
+                  const isSynthetic = a.type === "synthetic";
+                  const expandable =
+                    !search && (childCount.get(a.code) ?? 0) > 0;
+                  const collapsed = expandable && isCollapsed(a.code);
+                  const parentCode = parentCodeOf(a.code);
+                  const parent = parentCode
+                    ? byCode.get(parentCode)
+                    : undefined;
+                  // Natureza e linha da DRE só onde são declaradas; nas filhas
+                  // que herdam, o valor fica para leitores de tela e no title.
+                  const showNature = !parent || parent.nature !== a.nature;
+                  const inheritedGroup = parentCode
+                    ? groupOf(parentCode)
+                    : undefined;
+                  const showGroup =
+                    !!a.dreGroup && a.dreGroup !== inheritedGroup;
+                  const group = a.dreGroup ?? inheritedGroup;
+                  const groupLabel = group ? DRE_GROUP_LABEL[group] : undefined;
+                  return (
+                    <li
+                      key={a.id}
+                      id={`conta-${a.code}`}
+                      role="treeitem"
+                      aria-level={a.level + 1}
+                      aria-expanded={expandable ? !collapsed : undefined}
+                      aria-selected={false}
+                      tabIndex={a.code === activeCode ? 0 : -1}
+                      onFocus={() => setFocused(a.code)}
+                      onClick={() => canManage && openPanel(a, null)}
+                      className={cn(
+                        GRID,
+                        "flex flex-col px-4 py-2 text-sm outline-none transition-colors active:duration-0 md:h-10 md:py-0 hover:bg-muted/50 focus-visible:bg-muted/60 focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
+                        canManage && "cursor-pointer",
+                        a.level === 0 && "bg-muted hover:bg-muted",
+                        a.archived && "text-muted-foreground",
                       )}
+                    >
+                      <span className="font-financial tabular-nums text-xs text-muted-foreground md:text-sm">
+                        {a.code}
+                      </span>
+
+                      <div
+                        className="flex items-center gap-1 min-w-0"
+                        style={{ paddingLeft: `${a.level * 16}px` }}
+                      >
+                        {expandable ? (
+                          <button
+                            type="button"
+                            tabIndex={-1}
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggle(a.code);
+                            }}
+                            className="h-6 w-6 -ml-1 flex items-center justify-center rounded hover:bg-muted shrink-0"
+                            aria-label={
+                              collapsed ? `Abrir ${a.name}` : `Fechar ${a.name}`
+                            }
+                          >
+                            <ChevronRight
+                              className={cn(
+                                "h-4 w-4 transition-transform",
+                                !collapsed && "rotate-90",
+                              )}
+                            />
+                          </button>
+                        ) : (
+                          <span className="w-5 shrink-0" />
+                        )}
+                        <span
+                          className={cn(
+                            "truncate",
+                            a.level === 0
+                              ? "font-semibold"
+                              : isSynthetic && "font-medium",
+                          )}
+                          title={a.description || a.name}
+                        >
+                          {a.name}
+                        </span>
+                        {collapsed && (
+                          <span className="ml-1 shrink-0 text-xs text-muted-foreground tabular-nums">
+                            {childCount.get(a.code)}
+                          </span>
+                        )}
+                        {a.archived && (
+                          <Badge
+                            variant="secondary"
+                            className="text-xs h-5 px-1.5 ml-1 shrink-0"
+                          >
+                            Arquivada
+                          </Badge>
+                        )}
+                      </div>
+
+                      {/* A célula existe sempre: um `sr-only` direto na grade
+                        sai do fluxo e empurra a coluna seguinte para cá. */}
                       <span
                         className={cn(
-                          "truncate",
-                          a.level === 0
-                            ? "font-semibold"
-                            : isSynthetic && "font-medium",
+                          "text-xs font-medium",
+                          NATURE_CLASS[a.nature],
                         )}
-                        title={a.description || a.name}
                       >
-                        {a.name}
+                        {showNature ? (
+                          ACCOUNT_NATURE_LABEL[a.nature]
+                        ) : (
+                          <span className="sr-only">
+                            Natureza{" "}
+                            {ACCOUNT_NATURE_LABEL[a.nature].toLowerCase()},
+                            herdada
+                          </span>
+                        )}
                       </span>
-                      {collapsed && (
-                        <span className="ml-1 shrink-0 text-xs text-muted-foreground tabular-nums">
-                          {childCount.get(a.code)}
-                        </span>
-                      )}
-                      {a.archived && (
-                        <Badge
-                          variant="secondary"
-                          className="text-xs h-5 px-1.5 ml-1 shrink-0"
-                        >
-                          Arquivada
-                        </Badge>
-                      )}
-                    </div>
-
-                    {/* A célula existe sempre: um `sr-only` direto na grade
-                        sai do fluxo e empurra a coluna seguinte para cá. */}
-                    <span
-                      className={cn(
-                        "text-xs font-medium",
-                        NATURE_CLASS[a.nature],
-                      )}
-                    >
-                      {showNature ? (
-                        ACCOUNT_NATURE_LABEL[a.nature]
-                      ) : (
-                        <span className="sr-only">
-                          Natureza{" "}
-                          {ACCOUNT_NATURE_LABEL[a.nature].toLowerCase()},
-                          herdada
-                        </span>
-                      )}
-                    </span>
-                    <span className="text-xs md:truncate" title={groupLabel}>
-                      {showGroup ? (
-                        groupLabel
-                      ) : groupLabel ? (
-                        <span className="sr-only">
-                          Linha da DRE {groupLabel}, herdada
-                        </span>
-                      ) : null}
-                    </span>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                      <span className="text-xs md:truncate" title={groupLabel}>
+                        {showGroup ? (
+                          groupLabel
+                        ) : groupLabel ? (
+                          <span className="sr-only">
+                            Linha da DRE {groupLabel}, herdada
+                          </span>
+                        ) : null}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </div>
+        </>
       ) : null}
 
       {/* Criar / editar: painel lateral, a árvore continua à vista */}
@@ -951,7 +959,7 @@ function EmptyChart({
   onCreate: () => void;
 }) {
   return (
-    <div className="rounded-2xl border bg-card shadow-xs py-10 px-6">
+    <div className="rounded-card border bg-card py-10 px-6">
       <div className="flex flex-col items-center text-center max-w-xl mx-auto">
         <ListTree className="h-8 w-8 text-muted-foreground mb-3" aria-hidden />
         <h2 className="text-lg font-semibold">
@@ -972,9 +980,9 @@ function EmptyChart({
               key={key}
               type="button"
               onClick={() => onModel(key)}
-              className="text-left rounded-2xl border bg-card shadow-xs p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="text-left rounded-card border bg-card p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">
+              <p className="text-xs font-semibold text-muted-foreground">
                 Começar com um modelo
               </p>
               <p className="font-semibold mt-1">{CHART_MODELS[key].label}</p>
@@ -989,7 +997,7 @@ function EmptyChart({
           <button
             type="button"
             onClick={onImport}
-            className="text-left rounded-2xl border bg-card shadow-xs p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-left rounded-card border bg-card p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <p className="font-semibold flex items-center gap-2">
               <Upload className="h-4 w-4" /> Importar planilha
@@ -1002,7 +1010,7 @@ function EmptyChart({
           <button
             type="button"
             onClick={onCreate}
-            className="text-left rounded-2xl border bg-card shadow-xs p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="text-left rounded-card border bg-card p-4 hover:border-primary/50 hover:bg-muted/40 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             <p className="font-semibold flex items-center gap-2">
               <Plus className="h-4 w-4" /> Criar do zero

@@ -118,7 +118,7 @@ export function ClosingLinkPage({ token }: { token: string }) {
         </p>
         <h1
           className={cn(
-            "text-xl font-bold tracking-tight text-balance sm:text-2xl",
+            "font-heading text-xl font-semibold tracking-[-0.035em] text-balance sm:text-2xl",
             data.proof.status === "mismatch" &&
               "text-red-700 dark:text-red-400",
           )}

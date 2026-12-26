@@ -38,13 +38,13 @@ function RunCard({ run }: { run: BatchRunView }) {
   return (
     <section
       aria-label={run.title}
-      className="pointer-events-auto rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-lg animate-in fade-in duration-150"
+      className="pointer-events-auto rounded-lg border bg-popover p-3 text-sm text-popover-foreground shadow-float animate-in fade-in duration-150"
       style={REVEAL}
     >
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="flex min-w-0 items-center gap-2 font-medium">
           {running ? (
-            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-primary" />
+            <Loader2 className="h-4 w-4 shrink-0 animate-spin text-link" />
           ) : (
             <AlertCircle className="h-4 w-4 shrink-0 text-destructive" />
           )}

@@ -100,7 +100,7 @@ export function AccuracyView({ companyId }: { companyId: string }) {
   }
   if (error || !data) {
     return (
-      <div className="flex flex-col items-center gap-3 rounded-2xl border bg-card shadow-xs py-16 text-center">
+      <div className="flex flex-col items-center gap-3 rounded-card border bg-card py-16 text-center">
         <AlertCircle className="h-6 w-6 text-muted-foreground" />
         <p className="text-sm">
           {(error as Error | null)?.message ??
@@ -115,7 +115,7 @@ export function AccuracyView({ companyId }: { companyId: string }) {
   const h = data.horizons.find((x) => x.weeks === weeks);
   if (!h || data.horizons.every((x) => x.points.length === 0)) {
     return (
-      <div className="rounded-2xl border bg-card shadow-xs py-16 text-center">
+      <div className="rounded-card border bg-card py-16 text-center">
         <p className="text-sm">Ainda não há previsão vencida para medir.</p>
         <p className="mt-1 text-xs text-muted-foreground">
           O índice aparece duas semanas depois dos primeiros lançamentos.
@@ -174,7 +174,7 @@ export function AccuracyView({ companyId }: { companyId: string }) {
         </Button>
       </header>
 
-      <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
+      <div className="overflow-x-auto rounded-card border bg-card">
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b text-left">
@@ -364,7 +364,7 @@ export function AccuracyView({ companyId }: { companyId: string }) {
               Nenhuma diferença neste horizonte.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
+            <div className="overflow-x-auto rounded-card border bg-card">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left">
@@ -422,7 +422,7 @@ export function AccuracyView({ companyId }: { companyId: string }) {
               Nada entre as maiores diferenças deste lado.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-2xl border bg-card shadow-xs">
+            <div className="overflow-x-auto rounded-card border bg-card">
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b text-left">

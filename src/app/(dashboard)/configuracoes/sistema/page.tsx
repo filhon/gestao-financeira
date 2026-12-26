@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Titulo } from "@/components/ui/tela";
 import { dashboardService } from "@/lib/services/dashboardService";
 import { transactionService } from "@/lib/services/transactionService";
 import {
@@ -116,17 +117,15 @@ export default function SystemSettingsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-          Sistema e Ferramentas
-        </h1>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Titulo>Sistema e Ferramentas</Titulo>
         <p className="text-sm text-muted-foreground">
           Manutenção, recalibração e correção de dados.
         </p>
       </div>
 
       {/* Section label */}
-      <h2 className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <h2 className="text-xs font-semibold text-muted-foreground">
         Ferramentas de Manutenção
       </h2>
 
@@ -147,7 +146,7 @@ export default function SystemSettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 p-3.5 border border-amber-100 dark:border-amber-900/50">
+            <div className="rounded-lg bg-amber-50 dark:bg-amber-950/40 p-3.5 border border-amber-100 dark:border-amber-900/50">
               <div className="flex gap-2.5">
                 <AlertTriangle className="h-4 w-4 text-amber-500 shrink-0 mt-0.5" />
                 <p className="text-sm text-amber-800 dark:text-amber-300">
@@ -167,7 +166,7 @@ export default function SystemSettingsPage() {
               >
                 {isRecalculating ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Somando as transações pagas…
                     <ElapsedSeconds />
                   </>
@@ -183,7 +182,7 @@ export default function SystemSettingsPage() {
             </div>
 
             {lastResult && (
-              <div className="rounded-xl bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="rounded-lg bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
@@ -223,7 +222,7 @@ export default function SystemSettingsPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="rounded-xl bg-muted p-3.5 border">
+            <div className="rounded-lg bg-muted p-3.5 border">
               <div className="flex gap-2.5">
                 <Info className="h-4 w-4 text-muted-foreground shrink-0 mt-0.5" />
                 <p className="text-sm text-foreground">
@@ -243,7 +242,7 @@ export default function SystemSettingsPage() {
               >
                 {isMigrating ? (
                   <>
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    <Loader2 className="h-4 w-4 animate-spin" />
                     Lendo as transações…
                     <ElapsedSeconds />
                   </>
@@ -259,7 +258,7 @@ export default function SystemSettingsPage() {
             </div>
 
             {migrationResult && (
-              <div className="rounded-xl bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
+              <div className="rounded-lg bg-green-50 dark:bg-green-950/40 p-3.5 border border-green-100 dark:border-green-900/50 animate-in fade-in slide-in-from-top-2 duration-200">
                 <div className="flex gap-2.5">
                   <CheckCircle2 className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">

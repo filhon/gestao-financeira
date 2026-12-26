@@ -28,6 +28,7 @@ import {
   useProjectedCashFlow,
 } from "@/hooks/useDashboardData";
 import { Button } from "@/components/ui/button";
+import { Titulo } from "@/components/ui/tela";
 import { cn } from "@/lib/utils";
 import { useIsFetching, useQueryClient } from "@tanstack/react-query";
 
@@ -39,7 +40,7 @@ function KPICardsSkeleton() {
       {Array.from({ length: 4 }).map((_, i) => (
         <div
           key={i}
-          className="space-y-3 rounded-2xl border bg-card px-4 py-4 shadow-xs sm:px-5"
+          className="space-y-3 rounded-card border bg-card px-4 py-4 sm:px-5"
         >
           <Skeleton className="h-3 w-24" />
           <Skeleton className="h-6 w-32" />
@@ -89,7 +90,7 @@ function SectionError({
           onClick={onRetry}
           className="h-8 text-xs"
         >
-          <RefreshCcw className="mr-1.5 h-3 w-3" />
+          <RefreshCcw className="h-3 w-3" />
           Tentar novamente
         </Button>
       </CardContent>
@@ -147,11 +148,9 @@ export default function DashboardPage() {
     <div className="flex flex-col gap-6">
       {/* ── Header ─────────────────────────────────────────────────── */}
       <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            Início
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground first-letter:uppercase md:text-base">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>Início</Titulo>
+          <p className="text-sm text-muted-foreground first-letter:uppercase">
             {todayLabel}
             {Number.isFinite(updatedAt) &&
               ` · atualizado às ${format(updatedAt, "HH:mm")}`}
@@ -175,7 +174,7 @@ export default function DashboardPage() {
             onValueChange={(v) => setSelectedYear(Number(v))}
           >
             <SelectTrigger
-              className="h-10! w-[160px] rounded-full"
+              className="h-11! md:h-9! w-[160px] rounded-field"
               aria-label="Exercício"
             >
               <SelectValue />
@@ -206,7 +205,7 @@ export default function DashboardPage() {
         />
         {queue.isLoading ? (
           // Uma faixa só: o número de seções só se sabe depois de carregar.
-          <Skeleton className="h-44 rounded-2xl" />
+          <Skeleton className="h-44 rounded-card" />
         ) : queue.isError ? (
           <SectionError
             onRetry={() => queue.refetch()}

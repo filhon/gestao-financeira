@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { QUADRO, TELA } from "@/components/ui/tela";
 import {
   Select,
   SelectContent,
@@ -68,7 +69,7 @@ function DueLabel({ feedback, now }: { feedback: Feedback; now: Date }) {
     <span className={cn(overdue && "font-medium text-destructive")}>
       {format(feedback.dueAt, "dd/MM/yyyy")}
       {overdue && (
-        <span className="block text-xs">
+        <span className="ml-2 text-xs whitespace-nowrap">
           {days > 0
             ? `Atrasado ${days} ${days === 1 ? "dia" : "dias"}`
             : "Vence hoje"}
@@ -181,7 +182,7 @@ function AdminFeedbackDetail({
 
             <div className="space-y-5 px-5 py-5">
               {feedback.blocksPayment && (
-                <p className="flex items-center gap-2 rounded-xl bg-destructive/10 p-3 text-sm font-medium text-destructive">
+                <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
                   <AlertTriangle className="size-4 shrink-0" />O usuário disse
                   que isso pode atrasar um pagamento hoje.
                 </p>
@@ -241,7 +242,7 @@ function AdminFeedbackDetail({
               </dl>
 
               {(errors.length > 0 || feedback.errorContext) && (
-                <div className="rounded-xl bg-muted/50 p-3">
+                <div className="rounded-lg bg-muted/50 p-3">
                   <p className="mb-1 text-sm font-medium">Erros na sessão</p>
                   <ul className="space-y-1 font-mono text-xs">
                     {errors.map((e) => (
@@ -275,7 +276,7 @@ function AdminFeedbackDetail({
               <FeedbackTimeline feedback={feedback} viewer="team" />
 
               {feedback.mergedInto ? (
-                <p className="rounded-xl bg-muted/50 p-3 text-sm">
+                <p className="rounded-lg bg-muted/50 p-3 text-sm">
                   Unido a {feedback.mergedIntoProtocol ?? "outro chamado"}.
                   Responda por lá.
                 </p>
@@ -444,14 +445,14 @@ export function AdminFeedbackTable({
   );
 
   return (
-    <div className="space-y-4">
+    <div className={TELA}>
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
         <Tabs value={tab} onValueChange={(v) => setTab(v as QueueTab)}>
           <TabsList>
             {TABS.map((t) => (
               <TabsTrigger key={t.value} value={t.value}>
                 {t.label}
-                <span className="ml-1.5 rounded-full bg-foreground/[0.06] px-1.5 py-0.5 text-xs tabular-nums leading-none">
+                <span className="rounded-chip bg-foreground/[0.06] px-1.5 py-0.5 text-xs tabular-nums leading-none">
                   {count(t.value)}
                 </span>
               </TabsTrigger>
@@ -466,7 +467,7 @@ export function AdminFeedbackTable({
         )}
       </div>
 
-      <div className="flex flex-col gap-2 md:flex-row [&_[data-slot=select-trigger]]:h-10! [&_[data-slot=select-trigger]]:rounded-full">
+      <div className="flex flex-col gap-2 md:flex-row [&_[data-slot=select-trigger]]:h-11! md:[&_[data-slot=select-trigger]]:h-9!">
         <div className="relative flex-1">
           <Search className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
@@ -474,7 +475,7 @@ export function AdminFeedbackTable({
             aria-label="Buscar chamados"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-10 rounded-full pl-9"
+            className="h-11 md:h-9 rounded-field pl-9"
           />
         </div>
         <Select value={typeFilter} onValueChange={setTypeFilter}>
@@ -491,7 +492,11 @@ export function AdminFeedbackTable({
           </SelectContent>
         </Select>
         <Select value={companyFilter} onValueChange={setCompanyFilter}>
-          <SelectTrigger className="md:w-56" aria-label="Filtrar por empresa">
+          <SelectTrigger
+            className="md:w-56"
+            aria-label="Filtrar por empresa"
+            data-ativo={companyFilter !== "all"}
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -505,11 +510,11 @@ export function AdminFeedbackTable({
         </Select>
       </div>
 
-      <div className="rounded-2xl border bg-card shadow-xs">
+      <div className={QUADRO}>
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="w-40">Protocolo</TableHead>
+              <TableHead className="w-28">Protocolo</TableHead>
               <TableHead>Assunto</TableHead>
               <TableHead>Empresa</TableHead>
               <TableHead>Quem</TableHead>
@@ -536,7 +541,7 @@ export function AdminFeedbackTable({
                   className="cursor-pointer"
                   onClick={() => onSelect(f.id)}
                 >
-                  <TableCell className="font-mono text-sm tabular-nums">
+                  <TableCell className="whitespace-nowrap tabular-nums">
                     <button
                       type="button"
                       className="rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -549,27 +554,29 @@ export function AdminFeedbackTable({
                     </button>
                   </TableCell>
                   <TableCell className="max-w-md">
-                    <p className={cn("truncate", !f.read && "font-semibold")}>
-                      {f.title}
-                    </p>
-                    <p className="flex flex-wrap items-center gap-x-1.5 text-xs text-muted-foreground">
-                      {FEEDBACK_TYPE_LABEL[f.type]}
-                      {!f.read && <span>· Não lido</span>}
-                      {f.mergedInto && <span>· Unido a outro</span>}
-                      {f.blocksPayment && (
-                        <span className="flex items-center gap-1 font-medium text-destructive">
-                          <AlertTriangle className="size-3" />
-                          Pagamento em risco
-                        </span>
-                      )}
-                    </p>
+                    <div className="flex items-center gap-2 whitespace-nowrap">
+                      <p className={cn("truncate", !f.read && "font-semibold")}>
+                        {f.title}
+                      </p>
+                      <p className="flex shrink-0 items-center gap-x-1.5 text-xs text-muted-foreground">
+                        {FEEDBACK_TYPE_LABEL[f.type]}
+                        {!f.read && <span>· Não lido</span>}
+                        {f.mergedInto && <span>· Unido a outro</span>}
+                        {f.blocksPayment && (
+                          <span className="flex items-center gap-1 font-medium text-destructive">
+                            <AlertTriangle className="size-3" />
+                            Pagamento em risco
+                          </span>
+                        )}
+                      </p>
+                    </div>
                   </TableCell>
                   <TableCell>{f.companyName || "Não informada"}</TableCell>
-                  <TableCell>
-                    <p>{f.userName}</p>
-                    <p className="text-xs text-muted-foreground">
+                  <TableCell className="whitespace-nowrap">
+                    {f.userName}
+                    <span className="ml-2 text-xs text-muted-foreground">
                       {format(f.createdAt, "dd/MM/yyyy HH:mm")}
-                    </p>
+                    </span>
                   </TableCell>
                   <TableCell className="tabular-nums">
                     <DueLabel feedback={f} now={now} />

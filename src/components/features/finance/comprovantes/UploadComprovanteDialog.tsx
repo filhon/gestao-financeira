@@ -109,7 +109,7 @@ export function UploadComprovanteDialog({ onSuccess, onReview }: Props) {
             <button
               type="button"
               className={cn(
-                "flex w-full flex-col items-center justify-center gap-4 rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                "flex w-full flex-col items-center justify-center gap-4 rounded-card border-2 border-dashed px-6 py-14 text-center transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                 isDragging
                   ? "border-primary bg-primary/5"
                   : "border-border hover:border-primary/50 hover:bg-muted/30",
@@ -127,7 +127,7 @@ export function UploadComprovanteDialog({ onSuccess, onReview }: Props) {
               onClick={() => fileInputRef.current?.click()}
             >
               <div className="flex h-14 w-14 items-center justify-center rounded-full bg-primary/10">
-                <FileUp className="h-7 w-7 text-primary" />
+                <FileUp className="h-7 w-7 text-link" />
               </div>
               <div>
                 <p className="font-medium text-foreground">
@@ -185,7 +185,7 @@ function ProcessingView({ onBackground }: { onBackground: () => void }) {
     <div className="space-y-4 px-6 pb-6">
       <div className="flex items-baseline justify-between gap-3 text-sm">
         <span className="flex items-center gap-2 font-medium">
-          <Loader2 className="h-4 w-4 animate-spin text-primary" />
+          <Loader2 className="h-4 w-4 animate-spin text-link" />
           {phase}
         </span>
         <span className="tabular-nums text-muted-foreground">
@@ -394,7 +394,7 @@ function ResultView({
         {upload.failures.length > 0 && (
           <div
             role="alert"
-            className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
+            className="rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2.5 text-sm"
           >
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="font-medium text-destructive">
@@ -513,7 +513,7 @@ function ResultView({
                     {done.length}
                   </span>
                 </summary>
-                <ul className="mt-2 divide-y rounded-xl border">
+                <ul className="mt-2 divide-y rounded-lg border">
                   {[...done].sort(byPage).map((r) => (
                     <ReceiptRow
                       key={r.id}
@@ -573,7 +573,7 @@ function Section({
         </div>
         {action}
       </div>
-      <ul className="divide-y rounded-xl border">{children}</ul>
+      <ul className="divide-y rounded-lg border">{children}</ul>
     </section>
   );
 }
@@ -651,7 +651,7 @@ function ReceiptRow({
                 type="button"
                 onClick={() => setExpanded((v) => !v)}
                 aria-expanded={expanded}
-                className="ml-1 rounded text-xs text-primary underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="ml-1 rounded text-xs text-link underline-offset-2 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 e mais {txs.length - 1}
               </button>

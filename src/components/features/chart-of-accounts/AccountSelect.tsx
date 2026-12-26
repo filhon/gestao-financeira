@@ -81,7 +81,7 @@ export function AccountSelect({
           <span className="truncate">
             {selected ? (
               <>
-                <span className="font-mono text-xs text-muted-foreground mr-1.5">
+                <span className="font-mono text-xs text-muted-foreground">
                   {selected.code}
                 </span>
                 {selected.name}
@@ -90,7 +90,7 @@ export function AccountSelect({
               placeholder
             )}
           </span>
-          <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+          <ChevronDown className="h-4 w-4 shrink-0 opacity-50" />
         </Button>
       </PopoverTrigger>
       <PopoverContent

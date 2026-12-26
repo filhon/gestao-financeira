@@ -80,11 +80,11 @@ export function Section({
     <section
       id={id}
       aria-labelledby={`${id}-title`}
-      className="scroll-mt-24 rounded-2xl border bg-card p-5 shadow-xs md:p-6"
+      className="scroll-mt-24 rounded-card border bg-card p-5 md:p-6"
     >
       <header className="mb-5 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
         <div className="min-w-0 max-w-3xl">
-          <p className="text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+          <p className="text-xs font-semibold text-muted-foreground">
             {kicker}
           </p>
           <h2
@@ -162,15 +162,15 @@ export function ChartFrame({
           onClick={() => setAsTable((v) => !v)}
         >
           {asTable ? (
-            <ChartColumn className="mr-1 h-3.5 w-3.5" aria-hidden />
+            <ChartColumn className="h-3.5 w-3.5" aria-hidden />
           ) : (
-            <Table2 className="mr-1 h-3.5 w-3.5" aria-hidden />
+            <Table2 className="h-3.5 w-3.5" aria-hidden />
           )}
           {asTable ? "Ver gráfico" : "Ver tabela"}
         </Button>
       </div>
       {asTable ? (
-        <div className="max-h-[420px] overflow-auto rounded-xl border">
+        <div className="max-h-[420px] overflow-auto rounded-lg border">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-card">
               <tr>
@@ -179,7 +179,7 @@ export function ChartFrame({
                     key={c}
                     scope="col"
                     className={cn(
-                      "px-3 py-2 text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
+                      "px-3 py-2 text-xs font-semibold text-muted-foreground",
                       numeric.includes(i) ? "text-right" : "text-left",
                     )}
                   >
@@ -263,7 +263,7 @@ export function TooltipBox({
   footer?: ReactNode;
 }) {
   return (
-    <div className="min-w-48 rounded-xl border bg-popover p-3 text-popover-foreground shadow-md">
+    <div className="min-w-48 rounded-lg border bg-popover p-3 text-popover-foreground shadow-float">
       <p className="mb-2 text-sm font-medium">{title}</p>
       <div className="space-y-1">
         {rows.map((r) => (

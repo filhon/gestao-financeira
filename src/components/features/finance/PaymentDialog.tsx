@@ -165,7 +165,7 @@ export function PaymentDialog({
                     !date && "text-muted-foreground",
                   )}
                 >
-                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  <CalendarIcon className="h-4 w-4" />
                   {date ? (
                     format(date, "PPP", { locale: ptBR })
                   ) : (
@@ -268,7 +268,7 @@ export function PaymentDialog({
             Cancelar
           </Button>
           <Button onClick={handleConfirm} disabled={isSubmitting}>
-            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Confirmar
           </Button>
         </ResponsiveModalFooter>

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { TELA, Titulo } from "@/components/ui/tela";
 import { AdminFeedbackTable } from "@/components/features/feedback/AdminFeedbackTable";
 import { usePermissions } from "@/hooks/usePermissions";
 import { feedbackService } from "@/lib/services/feedbackService";
@@ -35,11 +36,9 @@ function AdminFeedbacks() {
   if (!canManageFeedback) return null;
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-          Chamados
-        </h1>
+    <div className={TELA} data-larga>
+      <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+        <Titulo>Chamados</Titulo>
         <p className="text-sm text-muted-foreground">
           Pagamento em risco primeiro; depois, o prazo mais próximo.
         </p>
@@ -56,7 +55,10 @@ function AdminFeedbacks() {
           ))}
         </div>
       ) : isError || !feedbacks ? (
-        <div className="rounded-2xl border bg-card shadow-xs p-6 text-center" role="alert">
+        <div
+          className="rounded-card border bg-card p-6 text-center"
+          role="alert"
+        >
           <p className="mb-3 font-medium">
             Não foi possível carregar os chamados.
           </p>

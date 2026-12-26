@@ -109,7 +109,7 @@ export function BalanceStrip({
   return (
     <section
       aria-label="Saldo da conciliação"
-      className="rounded-2xl border bg-card shadow-xs"
+      className="rounded-card border bg-card"
     >
       <dl className="grid grid-cols-2 lg:grid-cols-[repeat(4,minmax(0,1fr))_auto]">
         <Figure label="Saldo inicial">
@@ -332,7 +332,7 @@ function Figure({
 }) {
   return (
     <div className="flex flex-col gap-1 px-4 py-4 min-w-0 border-b odd:border-r sm:px-5 lg:border-b-0 lg:border-r">
-      <dt className="flex items-center gap-1 text-[11px] font-medium uppercase tracking-wider text-muted-foreground">
+      <dt className="flex items-center gap-1 text-xs font-semibold text-muted-foreground">
         {label}
         {action}
       </dt>
@@ -425,7 +425,7 @@ function StatementBalanceEditor({
           <button
             type="button"
             className={cn(
-              "self-start text-sm font-medium text-primary underline underline-offset-2 hover:no-underline",
+              "self-start text-sm font-medium text-link underline underline-offset-2 hover:no-underline",
               focusRing,
             )}
           >

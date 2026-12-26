@@ -48,12 +48,12 @@ export function AccountStrip({
   return (
     <nav
       aria-label="Contas bancárias"
-      className="overflow-hidden rounded-2xl border bg-card shadow-xs"
+      className="overflow-hidden rounded-card border bg-card"
     >
       <div
         className={cn(
           grid,
-          "hidden border-b py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground md:grid",
+          "hidden border-b py-3 text-xs font-semibold text-muted-foreground md:grid",
         )}
       >
         <span>Conta</span>
@@ -65,7 +65,7 @@ export function AccountStrip({
       {groups.map((g) => (
         <div key={g.label}>
           {groups.length > 1 && (
-            <p className="border-b px-4 py-2 text-[11px] font-semibold uppercase tracking-wider text-foreground/70">
+            <p className="border-b px-4 py-2 text-xs font-semibold text-foreground/70">
               {g.label}
             </p>
           )}

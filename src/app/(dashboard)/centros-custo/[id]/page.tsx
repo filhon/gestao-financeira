@@ -9,7 +9,6 @@ import { format } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import {
   AlertCircle,
-  ArrowLeft,
   FolderTree,
   HandCoins,
   Pencil,
@@ -60,6 +59,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Titulo } from "@/components/ui/tela";
 import { formatCurrency, formatPercent } from "@/lib/utils";
 import { friendlyError } from "@/lib/errors";
 import type { MonthlyPoint } from "@/components/features/finance/CostCenterCharts";
@@ -96,7 +96,7 @@ function DataSkeleton() {
   return (
     <div className="space-y-6" role="status">
       <span className="sr-only">Carregando dados do exercício…</span>
-      <div className="rounded-2xl border bg-card shadow-xs">
+      <div className="rounded-card border bg-card">
         <div className="flex flex-wrap gap-x-12 gap-y-5 p-5">
           {[0, 1].map((i) => (
             <div key={i} className="space-y-2">
@@ -112,7 +112,7 @@ function DataSkeleton() {
           <Skeleton className="h-3 w-full max-w-md" />
         </div>
       </div>
-      <Skeleton className="h-[300px] w-full rounded-xl" />
+      <Skeleton className="h-[300px] w-full rounded-lg" />
       <div className="grid gap-6 sm:grid-cols-2">
         {[0, 1].map((i) => (
           <div key={i} className="space-y-3">
@@ -576,51 +576,38 @@ export default function CostCenterDashboard() {
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <Button
-            variant="outline"
-            size="icon"
-            className="hidden shrink-0 md:inline-flex"
-            asChild
-          >
-            <Link href="/centros-custo">
-              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
-              <span className="sr-only">Centros de custo</span>
-            </Link>
-          </Button>
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2 truncate text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-              {costCenter.name}
-              {costCenter.archived && (
-                <Badge variant="secondary">Arquivado</Badge>
-              )}
-            </h1>
-            <p className="mt-0.5 text-sm text-muted-foreground">
-              <span className="font-mono">{costCenter.code}</span>
-              {parentCc && (
-                <>
-                  <span aria-hidden="true" className="mx-1.5">
-                    ·
-                  </span>
-                  abaixo de{" "}
-                  <Link
-                    href={`/centros-custo/${parentCc.id}`}
-                    className="text-foreground hover:underline"
-                  >
-                    {parentCc.name}
-                  </Link>
-                </>
-              )}
-              {costCenter.approverEmail && (
-                <>
-                  <span aria-hidden="true" className="mx-1.5">
-                    ·
-                  </span>
-                  Aprovador: {costCenter.approverEmail}
-                </>
-              )}
-            </p>
-          </div>
+        <div className="min-w-0">
+          <Titulo className="flex items-center gap-2 truncate">
+            {costCenter.name}
+            {costCenter.archived && (
+              <Badge variant="secondary">Arquivado</Badge>
+            )}
+          </Titulo>
+          <p className="mt-0.5 text-sm text-muted-foreground">
+            <span className="font-mono">{costCenter.code}</span>
+            {parentCc && (
+              <>
+                <span aria-hidden="true" className="mx-1.5">
+                  ·
+                </span>
+                abaixo de{" "}
+                <Link
+                  href={`/centros-custo/${parentCc.id}`}
+                  className="text-foreground hover:underline"
+                >
+                  {parentCc.name}
+                </Link>
+              </>
+            )}
+            {costCenter.approverEmail && (
+              <>
+                <span aria-hidden="true" className="mx-1.5">
+                  ·
+                </span>
+                Aprovador: {costCenter.approverEmail}
+              </>
+            )}
+          </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {canRequest && (
@@ -634,7 +621,7 @@ export default function CostCenterDashboard() {
                   : undefined
               }
             >
-              <HandCoins className="mr-2 h-4 w-4" />
+              <HandCoins className="h-4 w-4" />
               Pedir suplementação
             </Button>
           )}
@@ -642,12 +629,12 @@ export default function CostCenterDashboard() {
             <>
               <Button variant="outline" asChild>
                 <Link href="/centros-custo/distribuicao">
-                  <Wallet className="mr-2 h-4 w-4" />
+                  <Wallet className="h-4 w-4" />
                   Distribuir
                 </Link>
               </Button>
               <Button variant="outline" onClick={() => setEditOpen(true)}>
-                <Pencil className="mr-2 h-4 w-4" />
+                <Pencil className="h-4 w-4" />
                 Editar
               </Button>
             </>
@@ -706,7 +693,7 @@ export default function CostCenterDashboard() {
       </ConfirmDialog>
 
       {pendingRequest && (
-        <p className="flex items-center gap-2 rounded-2xl border border-amber-500/40 bg-amber-500/5 px-4 py-2.5 text-sm">
+        <p className="flex items-center gap-2 rounded-card border border-amber-500/40 bg-amber-500/5 px-4 py-2.5 text-sm">
           <HandCoins className="h-4 w-4 shrink-0 text-amber-600" />
           Pedido de {formatCurrency(pendingRequest.amount)} de{" "}
           {pendingRequest.requestedByName} aguardando o gestor financeiro.
@@ -716,7 +703,7 @@ export default function CostCenterDashboard() {
       {isLoadingYear ? (
         <DataSkeleton />
       ) : ledgerError ? (
-        <div className="rounded-2xl border border-destructive/40 bg-destructive/5 p-6">
+        <div className="rounded-card border border-destructive/40 bg-destructive/5 p-6">
           <div className="flex items-start gap-3">
             <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
             <div>
@@ -739,7 +726,7 @@ export default function CostCenterDashboard() {
         <>
           <section
             aria-labelledby="envelope-title"
-            className="rounded-2xl border bg-card shadow-xs"
+            className="rounded-card border bg-card"
           >
             <div className="flex flex-wrap items-baseline gap-x-12 gap-y-5 p-5">
               <div>

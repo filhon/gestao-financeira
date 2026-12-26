@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { transactionService } from "@/lib/services/transactionService";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import {
   Card,
   CardContent,
@@ -15,7 +15,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { Badge } from "@/components/ui/badge";
+import { Chip, Titulo } from "@/components/ui/tela";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -201,37 +201,30 @@ export default function ApprovalPage() {
 
   if (status === "success") {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-emerald-50 to-green-50 p-4">
-        <Card className="w-full max-w-md text-center border-emerald-200 shadow-xl">
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <Card className="w-full max-w-md text-center">
           <CardHeader>
-            <div className="mx-auto bg-emerald-100 p-4 rounded-full w-fit mb-4">
-              <CheckCircle2 className="h-12 w-12 text-emerald-600" />
+            <div className="mx-auto mb-2 w-fit">
+              <CheckCircle2 className="size-10 text-emerald-600 dark:text-emerald-400" />
             </div>
-            <CardTitle className="text-2xl text-emerald-700">
-              Aprovação Confirmada!
-            </CardTitle>
+            <CardTitle className="text-2xl">Aprovação Confirmada</CardTitle>
             <CardDescription className="text-base">
               A transação foi aprovada com sucesso e está pronta para pagamento.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">
             {transaction && (
-              <div className="bg-emerald-50 p-4 rounded-lg">
+              <div className="rounded-control bg-muted p-4">
                 <p className="text-sm text-muted-foreground mb-1">Transação</p>
-                <p className="font-semibold text-emerald-900">
-                  {transaction.description}
-                </p>
-                <p className="text-2xl font-bold font-financial text-emerald-700 mt-2">
+                <p className="font-semibold">{transaction.description}</p>
+                <p className="mt-2 font-financial text-2xl font-semibold">
                   {formatCurrency(getAdjustedAmount())}
                 </p>
               </div>
             )}
           </CardContent>
           <CardFooter className="justify-center">
-            <Button
-              onClick={() => router.push("/login")}
-              className="bg-emerald-600 hover:bg-emerald-700"
-            >
+            <Button onClick={() => router.push("/login")}>
               Acessar o Sistema
             </Button>
           </CardFooter>
@@ -242,15 +235,13 @@ export default function ApprovalPage() {
 
   if (status === "rejected") {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-red-50 to-orange-50 p-4">
-        <Card className="w-full max-w-md text-center border-red-200 shadow-xl">
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <Card className="w-full max-w-md text-center">
           <CardHeader>
-            <div className="mx-auto bg-red-100 p-4 rounded-full w-fit mb-4">
-              <XCircle className="h-12 w-12 text-red-600" />
+            <div className="mx-auto mb-2 w-fit">
+              <XCircle className="size-10 text-destructive" />
             </div>
-            <CardTitle className="text-2xl text-red-700">
-              Transação Rejeitada
-            </CardTitle>
+            <CardTitle className="text-2xl">Transação Rejeitada</CardTitle>
             <CardDescription className="text-base">
               A transação foi rejeitada e retornará ao solicitante.
             </CardDescription>
@@ -267,13 +258,13 @@ export default function ApprovalPage() {
 
   if (status === "error") {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-linear-to-br from-red-50 to-orange-50 p-4">
-        <Card className="w-full max-w-md text-center border-red-200 shadow-xl">
+      <div className="flex items-center justify-center min-h-screen bg-background p-4">
+        <Card className="w-full max-w-md text-center">
           <CardHeader>
-            <div className="mx-auto bg-red-100 p-4 rounded-full w-fit mb-4">
-              <XCircle className="h-12 w-12 text-red-600" />
+            <div className="mx-auto mb-2 w-fit">
+              <XCircle className="size-10 text-destructive" />
             </div>
-            <CardTitle className="text-2xl text-red-700">Erro</CardTitle>
+            <CardTitle className="text-2xl">Erro</CardTitle>
             <CardDescription className="text-base">
               {errorMessage}
             </CardDescription>
@@ -290,9 +281,9 @@ export default function ApprovalPage() {
 
   if (status === "loading" || !transaction) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
+      <div className="flex items-center justify-center min-h-screen bg-background">
         <div className="text-center">
-          <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto mb-4" />
+          <Loader2 className="h-12 w-12 animate-spin text-link mx-auto mb-4" />
           <p className="text-muted-foreground">Carregando...</p>
         </div>
       </div>
@@ -303,31 +294,22 @@ export default function ApprovalPage() {
   const isNew = isNewTransaction();
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-brand-50 to-info-50 p-4 py-8">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <Card className="shadow-lg border-t-4 border-t-blue-500">
-          <CardHeader>
-            <div className="flex items-start justify-between">
-              <div>
-                <CardTitle className="text-2xl mb-2">
-                  Solicitação de Aprovação
-                </CardTitle>
-                <CardDescription className="text-base">
-                  Revise os detalhes da transação e aprove ou rejeite conforme
-                  necessário.
-                </CardDescription>
-              </div>
-              <Badge
-                variant={isNew ? "default" : "secondary"}
-                className="text-sm"
-              >
-                {isNew ? "Nova" : "Em Análise"}
-              </Badge>
-            </div>
-          </CardHeader>
-        </Card>
+    <div className="min-h-screen bg-background p-4 py-8">
+      <div className="max-w-2xl mx-auto space-y-6">
+        <header className="flex items-start justify-between gap-4 [&>span]:shrink-0">
+          <div>
+            <Titulo>Solicitação de Aprovação</Titulo>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Revise os detalhes da transação e aprove ou rejeite conforme
+              necessário.
+            </p>
+          </div>
+          <Chip ponto={isNew ? "bg-primary" : undefined}>
+            {isNew ? "Nova" : "Em Análise"}
+          </Chip>
+        </header>
 
-        <Card className="shadow-lg">
+        <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Receipt className="h-5 w-5" />
@@ -363,9 +345,9 @@ export default function ApprovalPage() {
                     variant="ghost"
                     size="sm"
                     onClick={handleStartEdit}
-                    className="h-8 text-brand-600 hover:text-brand-700"
+                    className="h-8"
                   >
-                    <Edit2 className="h-3.5 w-3.5 mr-1" />
+                    <Edit2 className="h-3.5 w-3.5" />
                     Ajustar
                   </Button>
                 )}
@@ -384,17 +366,22 @@ export default function ApprovalPage() {
                   <Button
                     size="sm"
                     onClick={handleSaveEdit}
-                    className="bg-emerald-600 hover:bg-emerald-700"
+                    aria-label="Salvar valor"
                   >
                     <Check className="h-4 w-4" />
                   </Button>
-                  <Button size="sm" variant="ghost" onClick={handleCancelEdit}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    onClick={handleCancelEdit}
+                    aria-label="Cancelar ajuste"
+                  >
                     <X className="h-4 w-4" />
                   </Button>
                 </div>
               ) : (
                 <div className="space-y-1">
-                  <p className="text-3xl font-bold font-financial text-brand-600">
+                  <p className="font-financial text-3xl font-semibold">
                     {formatCurrency(adjustedAmount)}
                   </p>
                   {hasAmountChange() && (
@@ -461,36 +448,34 @@ export default function ApprovalPage() {
           </CardContent>
         </Card>
 
-        <Card className="shadow-lg">
-          <CardFooter className="flex flex-col sm:flex-row gap-3 pt-6">
-            <Button
-              variant="outline"
-              onClick={() => setShowRejectDialog(true)}
-              disabled={isSubmitting}
-              className="w-full sm:w-auto border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700"
-            >
-              <XCircle className="h-4 w-4 mr-2" />
-              Rejeitar
-            </Button>
-            <Button
-              onClick={handleApprove}
-              disabled={isSubmitting || isEditing}
-              className="w-full sm:flex-1 bg-emerald-600 hover:bg-emerald-700"
-            >
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Processando...
-                </>
-              ) : (
-                <>
-                  <CheckCircle2 className="h-4 w-4 mr-2" />
-                  Aprovar Transação
-                </>
-              )}
-            </Button>
-          </CardFooter>
-        </Card>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Button
+            variant="outline"
+            onClick={() => setShowRejectDialog(true)}
+            disabled={isSubmitting}
+            className="w-full sm:w-auto text-destructive hover:text-destructive"
+          >
+            <XCircle className="h-4 w-4" />
+            Rejeitar
+          </Button>
+          <Button
+            onClick={handleApprove}
+            disabled={isSubmitting || isEditing}
+            className="w-full sm:flex-1"
+          >
+            {isSubmitting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Processando...
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="h-4 w-4" />
+                Aprovar Transação
+              </>
+            )}
+          </Button>
+        </div>
       </div>
 
       <AlertDialog open={showRejectDialog} onOpenChange={setShowRejectDialog}>
@@ -516,11 +501,11 @@ export default function ApprovalPage() {
             <AlertDialogAction
               onClick={handleReject}
               disabled={!rejectReason.trim() || isSubmitting}
-              className="bg-red-600 hover:bg-red-700"
+              className={buttonVariants({ variant: "destructive" })}
             >
               {isSubmitting ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <Loader2 className="h-4 w-4 animate-spin" />
                   Rejeitando...
                 </>
               ) : (

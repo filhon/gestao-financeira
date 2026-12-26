@@ -86,24 +86,26 @@ export function Header() {
   };
 
   return (
-    <header className="flex h-16 items-center justify-between border-b bg-card px-4 md:border-b-0 md:bg-canvas md:px-8 gap-3">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b bg-card px-4 md:border-b-0 md:bg-canvas md:px-6 gap-3">
       {/* Mobile: Compact logo | Desktop: Search bar */}
       <div className="flex items-center gap-2 md:hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/favicon.svg" alt="" className="h-7 w-7 shrink-0" />
-        <span className="text-sm font-semibold tracking-tight">Financeiro</span>
+        <span className="font-heading text-sm font-semibold tracking-tight">
+          Financeiro
+        </span>
       </div>
 
       <button
         type="button"
-        className="hidden md:flex w-80 items-center gap-2 px-3.5 py-2 rounded-full border bg-card shadow-xs cursor-pointer hover:border-foreground/15 active:bg-muted active:duration-0 transition-colors group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+        className="hidden md:flex w-80 items-center gap-2 px-3.5 py-2 rounded-control border bg-card cursor-pointer hover:border-foreground/15 active:bg-muted active:duration-0 transition-colors group focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
         onClick={openSearch}
       >
         <Search className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
-        <span className="flex-1 text-left text-sm text-muted-foreground/70">
+        <span className="flex-1 text-left text-sm text-muted-foreground">
           Buscar ou ir para…
         </span>
-        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded-full border border-border/60 bg-muted px-2 font-mono text-[10px] font-medium text-muted-foreground/60 sm:flex">
+        <kbd className="pointer-events-none hidden h-5 select-none items-center gap-1 rounded-chip border border-border/60 bg-muted px-2 font-mono text-[10px] font-medium text-muted-foreground sm:flex">
           {isMac ? "⌘K" : "Ctrl+K"}
         </kbd>
       </button>
@@ -113,7 +115,7 @@ export function Header() {
         {/* Mobile: Search icon button */}
         <button
           onClick={openSearch}
-          className="md:hidden flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          className="md:hidden flex h-11 w-11 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           aria-label="Buscar"
         >
           <Search className="h-4.5 w-4.5" />
@@ -128,8 +130,8 @@ export function Header() {
               <button
                 aria-label="Menu do usuário"
                 className={cn(
-                  "flex items-center gap-2.5 rounded-md px-1.5 py-1 transition-colors",
-                  "hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring",
+                  "flex items-center gap-2.5 rounded-control p-1 transition-colors sm:pl-3 active:bg-muted active:duration-0",
+                  "hover:bg-muted focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50",
                 )}
               >
                 <div className="hidden sm:block text-right min-w-0">
@@ -169,7 +171,7 @@ export function Header() {
                 onClick={() => router.push(`/perfil/${user?.uid}`)}
                 className="cursor-pointer"
               >
-                <User className="mr-2 h-3.5 w-3.5" />
+                <User className="h-3.5 w-3.5" />
                 <span>Meu Perfil</span>
               </DropdownMenuItem>
               <DropdownMenuSub>
@@ -199,14 +201,14 @@ export function Header() {
                 onClick={() => openFeedback()}
                 className="cursor-pointer"
               >
-                <MessageSquare className="mr-2 h-3.5 w-3.5" />
+                <MessageSquare className="h-3.5 w-3.5" />
                 <span>Falar com a equipe</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => router.push("/feedback")}
                 className="cursor-pointer"
               >
-                <Inbox className="mr-2 h-3.5 w-3.5" />
+                <Inbox className="h-3.5 w-3.5" />
                 <span>Meus chamados</span>
               </DropdownMenuItem>
               <DropdownMenuSeparator />
@@ -214,7 +216,7 @@ export function Header() {
                 onClick={logout}
                 className="text-destructive cursor-pointer focus:text-destructive"
               >
-                <LogOut className="mr-2 h-3.5 w-3.5" />
+                <LogOut className="h-3.5 w-3.5" />
                 <span>Sair</span>
               </DropdownMenuItem>
             </DropdownMenuContent>

@@ -595,7 +595,7 @@ export function GlobalSearch() {
         )}
       </CommandList>
 
-      <div className="flex items-center gap-2 border-t px-3 py-2 text-[10px] text-muted-foreground">
+      <div className="flex items-center gap-2 border-t px-3 py-2 text-xs text-muted-foreground">
         <span>↑↓ navegar</span>
         <span className="opacity-40">·</span>
         <span>↵ abrir</span>

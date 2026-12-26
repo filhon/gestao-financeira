@@ -428,7 +428,7 @@ export function BulkImportDialog({
       {/* Download template */}
       <div className="flex justify-center">
         <Button variant="outline" onClick={handleDownloadTemplate}>
-          <Download className="mr-2 h-4 w-4" />
+          <Download className="h-4 w-4" />
           Baixar Modelo de Planilha
         </Button>
       </div>
@@ -437,7 +437,7 @@ export function BulkImportDialog({
 
   const renderProcessingStep = () => (
     <div className="py-12 space-y-6 text-center">
-      <FileSpreadsheet className="mx-auto h-16 w-16 text-primary animate-pulse" />
+      <FileSpreadsheet className="mx-auto h-16 w-16 text-link animate-pulse" />
       <div>
         <p className="text-lg font-medium mb-2">Processando arquivo...</p>
         <p className="text-sm text-muted-foreground">
@@ -507,7 +507,7 @@ export function BulkImportDialog({
             variant="destructive"
             onClick={handleDeleteSelected}
           >
-            <Trash2 className="h-4 w-4 mr-1" />
+            <Trash2 className="h-4 w-4" />
             Excluir ({selectedIds.size})
           </Button>
         )}
@@ -747,7 +747,7 @@ export function BulkImportDialog({
 
   const renderImportingStep = () => (
     <div className="py-12 space-y-6 text-center">
-      <Loader2 className="mx-auto h-16 w-16 text-primary animate-spin" />
+      <Loader2 className="mx-auto h-16 w-16 text-link animate-spin" />
       <div>
         <p className="text-lg font-medium mb-2">Importando transações...</p>
         <p className="text-sm text-muted-foreground">

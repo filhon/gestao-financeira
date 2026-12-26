@@ -373,7 +373,10 @@ function FillMark({ source }: { source?: FillSource }) {
   if (!source) return null;
   const { label, Icon } = SOURCE[source];
   return (
-    <span title={label} className="inline-flex text-info-600 dark:text-info-400">
+    <span
+      title={label}
+      className="inline-flex text-info-600 dark:text-info-400"
+    >
       <Icon className="h-3.5 w-3.5" aria-hidden />
       <span className="sr-only">{label}</span>
     </span>
@@ -1865,7 +1868,7 @@ export function TransactionForm({
                               field.value ||
                               "Buscar no cadastro…"}
                           </span>
-                          <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                          <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
                         </Button>
                       </FormControl>
                     </PopoverTrigger>
@@ -2388,7 +2391,7 @@ export function TransactionForm({
                                       </span>
                                     )
                                   ))}
-                                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                <ChevronsUpDown className="h-4 w-4 shrink-0 opacity-50" />
                               </Button>
                             </FormControl>
                           </PopoverTrigger>

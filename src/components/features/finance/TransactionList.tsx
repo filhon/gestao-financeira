@@ -30,6 +30,7 @@ import {
   Barcode,
   CheckCircle2,
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   ChevronsUpDown,
   CircleCheck,
@@ -53,7 +54,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
-import { Badge } from "@/components/ui/badge";
+import { Chip, FOCO, TELA } from "@/components/ui/tela";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
@@ -153,40 +154,36 @@ const COPY = {
 
 const STATUS: Record<
   string,
-  { label: string; receivable?: string; className: string; dot?: string }
+  { label: string; receivable?: string; dot?: string; asks?: boolean }
 > = {
-  // Rascunho é o estado comum: texto apagado, sem badge (ver StatusBadge).
-  draft: { label: "Rascunho", className: "" },
+  // Rascunho é o estado comum: chip neutro, sem ponto.
+  draft: { label: "Rascunho" },
   pending_approval: {
     label: "Pendente",
-    className: "",
     dot: "bg-amber-500",
   },
   approved: {
     label: "Aprovado",
     receivable: "Ag. Recebimento",
-    className: "",
     dot: "bg-emerald-500",
   },
   pending_authorization: {
     label: "Ag. Autorização",
-    className: "",
     dot: "bg-brand-400",
   },
   authorized: {
     label: "Autorizado",
-    className: "",
     dot: "bg-primary",
   },
   paid: {
     label: "Pago",
     receivable: "Recebido",
-    className: "",
     dot: "bg-info-500",
   },
   rejected: {
     label: "Rejeitado",
-    className: "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300",
+    dot: "bg-red-500",
+    asks: true,
   },
 };
 
@@ -196,22 +193,11 @@ const statusLabel = (status: string, type: Kind) =>
   status;
 
 export function StatusBadge({ status, type }: { status: string; type: Kind }) {
-  if (status === "draft") {
-    return (
-      <span className="text-xs text-muted-foreground">
-        {statusLabel(status, type)}
-      </span>
-    );
-  }
   const s = STATUS[status];
   return (
-    <Badge
-      variant="secondary"
-      className={cn("gap-1.5 font-medium", s?.className)}
-    >
-      {s?.dot && <span className={cn("size-1.5 rounded-full", s.dot)} />}
+    <Chip ponto={s?.dot} pede={s?.asks}>
       {statusLabel(status, type)}
-    </Badge>
+    </Chip>
   );
 }
 
@@ -960,17 +946,31 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
 
   const openBatchDialog = () => setBulkDialog("batch");
 
+  const [closedGroups, setClosedGroups] = useState<ReadonlySet<string>>(
+    new Set(),
+  );
+  const toggleGroup = (key: string) =>
+    setClosedGroups((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(key)) next.add(key);
+      return next;
+    });
+
   // ── Teclado ──────────────────────────────────────────────────────────────
   const moveActive = (delta: number) => {
-    if (stale || flat.length === 0) return;
-    const index = flat.findIndex((t) => t.id === activeId);
+    // As teclas pulam o que está recolhido.
+    const visible = groups
+      ? groups.flatMap((g) => (closedGroups.has(g.key) ? [] : g.rows))
+      : flat;
+    if (stale || visible.length === 0) return;
+    const index = visible.findIndex((t) => t.id === activeId);
     const next =
-      flat[
+      visible[
         index < 0
           ? delta > 0
             ? 0
-            : flat.length - 1
-          : Math.min(flat.length - 1, Math.max(0, index + delta))
+            : visible.length - 1
+          : Math.min(visible.length - 1, Math.max(0, index + delta))
       ];
     setActiveId(next.id);
     if (panelOpen) {
@@ -1115,6 +1115,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         >
           <SelectTrigger
             className={mobile ? "w-full" : "w-[190px]"}
+            data-ativo={prefs.costCenterId !== "all"}
             aria-label="Centro de custo"
           >
             <SelectValue placeholder="Centro de custo" />
@@ -1138,6 +1139,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         >
           <SelectTrigger
             className={mobile ? "w-full" : "w-[140px]"}
+            data-ativo={prefs.batchFilter !== "all"}
             aria-label="Lote"
           >
             <SelectValue />
@@ -1156,6 +1158,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         >
           <SelectTrigger
             className={mobile ? "w-full" : "w-[170px]"}
+            data-ativo={prefs.status !== "all"}
             aria-label="Status"
           >
             <SelectValue />
@@ -1190,7 +1193,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
   const weekTotals = totals?.[tabs.findIndex((t) => t.id === "week")];
 
   const gridCols =
-    "md:grid-cols-[2rem_7rem_minmax(0,2fr)_minmax(0,1.2fr)_9.5rem_9rem_6.5rem]";
+    "md:grid-cols-[1.5rem_9rem_minmax(0,2fr)_minmax(0,1.2fr)_7.5rem_8.5rem_6rem] 2xl:grid-cols-[1.5rem_9rem_minmax(0,2fr)_minmax(0,1.2fr)_16rem_12rem_6rem]";
 
   // Função, não componente: declarado aqui, remontaria o cabeçalho a cada render.
   const sortHead = (field: string, label: string, className?: string) => (
@@ -1206,9 +1209,9 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
       {sortConfig?.key !== field ? (
         <ChevronsUpDown className="h-3.5 w-3.5 opacity-40" />
       ) : sortConfig.direction === "asc" ? (
-        <ChevronUp className="h-3.5 w-3.5 text-primary" />
+        <ChevronUp className="h-3.5 w-3.5 text-link" />
       ) : (
-        <ChevronDown className="h-3.5 w-3.5 text-primary" />
+        <ChevronDown className="h-3.5 w-3.5 text-link" />
       )}
     </button>
   );
@@ -1349,31 +1352,31 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
           </DropdownMenuItem>
           {payAllowed && (
             <DropdownMenuItem onClick={() => openPay(t)}>
-              <Banknote className="mr-2 h-4 w-4" />
+              <Banknote className="h-4 w-4" />
               Confirmar {isPayable ? "pagamento" : "recebimento"}
             </DropdownMenuItem>
           )}
           {t.barcode && (
             <DropdownMenuItem onClick={() => copyBarcode(t)}>
-              <Barcode className="mr-2 h-4 w-4" />
+              <Barcode className="h-4 w-4" />
               Copiar linha digitável
             </DropdownMenuItem>
           )}
           {canHold(t) && (
             <DropdownMenuItem onClick={() => openPanel(t, "hold")}>
-              <Lock className="mr-2 h-4 w-4" />
+              <Lock className="h-4 w-4" />
               {t.paymentHold ? "Liberar pagamento" : "Bloquear pagamento"}
             </DropdownMenuItem>
           )}
           {canPromise(t) && (
             <DropdownMenuItem onClick={() => openPanel(t, "promise")}>
-              <Handshake className="mr-2 h-4 w-4" />
+              <Handshake className="h-4 w-4" />
               {promise ? "Alterar promessa" : "Registrar promessa"}
             </DropdownMenuItem>
           )}
           {canRevert(t) && (
             <DropdownMenuItem onClick={() => revertToDraft(t)}>
-              <RotateCcw className="mr-2 h-4 w-4" />
+              <RotateCcw className="h-4 w-4" />
               Reverter para rascunho
             </DropdownMenuItem>
           )}
@@ -1384,7 +1387,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
                 onClick={() => setDeleteId(t.id)}
                 className="text-red-600 focus:text-red-700"
               >
-                <Trash2 className="mr-2 h-4 w-4" />
+                <Trash2 className="h-4 w-4" />
                 Excluir
               </DropdownMenuItem>
             </>
@@ -1403,7 +1406,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         onClick={() => openPanel(t)}
         onFocus={() => setActiveId(t.id)}
         className={cn(
-          "group relative cursor-pointer border-b outline-none transition-colors hover:bg-muted/50 active:bg-muted active:duration-0",
+          "group relative scroll-mt-9 cursor-pointer border-b outline-none transition-colors hover:bg-muted/50 active:bg-muted active:duration-0",
           selected && "bg-primary/5",
           active && "bg-muted/60 ring-1 ring-inset ring-primary/40",
         )}
@@ -1411,7 +1414,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         {/* Desktop */}
         <div
           className={cn(
-            "hidden md:grid items-center gap-3 px-4 py-3 text-sm",
+            "hidden min-h-10 items-center gap-3 px-4 py-1 text-sm md:grid",
             gridCols,
           )}
         >
@@ -1426,35 +1429,44 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
               aria-label={`Selecionar ${t.description}`}
             />
           </div>
-          <div className="flex flex-col leading-tight">
+          <div className="flex items-baseline gap-2 whitespace-nowrap">
             <span className="font-financial tabular-nums">
               {format(t.dueDate, "dd/MM/yy")}
             </span>
             {dueLabel}
           </div>
-          <div className="min-w-0">
-            <p className="truncate font-semibold" title={t.description}>
+          {/* Os avisos ficam ao lado da descrição; sem espaço, descem uma linha. */}
+          <div className="flex min-w-0 flex-wrap items-center gap-x-2.5">
+            <p
+              className="max-w-full truncate font-semibold"
+              title={t.description}
+            >
               {description}
             </p>
-            <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 empty:hidden">
-              {flags}
-            </div>
+            {flags}
           </div>
-          <div className="min-w-0 text-muted-foreground">
-            <p className="truncate" title={t.supplierOrClient}>
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 text-muted-foreground">
+            <p className="max-w-full truncate" title={t.supplierOrClient}>
               {t.supplierOrClient || "—"}
             </p>
             {punctuality && punctualityRows.has(t.id) && (
               <PunctualityNote {...punctuality} />
             )}
           </div>
-          <div className="text-right font-financial tabular-nums">
-            <p className="font-semibold">{formatCurrency(t.amount)}</p>
+          {/* Em tela estreita, os encargos da linha ficam na dica do valor e na soma do grupo. */}
+          <div
+            className="flex flex-wrap items-baseline justify-end gap-x-2.5 font-financial"
+            title={
+              charges
+                ? `Com encargos ${formatCurrency(charges.total)}: multa ${formatCurrency(charges.fee)} + juros ${formatCurrency(charges.interest)} (${charges.days} dias)`
+                : undefined
+            }
+          >
+            <p className="order-last font-semibold">
+              {formatCurrency(t.amount)}
+            </p>
             {charges && (
-              <p
-                className="text-xs text-muted-foreground"
-                title={`Multa ${formatCurrency(charges.fee)} + juros ${formatCurrency(charges.interest)} (${charges.days} dias)`}
-              >
+              <p className="hidden text-xs text-muted-foreground 2xl:block">
                 c/ encargos {formatCurrency(charges.total)}
               </p>
             )}
@@ -1467,7 +1479,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
               )}
           </div>
           {/* Recuo separa o status do valor: sem ele, "R$ 2.500,00 Rascunho" lia como uma coisa só. */}
-          <div className="flex flex-col items-start gap-0.5 pl-3">
+          <div className="flex flex-wrap items-center gap-x-2 pl-3">
             {statusCell}
             {tab === "queue" && t.updatedAt && (
               <span className="text-xs text-muted-foreground">
@@ -1476,12 +1488,12 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             )}
           </div>
           <div
-            className="flex items-center justify-end gap-0.5"
+            className="-mr-2 flex items-center justify-end"
             onClick={(e) => e.stopPropagation()}
           >
             <div
               className={cn(
-                "flex items-center gap-0.5 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100",
+                "flex items-center opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100",
                 active && "opacity-100",
               )}
             >
@@ -1565,7 +1577,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className={TELA}>
       {/* ── Abas por situação ─────────────────────────────────────────── */}
       <SituationTabs
         tabs={tabs}
@@ -1594,7 +1606,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
                 e.currentTarget.blur();
               }
             }}
-            className="h-10 rounded-full pl-9 pr-8 shadow-xs"
+            className="h-11 md:h-9 rounded-field pl-9 pr-8"
           />
           {searchTerm && (
             <button
@@ -1607,7 +1619,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             </button>
           )}
         </div>
-        <div className="hidden flex-wrap items-center gap-2 md:flex [&_[data-slot=select-trigger]]:h-10 [&_[data-slot=select-trigger]]:rounded-full [&_[data-slot=button]]:h-10">
+        <div className="hidden flex-wrap items-center gap-2 md:flex [&_[data-slot=select-trigger]]:h-11 md:[&_[data-slot=select-trigger]]:h-9 [&_[data-slot=button]]:h-11 md:[&_[data-slot=button]]:h-9">
           {filterControls(false)}
           {activeFilterCount > 0 && (
             <Button
@@ -1616,7 +1628,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
               className="text-muted-foreground"
               onClick={clearFilters}
             >
-              <X className="mr-1 h-3.5 w-3.5" />
+              <X className="h-3.5 w-3.5" />
               Limpar filtros
             </Button>
           )}
@@ -1626,9 +1638,9 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
           onClick={() => setMobileFiltersOpen(true)}
           aria-label="Abrir filtros"
           className={cn(
-            "relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border bg-card shadow-xs active:bg-muted active:duration-0 md:hidden",
+            "relative flex h-11 w-11 shrink-0 items-center justify-center rounded-field border bg-card active:bg-muted active:duration-0 md:hidden",
             activeFilterCount > 0
-              ? "border-primary bg-primary/10 text-primary"
+              ? "border-primary bg-primary/10 text-link"
               : "border-input text-muted-foreground",
           )}
         >
@@ -1646,362 +1658,377 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
         )}
       </div>
 
-      <div className="flex flex-col rounded-2xl border bg-card shadow-xs">
-
-      {/* ── Caixa negativo previsto ───────────────────────────────────── */}
-      {showProjection && firstNegative && (
-        <div
-          role="status"
-          className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-t-2xl border-b bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300"
-        >
-          <AlertTriangle className="h-4 w-4 shrink-0" />
-          <span>
-            Saldo previsto fica negativo em{" "}
-            <span className="font-medium">
-              {format(parseISO(firstNegative.isoDate), "EEEE, dd/MM", {
-                locale: ptBR,
-              })}
-            </span>
-            :{" "}
-            <span className="font-financial font-semibold tabular-nums">
-              {formatCurrency(firstNegative.balance)}
-            </span>
-          </span>
-          <Button
-            variant="link"
-            size="sm"
-            className="h-auto p-0 text-red-800 dark:text-red-300"
-            onClick={() => {
-              const el = document.getElementById(
-                `grupo-${firstNegative.isoDate}`,
-              );
-              if (el) {
-                el.scrollIntoView({ block: "start", behavior: "smooth" });
-                return;
-              }
-              const days = differenceInCalendarDays(
-                parseISO(firstNegative.isoDate),
-                today,
-              );
-              setPref(
-                "tab",
-                days <= 0 ? "today" : days <= 7 ? "week" : "future",
-              );
-              setSearchTerm("");
-            }}
+      <div className="flex flex-col rounded-card border bg-card painel:min-h-0 painel:overflow-hidden">
+        {/* ── Caixa negativo previsto ───────────────────────────────────── */}
+        {showProjection && firstNegative && (
+          <div
+            role="status"
+            className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-t-card border-b bg-red-50 px-4 py-2 text-sm text-red-800 dark:bg-red-950/40 dark:text-red-300"
           >
-            Ver o dia
-          </Button>
-        </div>
-      )}
-
-      {/* ── Cabeçalho das colunas ─────────────────────────────────────── */}
-      <div
-        className={cn(
-          "hidden md:grid items-center gap-3 border-b px-4 py-3 text-[11px] font-medium uppercase tracking-wider text-muted-foreground",
-          gridCols,
-          listEmpty && "md:hidden",
+            <AlertTriangle className="h-4 w-4 shrink-0" />
+            <span>
+              Saldo previsto fica negativo em{" "}
+              <span className="font-medium">
+                {format(parseISO(firstNegative.isoDate), "EEEE, dd/MM", {
+                  locale: ptBR,
+                })}
+              </span>
+              :{" "}
+              <span className="font-financial font-semibold tabular-nums">
+                {formatCurrency(firstNegative.balance)}
+              </span>
+            </span>
+            <Button
+              variant="link"
+              size="sm"
+              className="h-auto p-0 text-red-800 dark:text-red-300"
+              onClick={() => {
+                const el = document.getElementById(
+                  `grupo-${firstNegative.isoDate}`,
+                );
+                if (el) {
+                  el.scrollIntoView({ block: "start", behavior: "smooth" });
+                  return;
+                }
+                const days = differenceInCalendarDays(
+                  parseISO(firstNegative.isoDate),
+                  today,
+                );
+                setPref(
+                  "tab",
+                  days <= 0 ? "today" : days <= 7 ? "week" : "future",
+                );
+                setSearchTerm("");
+              }}
+            >
+              Ver o dia
+            </Button>
+          </div>
         )}
-      >
-        <Checkbox
-          checked={allSelected}
-          disabled={stale}
-          onCheckedChange={(c) =>
-            setSelectedIds(c ? new Set(flat.map((t) => t.id)) : new Set())
-          }
-          aria-label="Selecionar todas"
-        />
-        {sortHead("dueDate", "Vencimento")}
-        {sortHead("description", "Descrição")}
-        {sortHead("supplierOrClient", copy.counterpart)}
-        {sortHead("amount", "Valor", "justify-end")}
-        {sortHead("status", "Status", "pl-3")}
-        <span className="sr-only">Ações</span>
-      </div>
 
-      {/* ── Linhas ────────────────────────────────────────────────────── */}
-      {isLoading || seekingBatch || (stale && flat.length === 0) ? (
-        <ListSkeleton />
-      ) : isError ? (
-        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
-          <p className="text-sm font-medium">
-            Não foi possível carregar as contas.
-          </p>
-          <Button variant="outline" size="sm" onClick={refresh}>
-            Tentar de novo
-          </Button>
-        </div>
-      ) : flat.length === 0 ? (
-        <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-muted-foreground">
-          {tab === "overdue" && !searching && activeFilterCount === 0 ? (
-            <CircleCheck className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
-          ) : null}
-          <p className="text-sm font-medium">
-            {searching
-              ? `Nenhum resultado para "${searchTerm.trim()}"`
-              : noData
-                ? copy.empty
-                : EMPTY[tab]}
-          </p>
-          {(searching || activeFilterCount > 0) && (
-            <Button
-              variant="link"
-              size="sm"
-              className="h-auto p-0 text-xs"
-              onClick={clearFilters}
-            >
-              Limpar busca e filtros
-            </Button>
-          )}
-          {noData && onCreate && (
-            <Button
-              variant="link"
-              size="sm"
-              className="h-auto p-0 text-xs"
-              onClick={onCreate}
-            >
-              {copy.create}
-            </Button>
-          )}
-          {!searching &&
-            !noData &&
-            (tab === "overdue" || tab === "today") &&
-            weekTotals?.count !== 0 && (
-              <Button
-                variant="link"
-                size="sm"
-                className="h-auto p-0 text-xs"
-                onClick={() => setPref("tab", "week")}
-              >
-                Ver os próximos 7 dias
-                {weekTotals && ` (${weekTotals.count})`}
-              </Button>
+        {/* Só daqui até o rodapé rola; em janela baixa ou no celular, a página. */}
+        <div className="painel:min-h-0 painel:overflow-y-auto">
+          {/* ── Cabeçalho das colunas ─────────────────────────────────────── */}
+          <div
+            className={cn(
+              "sticky top-0 z-20 hidden h-9 items-center gap-3 rounded-t-card bg-card px-4 text-xs font-semibold text-muted-foreground shadow-[inset_0_-1px_0_var(--border)] md:grid",
+              gridCols,
+              listEmpty && "md:hidden",
             )}
-        </div>
-      ) : (
-        <ul
-          aria-label="Contas"
-          aria-busy={stale}
-          inert={stale}
-          className={cn("transition-opacity", stale && "opacity-50")}
-        >
-          {groups
-            ? groups.map((g) => {
-                const negative = g.balance !== undefined && g.balance < 0;
-                const partial = hasMore && g.key === lastGroupKey;
-                const server = partial ? lastGroupTotals : undefined;
-                const count = server?.[0].count ?? g.rows.length;
-                const total = server?.[0].total ?? g.total;
-                const drafts = server ? server[1].count : g.drafts;
-                // Encargos dependem da regra de cada entidade: só fecham com o grupo inteiro.
-                const corrected = partial ? undefined : g.corrected;
-                const picked = g.rows.filter((t) =>
-                  selectedIds.has(t.id),
-                ).length;
-                return (
-                  <li
-                    key={g.key}
-                    id={`grupo-${g.key}`}
-                    className="scroll-mt-16"
+          >
+            <Checkbox
+              checked={allSelected}
+              disabled={stale}
+              onCheckedChange={(c) =>
+                setSelectedIds(c ? new Set(flat.map((t) => t.id)) : new Set())
+              }
+              aria-label="Selecionar todas"
+            />
+            {sortHead("dueDate", "Vencimento")}
+            {sortHead("description", "Descrição")}
+            {sortHead("supplierOrClient", copy.counterpart)}
+            {sortHead("amount", "Valor", "justify-end")}
+            {sortHead("status", "Status", "pl-3")}
+            <span className="sr-only">Ações</span>
+          </div>
+
+          {/* ── Linhas ────────────────────────────────────────────────────── */}
+          {isLoading || seekingBatch || (stale && flat.length === 0) ? (
+            <ListSkeleton />
+          ) : isError ? (
+            <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
+              <p className="text-sm font-medium">
+                Não foi possível carregar as contas.
+              </p>
+              <Button variant="outline" size="sm" onClick={refresh}>
+                Tentar de novo
+              </Button>
+            </div>
+          ) : flat.length === 0 ? (
+            <div className="flex flex-col items-center gap-2 px-4 py-12 text-center text-muted-foreground">
+              {tab === "overdue" && !searching && activeFilterCount === 0 ? (
+                <CircleCheck className="h-8 w-8 text-emerald-600 dark:text-emerald-400" />
+              ) : null}
+              <p className="text-sm font-medium">
+                {searching
+                  ? `Nenhum resultado para "${searchTerm.trim()}"`
+                  : noData
+                    ? copy.empty
+                    : EMPTY[tab]}
+              </p>
+              {(searching || activeFilterCount > 0) && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  onClick={clearFilters}
+                >
+                  Limpar busca e filtros
+                </Button>
+              )}
+              {noData && onCreate && (
+                <Button
+                  variant="link"
+                  size="sm"
+                  className="h-auto p-0 text-xs"
+                  onClick={onCreate}
+                >
+                  {copy.create}
+                </Button>
+              )}
+              {!searching &&
+                !noData &&
+                (tab === "overdue" || tab === "today") &&
+                weekTotals?.count !== 0 && (
+                  <Button
+                    variant="link"
+                    size="sm"
+                    className="h-auto p-0 text-xs"
+                    onClick={() => setPref("tab", "week")}
                   >
-                    {/* Mesma grade das linhas: o total cai sob a coluna Valor. */}
-                    <div
-                      className={cn(
-                        "flex flex-wrap items-center gap-x-4 gap-y-0.5 border-b px-4 py-2.5 text-xs md:grid md:gap-3",
-                        gridCols,
-                        negative && "bg-red-50 dark:bg-red-950/30",
-                      )}
-                    >
-                      <div className="hidden md:flex">
-                        <Checkbox
-                          checked={
-                            picked === 0
-                              ? false
-                              : picked === g.rows.length
-                                ? true
-                                : "indeterminate"
-                          }
-                          onCheckedChange={(c) =>
-                            setMany(
-                              g.rows.map((t) => t.id),
-                              c === true,
-                            )
-                          }
-                          aria-label={`Selecionar ${g.label}`}
-                        />
-                      </div>
-                      <span className="flex flex-wrap items-center gap-x-2 text-sm font-semibold text-foreground md:col-[2/5]">
-                        <span
-                          aria-hidden
+                    Ver os próximos 7 dias
+                    {weekTotals && ` (${weekTotals.count})`}
+                  </Button>
+                )}
+            </div>
+          ) : (
+            <ul
+              aria-label="Contas"
+              aria-busy={stale}
+              inert={stale}
+              className={cn("transition-opacity", stale && "opacity-50")}
+            >
+              {groups
+                ? groups.map((g) => {
+                    const negative = g.balance !== undefined && g.balance < 0;
+                    const closed = closedGroups.has(g.key);
+                    const partial = hasMore && g.key === lastGroupKey;
+                    const server = partial ? lastGroupTotals : undefined;
+                    const count = server?.[0].count ?? g.rows.length;
+                    const total = server?.[0].total ?? g.total;
+                    const drafts = server ? server[1].count : g.drafts;
+                    // Encargos dependem da regra de cada entidade: só fecham com o grupo inteiro.
+                    const corrected = partial ? undefined : g.corrected;
+                    const picked = g.rows.filter((t) =>
+                      selectedIds.has(t.id),
+                    ).length;
+                    return (
+                      <li
+                        key={g.key}
+                        id={`grupo-${g.key}`}
+                        className="scroll-mt-9"
+                      >
+                        {/* Mesma grade das linhas: o total cai sob a coluna Valor. */}
+                        <div
                           className={cn(
-                            "size-1.5 rounded-full",
-                            negative ? "bg-red-500" : "bg-foreground/70",
+                            "flex min-h-10 flex-wrap items-center gap-x-4 gap-y-0.5 border-b bg-muted px-4 py-1.5 text-xs md:grid md:gap-3 md:py-0",
+                            gridCols,
+                            negative && "bg-red-50 dark:bg-red-950/30",
                           )}
-                        />
-                        {g.label}
-                        <span className="rounded-full bg-muted px-2 py-0.5 text-[11px] font-medium tabular-nums text-muted-foreground">
-                          {count}
-                        </span>
-                        <span className="text-xs font-normal text-muted-foreground">
-                          {count === 1 ? "conta" : "contas"}
-                          {isPayable && tab !== "future" && drafts > 0 && (
-                            <>
-                              {" · "}
-                              {drafts === count
-                                ? drafts === 1
-                                  ? "em rascunho"
-                                  : "todas em rascunho"
-                                : `${drafts} em rascunho`}
-                            </>
+                        >
+                          <div className="hidden md:flex">
+                            <Checkbox
+                              checked={
+                                picked === 0
+                                  ? false
+                                  : picked === g.rows.length
+                                    ? true
+                                    : "indeterminate"
+                              }
+                              onCheckedChange={(c) =>
+                                setMany(
+                                  g.rows.map((t) => t.id),
+                                  c === true,
+                                )
+                              }
+                              aria-label={`Selecionar ${g.label}`}
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            aria-expanded={!closed}
+                            onClick={() => toggleGroup(g.key)}
+                            className={cn(
+                              "flex min-h-10 cursor-pointer flex-wrap items-center gap-x-2 text-left text-sm font-semibold text-foreground active:opacity-60 active:duration-0 md:col-[2/5]",
+                              FOCO,
+                            )}
+                          >
+                            <ChevronRight
+                              aria-hidden
+                              className={cn(
+                                "-ml-1 size-4 text-muted-foreground transition-transform",
+                                !closed && "rotate-90",
+                              )}
+                            />
+                            {g.label}
+                            <span className="text-xs font-normal tabular-nums text-muted-foreground">
+                              {count} {count === 1 ? "conta" : "contas"}
+                              {isPayable && tab !== "future" && drafts > 0 && (
+                                <>
+                                  {" · "}
+                                  {drafts === count
+                                    ? drafts === 1
+                                      ? "em rascunho"
+                                      : "todas em rascunho"
+                                    : `${drafts} em rascunho`}
+                                </>
+                              )}
+                              {partial && !server && (
+                                <span title="Soma só das contas já carregadas; role para carregar o resto">
+                                  {" · parcial"}
+                                </span>
+                              )}
+                            </span>
+                          </button>
+                          <span className="ml-auto font-financial text-sm font-semibold tabular-nums text-foreground md:ml-0 md:text-right">
+                            {formatCurrency(total)}
+                          </span>
+                          {(corrected !== undefined ||
+                            g.balance !== undefined) && (
+                            <span
+                              className={cn(
+                                "whitespace-nowrap font-financial tabular-nums md:col-[6/-1]",
+                                negative
+                                  ? "font-medium text-red-700 dark:text-red-300"
+                                  : "text-muted-foreground",
+                              )}
+                              title={
+                                g.balance !== undefined
+                                  ? "Saldo previsto no fim do dia, somando contas a pagar e a receber"
+                                  : undefined
+                              }
+                            >
+                              {corrected !== undefined
+                                ? `c/ encargos ${formatCurrency(corrected)}`
+                                : `saldo previsto ${formatCurrency(g.balance!)}`}
+                            </span>
                           )}
-                          {partial && !server && (
-                            <span title="Soma só das contas já carregadas; role para carregar o resto">
-                              {" · parcial"}
+                        </div>
+                        {!closed && <ul>{g.rows.map(renderRow)}</ul>}
+                      </li>
+                    );
+                  })
+                : flat.map(renderRow)}
+            </ul>
+          )}
+
+          {!searching && hasMore && (
+            <div
+              ref={sentinelRef}
+              className={isFetchingNextPage ? "py-3" : "h-px"}
+            >
+              {isFetchingNextPage && (
+                <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                  Carregando mais...
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* ── Rodapé fixo: totais, seleção e ações em lote ──────────────────
+          Onde a página rola, o `sticky` conta a partir do padding dela
+          (DashboardShell: pb-5 no desktop, 5.5rem + safe-area no celular);
+          o deslocamento negativo encosta a barra na borda (ou no topo da
+          barra de navegação do celular), sem linhas passando por baixo. */}
+        <div className="sticky -bottom-4 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-card border-t bg-card/95 px-4 py-2.5 backdrop-blur-sm md:-bottom-5 md:py-1.5 painel:static">
+          {selectedIds.size > 0 ? (
+            <>
+              <span className="flex items-center gap-1.5 text-sm">
+                <CheckCircle2 className="h-4 w-4 text-link" />
+                <span className="font-medium">
+                  {selectedIds.size} selecionada{selectedIds.size !== 1 && "s"}
+                </span>
+                <span className="font-financial tabular-nums text-muted-foreground">
+                  {formatCurrency(selectedTotal)}
+                </span>
+                {allSelected && !searching && hasMore && (
+                  <span className="text-xs text-amber-700 dark:text-amber-400">
+                    · só entre as {flat.length} carregadas
+                  </span>
+                )}
+              </span>
+              <div className="ml-auto flex items-center gap-2">
+                {isPayable && (perms.isAdmin || perms.isFinancialManager) && (
+                  <>
+                    <Button size="sm" onClick={() => setBulkDialog("pay")}>
+                      <Banknote className="h-4 w-4" />
+                      Pagar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="secondary"
+                      onClick={openBatchDialog}
+                    >
+                      <Layers className="h-4 w-4 max-sm:mr-0" />
+                      <span className="max-sm:sr-only">Adicionar ao lote</span>
+                    </Button>
+                    {bulkRevertable.length > 0 && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => setBulkDialog("revert")}
+                      >
+                        <RotateCcw className="h-4 w-4 max-sm:mr-0" />
+                        <span className="max-sm:sr-only">Reverter</span>
+                      </Button>
+                    )}
+                  </>
+                )}
+                <Button
+                  size="icon"
+                  variant="ghost"
+                  className="h-9 w-9"
+                  aria-label="Desmarcar todas"
+                  onClick={() => setSelectedIds(new Set())}
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+            </>
+          ) : (
+            <>
+              <span className="text-sm text-muted-foreground">
+                {/* Vazia, a aba e a lista já dizem "0": o rodapé não repete. */}
+                {activeTotals && activeTotals.count > 0 ? (
+                  <>
+                    <span className="font-medium text-foreground tabular-nums">
+                      {activeTotals.count}
+                    </span>{" "}
+                    {activeTotals.count === 1 ? "conta" : "contas"} ·{" "}
+                    <span className="font-financial font-medium tabular-nums text-foreground">
+                      {formatCurrency(activeTotals.total)}
+                    </span>
+                    {!searching &&
+                      !stale &&
+                      activeTotals.count > flat.length && (
+                        <span>
+                          {" "}
+                          · {flat.length} carregadas
+                          {customSort && (
+                            <span className="text-amber-700 dark:text-amber-400">
+                              {" "}
+                              (a ordenação vale só para elas)
                             </span>
                           )}
                         </span>
-                      </span>
-                      <span className="ml-auto font-financial text-sm font-semibold tabular-nums text-foreground md:ml-0 md:text-right">
-                        {formatCurrency(total)}
-                      </span>
-                      {(corrected !== undefined || g.balance !== undefined) && (
-                        <span
-                          className={cn(
-                            "whitespace-nowrap font-financial tabular-nums md:col-[6/-1]",
-                            negative
-                              ? "font-medium text-red-700 dark:text-red-300"
-                              : "text-muted-foreground",
-                          )}
-                          title={
-                            g.balance !== undefined
-                              ? "Saldo previsto no fim do dia, somando contas a pagar e a receber"
-                              : undefined
-                          }
-                        >
-                          {corrected !== undefined
-                            ? `c/ encargos ${formatCurrency(corrected)}`
-                            : `saldo previsto ${formatCurrency(g.balance!)}`}
-                        </span>
                       )}
-                    </div>
-                    <ul>{g.rows.map(renderRow)}</ul>
-                  </li>
-                );
-              })
-            : flat.map(renderRow)}
-        </ul>
-      )}
-
-      {!searching && hasMore && (
-        <div ref={sentinelRef} className={isFetchingNextPage ? "py-3" : "h-px"}>
-          {isFetchingNextPage && (
-            <div className="flex items-center justify-center gap-2 text-sm text-muted-foreground">
-              <Loader2 className="h-4 w-4 animate-spin" />
-              Carregando mais...
-            </div>
+                  </>
+                ) : (
+                  " "
+                )}
+              </span>
+              <span className="ml-auto hidden text-xs text-muted-foreground lg:inline">
+                <Kbd>j</Kbd>/<Kbd>k</Kbd> navegar · <Kbd>x</Kbd> selecionar (
+                <Kbd>Shift</Kbd> intervalo) · <Kbd>Enter</Kbd> abrir ·{" "}
+                <Kbd>p</Kbd> {copy.pay.toLowerCase()} · <Kbd>c</Kbd> copiar
+                boleto · <Kbd>/</Kbd> buscar · <Kbd>1</Kbd>–
+                <Kbd>{tabs.length}</Kbd> abas
+              </span>
+            </>
           )}
         </div>
-      )}
-
-      {/* ── Rodapé fixo: totais, seleção e ações em lote ──────────────────
-          O `sticky` conta a partir do padding da área de rolagem
-          (DashboardShell: pb-8 no desktop, 5.5rem + safe-area no celular);
-          o deslocamento negativo encosta a barra na borda (ou no topo da
-          barra de navegação do celular), sem linhas passando por baixo. */}
-      <div className="sticky -bottom-4 z-20 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-b-2xl border-t bg-card/95 px-4 py-2.5 backdrop-blur-sm md:-bottom-8">
-        {selectedIds.size > 0 ? (
-          <>
-            <span className="flex items-center gap-1.5 text-sm">
-              <CheckCircle2 className="h-4 w-4 text-primary" />
-              <span className="font-medium">
-                {selectedIds.size} selecionada{selectedIds.size !== 1 && "s"}
-              </span>
-              <span className="font-financial tabular-nums text-muted-foreground">
-                {formatCurrency(selectedTotal)}
-              </span>
-              {allSelected && !searching && hasMore && (
-                <span className="text-xs text-amber-700 dark:text-amber-400">
-                  · só entre as {flat.length} carregadas
-                </span>
-              )}
-            </span>
-            <div className="ml-auto flex items-center gap-2">
-              {isPayable && (perms.isAdmin || perms.isFinancialManager) && (
-                <>
-                  <Button size="sm" onClick={() => setBulkDialog("pay")}>
-                    <Banknote className="mr-1.5 h-4 w-4" />
-                    Pagar
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="secondary"
-                    onClick={openBatchDialog}
-                  >
-                    <Layers className="mr-1.5 h-4 w-4 max-sm:mr-0" />
-                    <span className="max-sm:sr-only">Adicionar ao lote</span>
-                  </Button>
-                  {bulkRevertable.length > 0 && (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setBulkDialog("revert")}
-                    >
-                      <RotateCcw className="mr-1.5 h-4 w-4 max-sm:mr-0" />
-                      <span className="max-sm:sr-only">Reverter</span>
-                    </Button>
-                  )}
-                </>
-              )}
-              <Button
-                size="icon"
-                variant="ghost"
-                className="h-9 w-9"
-                aria-label="Desmarcar todas"
-                onClick={() => setSelectedIds(new Set())}
-              >
-                <X className="h-4 w-4" />
-              </Button>
-            </div>
-          </>
-        ) : (
-          <>
-            <span className="text-sm text-muted-foreground">
-              {/* Vazia, a aba e a lista já dizem "0": o rodapé não repete. */}
-              {activeTotals && activeTotals.count > 0 ? (
-                <>
-                  <span className="font-medium text-foreground tabular-nums">
-                    {activeTotals.count}
-                  </span>{" "}
-                  {activeTotals.count === 1 ? "conta" : "contas"} ·{" "}
-                  <span className="font-financial font-medium tabular-nums text-foreground">
-                    {formatCurrency(activeTotals.total)}
-                  </span>
-                  {!searching && !stale && activeTotals.count > flat.length && (
-                    <span>
-                      {" "}
-                      · {flat.length} carregadas
-                      {customSort && (
-                        <span className="text-amber-700 dark:text-amber-400">
-                          {" "}
-                          (a ordenação vale só para elas)
-                        </span>
-                      )}
-                    </span>
-                  )}
-                </>
-              ) : (
-                " "
-              )}
-            </span>
-            <span className="ml-auto hidden text-xs text-muted-foreground lg:inline">
-              <Kbd>j</Kbd>/<Kbd>k</Kbd> navegar · <Kbd>x</Kbd> selecionar (
-              <Kbd>Shift</Kbd> intervalo) · <Kbd>Enter</Kbd> abrir ·{" "}
-              <Kbd>p</Kbd> {copy.pay.toLowerCase()} · <Kbd>c</Kbd> copiar boleto
-              · <Kbd>/</Kbd> buscar · <Kbd>1</Kbd>–<Kbd>{tabs.length}</Kbd> abas
-            </span>
-          </>
-        )}
-      </div>
       </div>
 
       {/* ── Painel lateral ────────────────────────────────────────────── */}
@@ -2130,7 +2157,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
       <Sheet open={mobileFiltersOpen} onOpenChange={setMobileFiltersOpen}>
         <SheetContent
           side="bottom"
-          className="max-h-[92dvh] overflow-y-auto rounded-t-2xl px-4 pb-6 pt-3"
+          className="max-h-[92dvh] overflow-y-auto rounded-t-card px-4 pb-6 pt-3"
         >
           <div className="mx-auto mb-3 h-1.5 w-10 shrink-0 rounded-full bg-muted-foreground/25" />
           <SheetTitle className="mb-2 text-base font-semibold">
@@ -2188,7 +2215,7 @@ function SituationTabs({
     <div
       role="tablist"
       aria-label="Situação das contas"
-      className="flex w-fit max-w-full gap-0.5 overflow-x-auto rounded-2xl bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      className="flex w-fit max-w-full shrink-0 gap-0.5 overflow-x-auto rounded-card bg-muted p-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
     >
       {tabs.map((t, i) => {
         const selected = t.id === shown;
@@ -2209,9 +2236,9 @@ function SituationTabs({
               })
             }
             className={cn(
-              "flex shrink-0 flex-col items-start gap-0.5 rounded-xl px-3.5 py-2 text-left transition-colors active:bg-card/60 active:duration-0",
+              "flex shrink-0 flex-col items-start gap-0.5 rounded-control px-3.5 py-1.5 text-left transition-colors active:bg-card/60 active:duration-0",
               selected
-                ? "bg-card text-foreground shadow-sm"
+                ? "bg-card text-foreground shadow-sm dark:bg-input/30"
                 : "text-muted-foreground hover:text-foreground",
             )}
           >
@@ -2223,11 +2250,11 @@ function SituationTabs({
             >
               {t.label}
               {count === null ? (
-                <Skeleton className="h-4 w-5 rounded-full" />
+                <Skeleton className="h-4 w-5 rounded-chip" />
               ) : (
                 <span
                   className={cn(
-                    "rounded-full px-1.5 text-[11px] tabular-nums",
+                    "rounded-chip px-1.5 text-[11px] tabular-nums",
                     late
                       ? "bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300"
                       : "bg-foreground/[0.06] text-muted-foreground",
@@ -2322,13 +2349,13 @@ function ListSkeleton() {
   return (
     <div className="divide-y">
       {Array.from({ length: 8 }).map((_, i) => (
-        <div key={i} className="flex items-center gap-4 px-4 py-3">
+        <div key={i} className="flex h-10 items-center gap-4 px-4">
           <Skeleton className="h-4 w-4 rounded" />
           <Skeleton className="h-4 w-16" />
           <Skeleton className="h-4 flex-1" />
           <Skeleton className="hidden h-4 w-32 md:block" />
           <Skeleton className="h-4 w-20" />
-          <Skeleton className="hidden h-5 w-20 rounded-full md:block" />
+          <Skeleton className="hidden h-5 w-20 rounded-chip md:block" />
         </div>
       ))}
     </div>

@@ -131,9 +131,7 @@ export function AddToBatchDialog({
             disabled={isProcessing}
             onClick={() => addToBatch()}
           >
-            {isProcessing && (
-              <Loader2 className="mr-1.5 h-4 w-4 animate-spin" />
-            )}
+            {isProcessing && <Loader2 className="h-4 w-4 animate-spin" />}
             Criar lote novo e adicionar
           </Button>
         </div>

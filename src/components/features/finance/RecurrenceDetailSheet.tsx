@@ -246,14 +246,14 @@ export function RecurrenceDetailSheet({
                 {canManage && (
                   <div className="grid grid-cols-2 gap-2">
                     <Button variant="outline" onClick={onEdit}>
-                      <Pencil className="mr-2 h-4 w-4" /> Editar
+                      <Pencil className="h-4 w-4" /> Editar
                     </Button>
                     {!t.endedAt && (
                       <Button variant="outline" onClick={onToggleActive}>
                         {t.active ? (
-                          <PauseCircle className="mr-2 h-4 w-4" />
+                          <PauseCircle className="h-4 w-4" />
                         ) : (
-                          <PlayCircle className="mr-2 h-4 w-4" />
+                          <PlayCircle className="h-4 w-4" />
                         )}
                         {t.active ? "Pausar" : "Retomar"}
                       </Button>
@@ -264,13 +264,13 @@ export function RecurrenceDetailSheet({
                           variant="outline"
                           onClick={() => setConfirm("skip")}
                         >
-                          <SkipForward className="mr-2 h-4 w-4" /> Pular próxima
+                          <SkipForward className="h-4 w-4" /> Pular próxima
                         </Button>
                         <Button
                           variant="outline"
                           onClick={() => setConfirm("end")}
                         >
-                          <Square className="mr-2 h-4 w-4" /> Encerrar
+                          <Square className="h-4 w-4" /> Encerrar
                         </Button>
                       </>
                     )}

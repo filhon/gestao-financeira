@@ -146,15 +146,15 @@ export function PdfExportButton({
   return (
     <Button
       variant="outline"
-      className="h-10 px-4"
+      className="h-11 md:h-9 px-4"
       onClick={run}
       disabled={busy || accounts.isLoading}
       aria-live="polite"
     >
       {busy ? (
-        <Loader2 className="mr-1.5 h-3.5 w-3.5 animate-spin" aria-hidden />
+        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden />
       ) : (
-        <FileDown className="mr-1.5 h-3.5 w-3.5" aria-hidden />
+        <FileDown className="h-3.5 w-3.5" aria-hidden />
       )}
       {STAGE_TEXT[stage]}
     </Button>

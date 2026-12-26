@@ -2,7 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { Fragment } from "react";
+import { ChevronRight } from "lucide-react";
+import { FOCO } from "@/components/ui/tela";
+import { cn } from "@/lib/utils";
 
 // Map of paths to display names
 const pathNames: Record<string, string> = {
@@ -39,59 +41,46 @@ const pathNames: Record<string, string> = {
   roadmap: "Roadmap",
 };
 
+// Seções do menu, sem tela própria no caminho de quem usa: não viram migalha.
+const SECTIONS = ["financeiro", "cadastros", "configuracoes", "perfil"];
+
 /**
- * Pílula no topo da tela: "Financeiro / seção / tela". A tela atual só entra
- * quando tem nome conhecido; id de registro nunca vira migalha.
+ * Caminho de volta no topo das fichas ("Lotes de Pagamento ›"). Nas telas que
+ * já estão no menu, o título basta e o caminho não aparece. Id de registro
+ * nunca vira migalha.
  */
 export function Breadcrumbs() {
-  const pathname = usePathname();
-  const segments = pathname.split("/").filter(Boolean);
+  const segments = usePathname().split("/").filter(Boolean);
   const last = segments.length - 1;
-  // "financeiro" no meio do caminho repetiria o nome do app, que abre a pílula.
-  const crumbs = segments
+  const parents = segments
     .map((segment, i) => ({ segment, i }))
-    .filter(({ segment, i }) =>
-      i < last ? segment !== "financeiro" : !!pathNames[segment],
-    );
+    .filter(({ segment, i }) => i < last && !SECTIONS.includes(segment));
+  if (!parents.length) return null;
+  const current = pathNames[segments[last]];
 
   return (
-    <nav aria-label="Breadcrumb" className="mb-6">
-      <ol className="inline-flex items-center gap-1.5 rounded-full border bg-card px-3.5 py-1 text-sm text-muted-foreground shadow-xs">
-        <li>
-          <Link
-            href="/dashboard"
-            className="transition-colors hover:text-foreground active:opacity-60 active:duration-0"
-          >
-            Financeiro
-          </Link>
-        </li>
-        {crumbs.map(({ segment, i }) => {
-          const name =
-            pathNames[segment] ||
-            segment.charAt(0).toUpperCase() + segment.slice(1);
-          const isCurrent = i === last;
-          return (
-            <Fragment key={segment}>
-              <li aria-hidden className="text-muted-foreground/50">
-                /
-              </li>
-              <li>
-                {isCurrent ? (
-                  <span aria-current="page" className="font-medium text-foreground">
-                    {name}
-                  </span>
-                ) : (
-                  <Link
-                    href={"/" + segments.slice(0, i + 1).join("/")}
-                    className="transition-colors hover:text-foreground active:opacity-60 active:duration-0"
-                  >
-                    {name}
-                  </Link>
-                )}
-              </li>
-            </Fragment>
-          );
-        })}
+    <nav aria-label="Caminho" className="hidden shrink-0 pb-2 md:block">
+      <ol className="flex flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+        {parents.map(({ segment, i }) => (
+          <li key={segment} className="flex items-center gap-1">
+            <Link
+              href={"/" + segments.slice(0, i + 1).join("/")}
+              className={cn(
+                "underline-offset-4 hover:text-foreground hover:underline active:opacity-60 active:duration-0",
+                FOCO,
+              )}
+            >
+              {pathNames[segment] ??
+                segment.charAt(0).toUpperCase() + segment.slice(1)}
+            </Link>
+            <ChevronRight className="size-3.5 shrink-0" aria-hidden />
+          </li>
+        ))}
+        {current && (
+          <li aria-current="page" className="text-foreground">
+            {current}
+          </li>
+        )}
       </ol>
     </nav>
   );

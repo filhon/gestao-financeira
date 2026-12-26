@@ -347,7 +347,7 @@ export function CostCenterChart({
                 className="h-8 text-xs"
                 onClick={() => refetch()}
               >
-                <RefreshCcw className="mr-1.5 h-3 w-3" />
+                <RefreshCcw className="h-3 w-3" />
                 Tentar novamente
               </Button>
               <Button asChild variant="ghost" size="sm" className="h-8 text-xs">
@@ -422,7 +422,7 @@ export function CostCenterChart({
                     if (!active || !payload?.length) return null;
                     const d = payload[0].payload as BudgetProgressData;
                     return (
-                      <div className="rounded-lg border bg-popover p-2 text-xs text-popover-foreground shadow-sm">
+                      <div className="rounded-lg border bg-popover p-2 text-xs text-popover-foreground shadow-float">
                         <p className="mb-1 font-semibold">{d.name}</p>
                         <p className="font-financial">
                           Pago: {formatCurrency(d.paid)}

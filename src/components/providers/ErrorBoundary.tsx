@@ -68,7 +68,7 @@ export class ErrorBoundary extends Component<Props, State> {
               )}
               <div className="flex flex-wrap gap-2 justify-center">
                 <Button onClick={this.handleRetry} variant="outline">
-                  <RefreshCw className="mr-2 h-4 w-4" />
+                  <RefreshCw className="h-4 w-4" />
                   Tentar Novamente
                 </Button>
                 <Button onClick={() => (window.location.href = "/")}>
@@ -84,7 +84,7 @@ export class ErrorBoundary extends Component<Props, State> {
                   useFeedbackPanelStore.getState().openPanel("bug")
                 }
               >
-                <MessageSquare className="mr-2 h-4 w-4" />
+                <MessageSquare className="h-4 w-4" />
                 Reportar Problema
               </Button>
             </CardContent>

@@ -137,7 +137,7 @@ export function SpendingTrendChart({
               content={({ active, payload, label }) => {
                 if (!active || !payload?.length) return null;
                 return (
-                  <div className="rounded-md border bg-popover px-3 py-2 shadow-md">
+                  <div className="rounded-md border bg-popover px-3 py-2 shadow-float">
                     <p className="text-xs text-muted-foreground">{label}</p>
                     <p className="font-financial text-sm font-semibold text-state-spent">
                       {formatCurrency(Number(payload[0].value) || 0)}

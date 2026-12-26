@@ -14,6 +14,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { TELA, Titulo } from "@/components/ui/tela";
 import { BulkImportDialog } from "@/components/features/finance/BulkImportDialog";
 import { TransactionForm } from "@/components/features/finance/TransactionForm";
 import {
@@ -185,13 +186,11 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
   };
 
   return (
-    <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-end justify-between gap-2">
-        <div className="min-w-0">
-          <h1 className="text-2xl font-bold tracking-tight md:text-[2rem] md:leading-tight">
-            {copy.title}
-          </h1>
-          <p className="mt-1 truncate text-muted-foreground">
+    <div className={TELA} data-larga>
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
+          <Titulo>{copy.title}</Titulo>
+          <p className="text-sm text-muted-foreground">
             {selectedCompany?.name}
           </p>
         </div>
@@ -200,21 +199,21 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
             <Button
               variant="outline"
               size="sm"
-              className="h-10 px-4"
+              className="h-11 px-4 max-sm:w-11 max-sm:px-0 md:h-9"
               aria-label="Importar transações"
               onClick={() => setIsImportOpen(true)}
             >
               <Upload className="h-4 w-4" />
-              <span className="ml-2 hidden sm:inline">Importar</span>
+              <span className="hidden sm:inline">Importar</span>
             </Button>
             <Button
               size="sm"
-              className="h-10 px-4"
+              className="h-11 px-4 max-sm:w-11 max-sm:px-0 md:h-9"
               aria-label={copy.modalTitle}
               onClick={() => setIsFormOpen(true)}
             >
               <Plus className="h-4 w-4" />
-              <span className="ml-2 hidden sm:inline">{copy.newButton}</span>
+              <span className="hidden sm:inline">{copy.newButton}</span>
             </Button>
           </div>
         )}
