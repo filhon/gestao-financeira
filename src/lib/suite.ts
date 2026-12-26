@@ -22,19 +22,24 @@ export const appUrl = (app: keyof typeof LOCAL_PORT) =>
 // Cópia do SUITE_APPS/appsFor/switcherApps de hebron-suite/packages/suite/src/roles.ts.
 // O próprio Financeiro usa a mesma lista para barrar quem não tem papel.
 const SUITE_APPS = [
-  { id: "tarefas", name: "Tarefas", url: appUrl("tarefas"), roles: ["super_admin", "diretor", "colaborador"] },
+  // Diretor, só com a atribuição de gestor (hebron-suite/docs/tarefas/PLANO_TAREFAS.md §3).
+  { id: "tarefas", name: "Tarefas", url: appUrl("tarefas"), roles: ["super_admin", "colaborador"], gestor: true },
   // Submissor desde a F1 do Projetos (hebron-suite/docs/projetos/PLANO_PROJETOS.md §14).
   { id: "projetos", name: "Projetos", url: appUrl("projetos"), roles: ["super_admin", "diretor", "colaborador", "submissor"] },
   { id: "financeiro", name: "Financeiro", url: appUrl("financeiro"), roles: ["super_admin", "diretor", "colaborador"] },
 ] as const;
-const appsFor = (roles: readonly string[]) =>
-  SUITE_APPS.filter((a) => a.roles.some((r) => roles.includes(r)));
+const appsFor = (roles: readonly string[], designations: readonly string[]) =>
+  SUITE_APPS.filter(
+    (a) =>
+      a.roles.some((r) => roles.includes(r)) ||
+      ("gestor" in a && roles.includes("diretor") && designations.includes("gestor")),
+  );
 export const canOpenFinanceiro = (roles: readonly string[]) =>
-  appsFor(roles).some((a) => a.id === "financeiro");
+  appsFor(roles, []).some((a) => a.id === "financeiro"); // aqui, atribuição não muda o acesso
 // Seletor do header (AppSwitcher): o Contas, que todo usuário abre, mais os apps dos papéis.
-export const switcherApps = (roles: readonly string[]) => [
+export const switcherApps = (roles: readonly string[], designations: readonly string[]) => [
   { id: "contas", name: "Minha conta", url: appUrl("contas") },
-  ...appsFor(roles),
+  ...appsFor(roles, designations),
 ];
 
 // `<=`: auth_time e a revogação têm resolução de 1 s.
