@@ -86,6 +86,8 @@ const EMPTY: Record<TabId, string> = {
 function lotNote(b: PaymentBatch): { text: string; warn?: boolean } | null {
   if (b.status === "open" && b.returnReason)
     return { text: `Devolvido: ${b.returnReason}`, warn: true };
+  if (b.status === "approved" && b.authorizationRefusedAt)
+    return { text: "O autorizador não reconheceu este lote", warn: true };
   if (b.transactionIds.length === 0) return { text: "Sem transações" };
   return null;
 }

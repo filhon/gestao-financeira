@@ -113,12 +113,8 @@ function comparableAverage(paid: DocumentData[], td: DocumentData) {
     .divide(peers.length).value;
 }
 
-/** Fornecedor, destino do dinheiro e alertas de cada transação do lote. */
-export async function reviewTransactions(
-  companyId: string,
-  docs: QueryDocumentSnapshot[],
-) {
-  // Fornecedores do lote: cadastro e histórico, uma leitura por fornecedor
+/** Cadastro dos fornecedores do lote, uma leitura por fornecedor. */
+async function loadEntities(companyId: string, docs: QueryDocumentSnapshot[]) {
   const entityIds = [
     ...new Set(
       docs
@@ -126,18 +122,61 @@ export async function reviewTransactions(
         .filter((id): id is string => !!id),
     ),
   ];
-  const [entitySnaps, histories] = await Promise.all([
-    entityIds.length
-      ? adminDb.getAll(
-          ...entityIds.map((id) => adminDb.collection(ENTITIES).doc(id)),
-        )
-      : Promise.resolve([]),
-    Promise.all(entityIds.map((id) => paidHistory(companyId, id))),
-  ]);
+  const snaps = entityIds.length
+    ? await adminDb.getAll(
+        ...entityIds.map((id) => adminDb.collection(ENTITIES).doc(id)),
+      )
+    : [];
   const entities = new Map(
-    entitySnaps
+    snaps
       .filter((s) => s.exists && s.data()?.companyId === companyId)
       .map((s) => [s.id, s.data()!]),
+  );
+  return { entityIds, entities };
+}
+
+export type BatchPayee = { name: string; amount: number; paid: boolean };
+
+/**
+ * Favorecido e valor de cada pagamento do lote, do maior para o menor. Só isso:
+ * a página de autorização abre sem senha, então conta e documento não saem.
+ */
+export async function batchPayees(
+  batchId: string,
+  companyId: string,
+): Promise<{ payees: BatchPayee[]; fingerprint: string }> {
+  const { docs } = await adminDb
+    .collection(TRANSACTIONS)
+    .where("batchId", "==", batchId)
+    .get();
+  const { entities } = await loadEntities(companyId, docs);
+  return {
+    payees: docs
+      .map((d) => {
+        const td = d.data();
+        return {
+          name: (entities.get(td.entityId)?.name ||
+            td.supplierOrClient ||
+            splitDescription(String(td.description ?? "")).text) as string,
+          amount: effectiveAmount(td),
+          paid: td.status === "paid",
+        };
+      })
+      .sort((a, b) => b.amount - a.amount),
+    fingerprint: batchFingerprint(
+      docs.map((d) => ({ id: d.id, amount: effectiveAmount(d.data()) })),
+    ),
+  };
+}
+
+/** Fornecedor, destino do dinheiro e alertas de cada transação do lote. */
+export async function reviewTransactions(
+  companyId: string,
+  docs: QueryDocumentSnapshot[],
+) {
+  const { entityIds, entities } = await loadEntities(companyId, docs);
+  const histories = await Promise.all(
+    entityIds.map((id) => paidHistory(companyId, id)),
   );
   const history = new Map(entityIds.map((id, i) => [id, histories[i]]));
 

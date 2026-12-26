@@ -1,5 +1,5 @@
 /**
- * Verificação dos 11 e-mails com a marca: todos saem na moldura, os avisos de
+ * Verificação dos 12 e-mails com a marca: todos saem na moldura, os avisos de
  * segurança continuam e o texto do usuário vai escapado.
  *   npm run check:email-templates [-- pasta]   (com a pasta, grava os HTML para abrir no navegador)
  * Falha com exceção na primeira regra quebrada.
@@ -124,9 +124,29 @@ const cases: Record<string, Case> = {
   },
   "lote-autorizar": {
     component: T.BatchAuthorizationEmail,
-    props: lote,
-    has: ["não registra sua decisão", "expira em 48 horas"],
+    props: {
+      ...lote,
+      payees: aprovacao.topItems.map(({ supplier, amount }) => ({
+        supplier,
+        amount,
+      })),
+      approvedBy: "Bruno Lima",
+      deadline: "14 de maio, às 10h",
+    },
+    has: [
+      "não registra sua decisão",
+      "vale por 48 horas",
+      "Construtora Exemplo",
+      "E mais 10 pagamentos",
+      "Não reconheço este lote",
+    ],
     circles: true,
+  },
+  "lote-nao-reconhecido": {
+    component: T.BatchRefusedEmail,
+    props: { ...lote, authorizerLabel: "Carla Dias" },
+    has: ["Nada foi autorizado"],
+    circles: false,
   },
   "lote-novas-transacoes": {
     component: T.BatchNewTransactionsEmail,
