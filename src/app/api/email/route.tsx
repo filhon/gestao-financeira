@@ -16,7 +16,11 @@ import {
 } from "@/lib/email/resolveEmail";
 import { replyAddress } from "@/lib/email/replyApproval";
 import { emailDomain, sendEmail } from "@/lib/email/sendEmail";
-import { expiryLabel, reviewBatch } from "@/lib/api/batchApprovalAdmin";
+import {
+  batchPayees,
+  expiryLabel,
+  reviewBatch,
+} from "@/lib/api/batchApprovalAdmin";
 import { checkRateLimit } from "@/lib/rateLimit";
 import { logger } from "@/lib/logger";
 import { cookies } from "next/headers";
@@ -46,6 +50,14 @@ const loaders: EmailLoaders = {
       logger.error("Email API: resumo do lote:", error);
       return null;
     }),
+  batchPayees: (id, companyId) =>
+    batchPayees(id, companyId).then(
+      (r) => r.payees,
+      (error) => {
+        logger.error("Email API: favorecidos do lote:", error);
+        return [];
+      },
+    ),
   expiryLabel,
   replyApprovalEnabled: () =>
     !!process.env.RESEND_WEBHOOK_SECRET && !!process.env.RESEND_API_KEY,

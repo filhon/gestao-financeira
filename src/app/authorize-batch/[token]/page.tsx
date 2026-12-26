@@ -1,205 +1,337 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useCallback, useEffect, useState } from "react";
+import { useParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { formatCurrency, plural } from "@/lib/utils";
+import { deadlineLabel, timeLabel } from "@/lib/deadline";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
-import {
-  Loader2,
   CheckCircle2,
+  Clock,
+  Loader2,
+  Mail,
+  Undo2,
   XCircle,
-  AlertTriangle,
-  Building2,
 } from "lucide-react";
 import { toast } from "sonner";
 
 interface AuthorizationBatch {
-  id: string;
   name: string;
-  transactionCount: number;
+  companyName: string | null;
   totalAmount: number;
+  requestedBy: string | null;
+  approvedBy: string | null;
+  approvedAt: string | null;
+  expiresAt: string | null;
+  payees: { name: string; amount: number; paid: boolean }[];
+  fingerprint: string;
 }
 
+type Status =
+  | { kind: "loading" | "ready" | "refused" | "expired" | "sent" }
+  | { kind: "authorized"; at: string | null }
+  /** `retry`: a falha foi da rede ou do servidor, não do link. */
+  | { kind: "error"; message: string; retry: boolean };
+
+type Action = "authorize" | "refuse" | "new-link";
+
 export default function BatchAuthorizationPage() {
-  const params = useParams();
-  const router = useRouter();
-  const token = params.token as string;
+  const token = useParams<{ token: string }>().token;
 
   const [batch, setBatch] = useState<AuthorizationBatch | null>(null);
-  const [status, setStatus] = useState<
-    "loading" | "ready" | "success" | "error"
-  >("loading");
-  const [errorMessage, setErrorMessage] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<Status>({ kind: "loading" });
+  const [running, setRunning] = useState<Action | null>(null);
+  const [refusing, setRefusing] = useState(false);
+
+  /** O link deixou de valer: a tela diz por quê, em vez de um aviso que some. */
+  const closed = useCallback(
+    (payload: { code?: string; error?: string; at?: string | null }) => {
+      if (payload.code === "authorized") {
+        setStatus({ kind: "authorized", at: payload.at ?? null });
+      } else if (payload.code === "refused" || payload.code === "expired") {
+        setStatus({ kind: payload.code });
+      } else if (payload.code) {
+        setStatus({
+          kind: "error",
+          message: payload.error ?? "Este link não vale mais.",
+          retry: false,
+        });
+      } else return false;
+      return true;
+    },
+    [],
+  );
+
+  const load = useCallback(async () => {
+    try {
+      const res = await fetch(
+        `/api/internal/batch-authorization?token=${encodeURIComponent(token)}`,
+      );
+      const payload = await res.json();
+      if (res.ok) {
+        setBatch(payload);
+        setStatus({ kind: "ready" });
+      } else if (!closed(payload)) throw new Error(payload.error);
+    } catch (error) {
+      console.error("Error loading batch:", error);
+      setStatus({
+        kind: "error",
+        message: "Não foi possível carregar o lote. Confira a sua conexão.",
+        retry: true,
+      });
+    }
+  }, [token, closed]);
 
   useEffect(() => {
-    const loadData = async () => {
-      try {
-        const res = await fetch(
-          `/api/internal/batch-authorization?token=${encodeURIComponent(token)}`,
-        );
-        const data = await res.json();
-        if (!res.ok) {
-          setStatus("error");
-          setErrorMessage(data.error || "Link inválido ou expirado.");
-          return;
-        }
+    load();
+  }, [load]);
 
-        setBatch(data);
-        setStatus("ready");
-      } catch (error) {
-        console.error("Error loading batch:", error);
-        setStatus("error");
-        setErrorMessage("Erro ao carregar o lote.");
-      }
-    };
-
-    loadData();
-  }, [token]);
-
-  const handleAuthorize = async () => {
-    if (!batch) return;
-
-    setIsSubmitting(true);
+  const act = async (action: Action) => {
+    setRunning(action);
     try {
       const res = await fetch("/api/internal/batch-authorization", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token }),
+        body: JSON.stringify({
+          token,
+          action,
+          fingerprint: batch?.fingerprint,
+        }),
       });
-      const data = await res.json();
+      const payload = await res.json();
       if (!res.ok) {
-        toast.error(data.error || "Erro ao autorizar lote");
+        if (!closed(payload)) {
+          toast.error(payload.error || "Não deu certo. Tente de novo.");
+        }
         return;
       }
-      setStatus("success");
+      setStatus(
+        action === "authorize"
+          ? { kind: "authorized", at: payload.at }
+          : { kind: action === "refuse" ? "refused" : "sent" },
+      );
     } catch (error) {
-      console.error("Error authorizing:", error);
-      toast.error("Erro ao autorizar lote");
+      console.error("Error on batch authorization:", error);
+      toast.error("Sem conexão. Nada foi registrado: tente de novo.");
     } finally {
-      setIsSubmitting(false);
+      setRunning(null);
     }
   };
 
-  // Loading state
-  if (status === "loading") {
+  const spinner = (action: Action) =>
+    running === action && (
+      <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden />
+    );
+
+  if (status.kind === "loading") {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50">
-        <Loader2 className="h-12 w-12 animate-spin text-gray-400" />
-      </div>
+      <main
+        className="mx-auto min-h-screen max-w-xl space-y-4 px-4 py-8 sm:py-14"
+        aria-busy="true"
+        aria-label="Carregando lote"
+      >
+        <Skeleton className="h-4 w-40" />
+        <Skeleton className="h-9 w-full" />
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="h-48 w-full" />
+      </main>
     );
   }
 
-  // Error state
-  if (status === "error") {
+  if (status.kind !== "ready") {
+    const icon = "h-10 w-10 text-muted-foreground";
+    const when = status.kind === "authorized" && status.at;
+    const isToday =
+      when && new Date(when).toDateString() === new Date().toDateString();
+    const view = {
+      authorized: {
+        icon: (
+          <CheckCircle2 className="h-10 w-10 text-emerald-600 dark:text-emerald-400" />
+        ),
+        title: !when
+          ? "Lote autorizado"
+          : isToday
+            ? `Autorizado às ${timeLabel(new Date(when))}`
+            : `Autorizado em ${deadlineLabel(new Date(when))}`,
+        body: "Você já pode fechar esta página.",
+      },
+      refused: {
+        icon: <Undo2 className={icon} />,
+        title: "Nada foi autorizado",
+        body: "O gestor financeiro recebeu o aviso de que você não reconhece este lote, e o link deixou de valer. Você já pode fechar esta página.",
+      },
+      expired: {
+        icon: <Clock className={icon} />,
+        title: "Este link valia por 48 horas",
+        body: "Peça outro, e ele chega no seu e-mail.",
+      },
+      sent: {
+        icon: <Mail className={icon} />,
+        title: "Enviamos outro link",
+        body: "Ele está no e-mail que recebeu o primeiro e vale por mais 48 horas. Se não achar, olhe no spam.",
+      },
+      error: {
+        icon: <XCircle className="h-10 w-10 text-destructive" />,
+        title:
+          status.kind === "error" && status.retry
+            ? "Não carregou"
+            : "Este link não vale mais",
+        body: status.kind === "error" ? status.message : "",
+      },
+    }[status.kind];
+
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
-        <Card className="w-full max-w-md text-center border-red-200">
-          <CardHeader>
-            <div className="mx-auto bg-red-100 p-3 rounded-full w-fit mb-4">
-              <XCircle className="h-8 w-8 text-red-600" />
-            </div>
-            <CardTitle className="text-red-700">Erro</CardTitle>
-            <CardDescription>{errorMessage}</CardDescription>
-          </CardHeader>
-          <CardFooter className="justify-center">
-            <Button variant="outline" onClick={() => router.push("/login")}>
-              Ir para Login
+      <main className="flex min-h-screen items-center justify-center p-4">
+        <div className="w-full max-w-md space-y-3 text-center">
+          <div className="flex justify-center" aria-hidden>
+            {view.icon}
+          </div>
+          <div role="status" className="space-y-2">
+            <h1 className="text-xl font-semibold text-balance">{view.title}</h1>
+            <p className="text-pretty text-muted-foreground">{view.body}</p>
+          </div>
+          {status.kind === "expired" && (
+            <Button
+              className="mt-2 h-11"
+              onClick={() => act("new-link")}
+              disabled={!!running}
+            >
+              {spinner("new-link")}
+              Pedir outro link
             </Button>
-          </CardFooter>
-        </Card>
-      </div>
-    );
-  }
-
-  // Success state
-  if (status === "success") {
-    return (
-      <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
-        <Card className="w-full max-w-md text-center">
-          <CardHeader>
-            <div className="mx-auto bg-emerald-100 p-3 rounded-full w-fit mb-4">
-              <CheckCircle2 className="h-8 w-8 text-emerald-600" />
-            </div>
-            <CardTitle className="text-emerald-700">
-              Autorização Confirmada!
-            </CardTitle>
-            <CardDescription>
-              O lote foi autorizado para processamento bancário.
-            </CardDescription>
-          </CardHeader>
-          <CardFooter className="justify-center">
-            <Button onClick={() => router.push("/login")}>
-              Ir para o Sistema
+          )}
+          {status.kind === "error" && status.retry && (
+            <Button
+              className="mt-2 h-11"
+              onClick={() => {
+                setStatus({ kind: "loading" });
+                load();
+              }}
+            >
+              Tentar de novo
             </Button>
-          </CardFooter>
-        </Card>
-      </div>
+          )}
+        </div>
+      </main>
     );
   }
 
-  // Ready state - show authorization form
+  if (!batch) return null;
+  const total = formatCurrency(batch.totalAmount);
+
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gray-50 p-4">
-      <Card className="w-full max-w-lg">
-        <CardHeader className="text-center">
-          <div className="mx-auto bg-info-100 p-3 rounded-full w-fit mb-4">
-            <Building2 className="h-8 w-8 text-info-600" />
-          </div>
-          <CardTitle>Autorização Bancária</CardTitle>
-          <CardDescription>
-            Confirme a autorização para processamento no banco.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-4">
-          {/* Batch Summary */}
-          <div className="bg-gray-50 rounded-lg p-4 space-y-3">
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Lote:</span>
-              <span className="font-semibold">{batch?.name}</span>
-            </div>
-            <div className="flex justify-between">
-              <span className="text-muted-foreground">Transações:</span>
-              <span className="font-semibold">{batch?.transactionCount}</span>
-            </div>
-            <div className="flex justify-between border-t pt-2">
-              <span className="text-muted-foreground">Valor Total:</span>
-              <span className="font-bold font-financial text-lg text-info-700">
-                {formatCurrency(batch?.totalAmount || 0)}
-              </span>
-            </div>
-          </div>
+    <main className="mx-auto min-h-screen max-w-xl space-y-6 px-4 py-8 sm:py-14">
+      <header className="space-y-2">
+        {batch.companyName && (
+          <p className="text-sm text-muted-foreground">{batch.companyName}</p>
+        )}
+        <h1 className="text-2xl font-semibold text-balance">
+          Autorize o pagamento de{" "}
+          <span className="whitespace-nowrap font-financial">{total}</span>
+        </h1>
+        <p className="text-pretty">
+          {batch.requestedBy ?? "O gestor financeiro"} pediu a sua autorização
+          para {plural(batch.payees.length, "pagamento", "pagamentos")} do lote{" "}
+          <span className="font-medium">{batch.name}</span>.
+        </p>
+        {batch.approvedAt && (
+          <p className="text-sm text-muted-foreground">
+            O lote já foi aprovado
+            {batch.approvedBy && ` por ${batch.approvedBy}`} em{" "}
+            {deadlineLabel(new Date(batch.approvedAt))}.
+          </p>
+        )}
+      </header>
 
-          {/* Warning */}
-          <div className="bg-amber-50 border border-amber-200 rounded p-4 flex gap-3 text-amber-800 text-sm">
-            <AlertTriangle className="h-5 w-5 shrink-0" />
-            <p>
-              Ao confirmar, você está autorizando o processamento deste lote no
-              sistema bancário. Esta ação não pode ser desfeita.
-            </p>
+      <table className="w-full border-y text-left">
+        <caption className="sr-only">Quem recebe e quanto</caption>
+        <thead className="sr-only">
+          <tr>
+            <th scope="col">Quem recebe</th>
+            <th scope="col">Valor</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y">
+          {batch.payees.map((p, i) => (
+            <tr key={i}>
+              <td className="py-3 pr-4 wrap-anywhere">
+                {p.name}
+                {p.paid && (
+                  <span className="text-sm text-muted-foreground">
+                    {" "}
+                    (já pago)
+                  </span>
+                )}
+              </td>
+              <td className="py-3 text-right font-financial whitespace-nowrap tabular-nums">
+                {formatCurrency(p.amount)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      {refusing ? (
+        <section
+          className="space-y-3 rounded-lg border p-4"
+          aria-labelledby="refuse-title"
+        >
+          <h2 id="refuse-title" className="font-semibold">
+            Avisar que você não reconhece este lote?
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            Nada é autorizado. O gestor financeiro recebe um aviso, e este link
+            deixa de valer.
+          </p>
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              variant="destructive"
+              className="h-11"
+              onClick={() => act("refuse")}
+              disabled={!!running}
+            >
+              {spinner("refuse")}
+              Avisar o gestor
+            </Button>
+            <Button
+              variant="ghost"
+              className="h-11"
+              autoFocus
+              onClick={() => setRefusing(false)}
+              disabled={!!running}
+            >
+              Voltar
+            </Button>
           </div>
-        </CardContent>
-        <CardFooter className="flex justify-between">
-          <Button variant="ghost" onClick={() => router.push("/login")}>
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleAuthorize}
-            disabled={isSubmitting}
-          >
-            {isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Confirmar Autorização
-          </Button>
-        </CardFooter>
-      </Card>
-    </div>
+        </section>
+      ) : (
+        <section className="space-y-3">
+          <div className="flex flex-col gap-2 sm:flex-row">
+            <Button
+              className="h-11"
+              onClick={() => act("authorize")}
+              disabled={!!running || batch.payees.length === 0}
+            >
+              {spinner("authorize")}
+              Autorizar {total}
+            </Button>
+            <Button
+              variant="outline"
+              className="h-11"
+              onClick={() => setRefusing(true)}
+              disabled={!!running}
+            >
+              Não reconheço este lote
+            </Button>
+          </div>
+          <p className="text-sm text-pretty text-muted-foreground">
+            Depois de autorizar, não dá para desfazer por aqui.
+            {batch.expiresAt &&
+              ` Este link vale até ${deadlineLabel(new Date(batch.expiresAt))}.`}
+          </p>
+        </section>
+      )}
+    </main>
   );
 }
