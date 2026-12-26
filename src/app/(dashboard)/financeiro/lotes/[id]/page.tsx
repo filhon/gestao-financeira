@@ -391,6 +391,10 @@ export default function PaymentBatchPage() {
       label: `Enviado para autorização${batch.authorizerEmail ? ` a ${batch.authorizerName || batch.authorizerEmail}` : ""}`,
       at: batch.sentForAuthorizationAt,
     },
+    {
+      label: "Não reconhecido pelo autorizador",
+      at: batch.authorizationRefusedAt,
+    },
     { label: "Autorizado", at: batch.authorizedAt },
     { label: "Pagamento confirmado", at: batch.paidAt },
     {
@@ -501,6 +505,16 @@ export default function PaymentBatchPage() {
         <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
           <span className="font-medium">Devolvido pelo aprovador:</span>{" "}
           {batch.returnReason}
+        </p>
+      )}
+
+      {batch.status === "approved" && batch.authorizationRefusedAt && (
+        <p className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-200">
+          <span className="font-medium">
+            {batch.authorizerName || batch.authorizerEmail || "O autorizador"}{" "}
+            não reconheceu este lote.
+          </span>{" "}
+          Nada foi autorizado. Fale com a pessoa antes de enviar de novo.
         </p>
       )}
 

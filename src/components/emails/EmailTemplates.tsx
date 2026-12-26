@@ -122,6 +122,42 @@ export const StatusUpdateEmail: React.FC<Readonly<StatusUpdateEmailProps>> = ({
 // Batch Email Templates
 // ============================================
 
+/** Para quem vai o dinheiro e quanto, um pagamento por linha. */
+const Payments = ({
+  items,
+}: {
+  items: { supplier: string; amount: string; dueDate?: string }[];
+}) => (
+  <table
+    role="presentation"
+    width="100%"
+    cellPadding={0}
+    cellSpacing={0}
+    style={{ margin: "0 0 24px", borderTop: "1px solid #d9dcea" }}
+  >
+    <tbody>
+      {items.map((item, i) => (
+        <tr key={i}>
+          <td style={{ borderBottom: "1px solid #d9dcea" }}>
+            <P small style={{ margin: "8px 12px 8px 0", color: INK }}>
+              {item.supplier}
+              {item.dueDate && ` · venc. ${item.dueDate}`}
+            </P>
+          </td>
+          <td align="right" style={{ borderBottom: "1px solid #d9dcea" }}>
+            <P
+              small
+              style={{ margin: "8px 0", whiteSpace: "nowrap", color: INK }}
+            >
+              {item.amount}
+            </P>
+          </td>
+        </tr>
+      ))}
+    </tbody>
+  </table>
+);
+
 interface BatchApprovalEmailProps {
   batchName: string;
   batchId: string;
@@ -198,41 +234,7 @@ export const BatchApprovalEmail: React.FC<
       {topItems.length > 0 && (
         <>
           <P small>Maiores pagamentos</P>
-          <table
-            role="presentation"
-            width="100%"
-            cellPadding={0}
-            cellSpacing={0}
-            style={{ margin: "0 0 24px", borderTop: "1px solid #d9dcea" }}
-          >
-            <tbody>
-              {topItems.map((item, i) => (
-                <tr key={i}>
-                  <td style={{ borderBottom: "1px solid #d9dcea" }}>
-                    <P small style={{ margin: "8px 12px 8px 0", color: INK }}>
-                      {item.supplier}
-                      {item.dueDate && ` · venc. ${item.dueDate}`}
-                    </P>
-                  </td>
-                  <td
-                    align="right"
-                    style={{ borderBottom: "1px solid #d9dcea" }}
-                  >
-                    <P
-                      small
-                      style={{
-                        margin: "8px 0",
-                        whiteSpace: "nowrap",
-                        color: INK,
-                      }}
-                    >
-                      {item.amount}
-                    </P>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <Payments items={topItems} />
         </>
       )}
 
@@ -374,39 +376,99 @@ const LinkExpiry = () => (
 
 interface BatchAuthorizationEmailProps {
   batchName: string;
-  batchId: string;
   transactionCount: number;
   totalAmount: string;
   senderName: string;
+  payees?: { supplier: string; amount: string }[];
+  approvedBy?: string;
+  deadline?: string;
   link: string;
 }
 
 export const BatchAuthorizationEmail: React.FC<
   Readonly<BatchAuthorizationEmailProps>
-> = ({ batchName, transactionCount, totalAmount, senderName, link }) => (
+> = ({
+  batchName,
+  transactionCount,
+  totalAmount,
+  senderName,
+  payees = [],
+  approvedBy,
+  deadline,
+  link,
+}) => {
+  const count = `${transactionCount} ${transactionCount === 1 ? "pagamento" : "pagamentos"}`;
+  const more = transactionCount - payees.length;
+  return (
+    <EmailFrame
+      title={`Autorize o pagamento de ${totalAmount}`}
+      preview={`${senderName} pediu a sua autorização para ${count}${deadline ? `. O link vale até ${deadline}` : ""}.`}
+    >
+      <P>
+        <strong>{senderName}</strong> pediu a sua autorização para {count}
+        {payees.length > 0 ? ":" : "."}
+      </P>
+      {payees.length > 0 && <Payments items={payees} />}
+      {payees.length > 0 && more > 0 && (
+        <P small>
+          E mais {more} {more === 1 ? "pagamento" : "pagamentos"}. A lista
+          inteira está na página.
+        </P>
+      )}
+      <Facts
+        rows={[
+          ["Lote", batchName],
+          ["Total", totalAmount],
+          ["Já aprovado por", approvedBy],
+        ]}
+      />
+      <Button href={link}>Conferir e autorizar</Button>
+      <P small>
+        O link vale por 48 horas{deadline ? `, até ${deadline},` : ""} e uma só
+        vez. É só seu: não encaminhe.
+      </P>
+      <P small>
+        Não reconhece este pedido? Na página, escolha &quot;Não reconheço este
+        lote&quot;: nada é autorizado, e o gestor financeiro recebe um aviso.
+      </P>
+      <ReplyNotice />
+    </EmailFrame>
+  );
+};
+
+interface BatchRefusedEmailProps {
+  batchName: string;
+  totalAmount: string;
+  authorizerLabel: string;
+  link: string;
+}
+
+/** "Não reconheço este lote": vai para quem pediu a autorização. */
+export const BatchRefusedEmail: React.FC<Readonly<BatchRefusedEmailProps>> = ({
+  batchName,
+  totalAmount,
+  authorizerLabel,
+  link,
+}) => (
   <EmailFrame
-    title="Autorização bancária necessária"
-    preview={`${senderName} pede sua autorização para o lote ${batchName}, de ${totalAmount}.`}
+    title="O autorizador não reconheceu o lote"
+    preview={`Nada foi autorizado. O lote ${batchName} voltou para você.`}
+    circles={false}
   >
-    <P>Olá,</P>
     <P>
-      <strong>{senderName}</strong> solicita sua autorização para processamento
-      bancário do seguinte lote:
+      <strong>{authorizerLabel}</strong> abriu o pedido de autorização do lote{" "}
+      <strong>{batchName}</strong>, de {totalAmount}, e respondeu que não o
+      reconhece.
     </P>
-    <Facts
-      rows={[
-        ["Lote", batchName],
-        ["Transações", transactionCount],
-        ["Valor total", totalAmount],
-      ]}
-    />
     <P>
-      Este lote já foi aprovado e está pronto para importação no sistema
-      bancário. Clique no botão abaixo para confirmar a autorização.
+      Nada foi autorizado, e o link deixou de valer. O lote voltou a Aprovado.
+      Fale com a pessoa antes de enviar de novo.
     </P>
-    <Button href={link}>Confirmar autorização</Button>
-    <ReplyNotice />
-    <LinkExpiry />
+    <Button href={link}>Ver o lote</Button>
+    <P small>
+      Se ninguém da equipe montou este lote, confira quem tem acesso ao
+      Financeiro.
+    </P>
   </EmailFrame>
 );
 

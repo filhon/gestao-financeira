@@ -15,6 +15,7 @@ import {
   type EmailLoaders,
   type ResolvedEmail,
 } from "../src/lib/email/resolveEmail";
+import { deadlineLabel } from "../src/lib/deadline";
 import {
   batchFingerprint,
   decideReply,
@@ -76,6 +77,7 @@ const docs: Record<string, DocumentData> = {
     transactionIds: ["a"],
     authorizerEmail: "autoriza@empresa.com",
     approvalTokenHash: hash("tok-b2"),
+    approvalTokenExpiresAt: date("2027-05-14T13:00:00Z"),
   },
   r1: {
     companyId: "c1",
@@ -119,6 +121,10 @@ const load: EmailLoaders = {
   transaction: get,
   batch: get,
   batchReview: async () => review,
+  batchPayees: async () => [
+    { name: "Construtora Exemplo", amount: 9 },
+    { name: "Papelaria Exemplo", amount: 1 },
+  ],
   expiryLabel: () => "08/11 às 10:00",
   replyApprovalEnabled: () => replyEnabled,
   report: get,
@@ -193,6 +199,21 @@ async function main() {
   });
   assert.equal(authorization.sender, "autorizacao");
   assert.equal(authorization.props.link, `${ORIGIN}/authorize-batch/tok-b2`);
+  // Sem centavos no assunto quando o valor é redondo; prazo no horário de Brasília
+  assert.equal(
+    authorization.subject.replace(/\s/g, " "),
+    "Autorize o pagamento de R$ 10 até 14 de maio, às 10h",
+  );
+  assert.deepEqual(
+    (authorization.props.payees as { supplier: string }[]).map(
+      (p) => p.supplier,
+    ),
+    ["Construtora Exemplo", "Papelaria Exemplo"],
+  );
+  assert.equal(
+    deadlineLabel(new Date("2027-06-02T02:05:00Z")),
+    "1º de junho, às 23h05",
+  );
 
   const added = await ok({
     type: "batch_new_transactions",

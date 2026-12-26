@@ -3,6 +3,7 @@ import currency from "currency.js";
 import type { DocumentData } from "firebase-admin/firestore";
 import { z } from "zod";
 import { replyKey, type ReplyRecord } from "./replyApproval";
+import { deadlineLabel } from "../deadline";
 import { approvalRecipients } from "../transactionAction";
 import type { CostCenter, UserProfile } from "../types";
 
@@ -67,6 +68,11 @@ export type EmailLoaders = {
     id: string,
     companyId: string,
   ) => Promise<BatchEmailReview | null>;
+  /** Vazio se a leitura falhar: o link ainda sai, e a lista está na página. */
+  batchPayees: (
+    id: string,
+    companyId: string,
+  ) => Promise<{ name: string; amount: number }[]>;
   expiryLabel: (expiresAt: Date) => string;
   replyApprovalEnabled: () => boolean;
   report: (id: string) => Promise<DocumentData | null>;
@@ -114,6 +120,42 @@ const brDate = new Intl.DateTimeFormat("pt-BR", {
 });
 const period = (report: DocumentData) =>
   `${brDate.format(report.periodStart.toDate())} — ${brDate.format(report.periodEnd.toDate())}`;
+
+/** O pedido de autorização. A página de link vencido também o envia. */
+export function authorizationEmail({
+  batch,
+  payees,
+  senderName,
+  expiresAt,
+  link,
+}: {
+  batch: DocumentData;
+  payees: { name: string; amount: number }[];
+  senderName: string;
+  expiresAt?: Date;
+  link: string;
+}) {
+  const totalAmount = brl(batch.totalAmount ?? 0);
+  const deadline = expiresAt && deadlineLabel(expiresAt);
+  return {
+    // No assunto, valor redondo sai sem os centavos: cabe mais no celular.
+    subject: `Autorize o pagamento de ${totalAmount.replace(/,00$/, "")}${deadline ? ` até ${deadline}` : ""}`,
+    props: {
+      batchName: batch.name as string,
+      transactionCount: (batch.transactionIds?.length ?? 0) as number,
+      totalAmount,
+      senderName,
+      payees: payees
+        .slice(0, 10)
+        .map((p) => ({ supplier: p.name, amount: brl(p.amount) })),
+      approvedBy: (batch.approverName || batch.approverEmail || undefined) as
+        | string
+        | undefined,
+      deadline,
+      link,
+    },
+  };
+}
 
 export async function resolveEmail(
   body: unknown,
@@ -287,16 +329,14 @@ export async function resolveEmail(
       return {
         type: req.type,
         to,
-        subject: `Autorizar: ${batch.name}`,
         sender: "autorizacao",
-        props: {
-          batchId,
-          batchName: batch.name,
-          transactionCount: batch.transactionIds?.length ?? 0,
-          totalAmount: brl(batch.totalAmount ?? 0),
+        ...authorizationEmail({
+          batch,
+          payees: await load.batchPayees(batchId, batch.companyId),
           senderName,
+          expiresAt: batch.approvalTokenExpiresAt?.toDate(),
           link: `${origin}/authorize-batch/${batchToken}`,
-        },
+        }),
       };
     }
 

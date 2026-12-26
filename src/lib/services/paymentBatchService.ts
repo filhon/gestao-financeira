@@ -183,6 +183,9 @@ const convertDates = (data: DocumentData): PaymentBatch => {
     sentForAuthorizationAt: (
       data.sentForAuthorizationAt as Timestamp
     )?.toDate(),
+    authorizationRefusedAt: (
+      data.authorizationRefusedAt as Timestamp
+    )?.toDate(),
     authorizedAt: (data.authorizedAt as Timestamp)?.toDate(),
     paidAt: (data.paidAt as Timestamp)?.toDate(),
     revertedAt: (data.revertedAt as Timestamp)?.toDate(),
@@ -829,6 +832,8 @@ export const paymentBatchService = {
         approvalToken: null,
         approvalTokenExpiresAt: expiresAt,
         sentForAuthorizationAt: serverTimestamp(),
+        sentForAuthorizationBy: actor.uid,
+        authorizationRefusedAt: null,
       }),
     );
 

@@ -605,6 +605,9 @@ export interface PaymentBatch {
   authorizedBy?: string;
   authorizedAt?: Date;
   sentForAuthorizationAt?: Date;
+  sentForAuthorizationBy?: string;
+  /** "Não reconheço este lote": volta a Aprovado, até o próximo envio. */
+  authorizationRefusedAt?: Date | null;
 
   // Payment confirmation
   paidAt?: Date;

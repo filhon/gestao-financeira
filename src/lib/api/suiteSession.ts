@@ -14,6 +14,7 @@ import {
   FINANCEIRO_PROD_PROJECT_ID,
   isRevoked,
   missingSecondFactor,
+  secondFactorOf,
 } from "@/lib/suite";
 
 export type SuiteSession = {
@@ -68,7 +69,7 @@ export async function readSuiteSession(
   // Papel mudou no Contas depois do login: vale o da cópia. Sem cópia, o do cookie.
   const roles =
     mirror?.roles ?? (Array.isArray(decoded.roles) ? (decoded.roles as string[]) : []);
-  if (missingSecondFactor(roles, decoded.firebase.sign_in_second_factor)) return "none";
+  if (missingSecondFactor(roles, secondFactorOf(decoded))) return "none";
   if (!canOpenFinanceiro(roles)) return "forbidden";
   return {
     contasUid: decoded.uid,
