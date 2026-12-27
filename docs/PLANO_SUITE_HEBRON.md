@@ -171,9 +171,9 @@ packages/suite/   ← contratos: Zod dos payloads de API/webhook, assinar/verifi
 ### Regras de negócio (BRAIN §6.9)
 
 - 6 workspaces fixos. Ficam no código, sem coleção.
-- Colaborador cria e edita.
+- Entram super admin, colaborador e o diretor com a atribuição `gestor`; os três criam e editam (hebron-suite, `docs/tarefas/PLANO_TAREFAS.md` §3, 26/12/2026).
 - Tarefa automática nasce sem responsável e o `super_admin` atribui.
-- Diretor nunca recebe tarefa operacional (o servidor recusa). Ele recebe **pedidos de aprovação** para avançar o status.
+- Diretor nunca recebe tarefa operacional (o servidor recusa). O gestor recebe **pedidos de aprovação** para avançar o status.
 - Recorrências: contas de consumo (mensal), IPTU (anual), limpeza do flat (semanal) e convite Capelowski (mensal).
 
 ### Modelo de acesso: leitura no cliente, escrita no servidor
