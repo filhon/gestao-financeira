@@ -8,6 +8,9 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useCostCenters } from "@/hooks/useCostCenters";
 import { invalidateSearch } from "@/hooks/useSearch";
+import { fecharNaUrl, usePainelNaUrl } from "@/hooks/usePainelNaUrl";
+import { transactionService } from "@/lib/services/transactionService";
+import { toast } from "sonner";
 import { useTransactionActionGuard } from "@/hooks/useTransactionAction";
 
 const TX_QUERY_KEYS = [
@@ -21,8 +24,24 @@ const TX_QUERY_KEYS = [
 ];
 
 export function GlobalTransactionDetailModal() {
-  const { transaction, isOpen, beside, close } = useTransactionDetailStore();
+  const { transaction, isOpen, volta, openTransaction, close } =
+    useTransactionDetailStore();
   const { selectedCompany } = useCompany();
+  const companyId = selectedCompany?.id;
+  usePainelNaUrl(
+    "lancamento",
+    isOpen && transaction ? transaction.id : null,
+    async (id) => {
+      if (!id) return close();
+      const [t] = await transactionService.getByIds([id]).catch(() => []);
+      if (t && t.companyId === companyId) openTransaction(t);
+      else {
+        fecharNaUrl("lancamento");
+        toast.error("Essa conta não está nesta empresa.");
+      }
+    },
+    !!companyId,
+  );
   const { user } = useAuth();
   const { onlyOwnPayables } = usePermissions();
   const queryClient = useQueryClient();
@@ -48,7 +67,7 @@ export function GlobalTransactionDetailModal() {
       onClose={close}
       onUpdate={handleUpdate}
       costCenters={costCenters}
-      beside={beside}
+      volta={volta}
     />
   );
 }

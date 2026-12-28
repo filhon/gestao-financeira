@@ -144,6 +144,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Label } from "@/components/ui/label";
 import { Titulo } from "@/components/ui/tela";
 import { useCostCenters } from "@/hooks/useCostCenters";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 
 const ACCOUNT_KEY = reconciliationAccountKey;
 
@@ -577,12 +578,32 @@ export function ReconciliationDashboard() {
 
   // ── Modais e filtros ───────────────────────────────────────────────────────
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createDirty, setCreateDirty] = useState(false);
+  /** O que veio preenchido do lançamento rápido. */
+  const [createTyped, setCreateTyped] =
+    useState<Partial<LaunchTemplate> | null>(null);
+  const sairDoLancamento = useRascunho(
+    createModalOpen && (createDirty || !!createTyped),
+  );
   const [selectedBankTx, setSelectedBankTx] = useState<BankTransaction | null>(
     null,
   );
   const [settlingTx, setSettlingTx] = useState<BankTransaction | null>(null);
   const [launchingTx, setLaunchingTx] = useState<BankTransaction | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  // Um painel só ao lado do extrato: outra linha, ou outra ação, troca o conteúdo.
+  const abrirPainel = (abrir: () => void) =>
+    sairDaTela(() => {
+      setCreateModalOpen(false);
+      setSettlingTx(null);
+      setLaunchingTx(null);
+      setRulesOpen(false);
+      abrir();
+    });
+  const noPainel =
+    launchingTx?.id ??
+    settlingTx?.id ??
+    (createModalOpen ? selectedBankTx?.id : undefined);
   const [accuracyOpen, setAccuracyOpen] = useState(false);
   const accuracyRows = useMemo(
     () =>
@@ -1464,9 +1485,9 @@ export function ReconciliationDashboard() {
         }
       });
     } else if (action === "create") {
-      setLaunchingTx(tx);
+      abrirPainel(() => setLaunchingTx(tx));
     } else if (action === "settle") {
-      setSettlingTx(tx);
+      abrirPainel(() => setSettlingTx(tx));
     } else if (action === "unreconcile") {
       // Excluir lançamento ou estornar baixa pede confirmação; o resto é barato.
       if (
@@ -2251,7 +2272,9 @@ export function ReconciliationDashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
-              <DropdownMenuItem onSelect={() => setRulesOpen(true)}>
+              <DropdownMenuItem
+                onSelect={() => abrirPainel(() => setRulesOpen(true))}
+              >
                 <ListChecks className="h-4 w-4" />
                 Regras de conciliação
                 {rules.length > 0 && ` (${rules.length})`}
@@ -2691,7 +2714,7 @@ export function ReconciliationDashboard() {
                 onSelectedChange={
                   canManageReconciliation ? setSelected : undefined
                 }
-                activeId={activeId}
+                activeId={noPainel ?? activeId}
                 onActiveChange={setActiveId}
                 menuOpenId={menuOpenId}
                 onMenuOpenChange={setMenuOpenId}
@@ -2824,7 +2847,8 @@ export function ReconciliationDashboard() {
           canCreateRule={canManageReconciliationRules}
           onOpenChange={(o) => !o && setLaunchingTx(null)}
           onSubmit={handleQuickLaunch}
-          onOpenFullForm={(tx) => {
+          onOpenFullForm={(tx, typed) => {
+            setCreateTyped(typed);
             setSelectedBankTx(tx);
             setCreateModalOpen(true);
           }}
@@ -2908,13 +2932,15 @@ export function ReconciliationDashboard() {
         }}
       />
 
-      {/* Painel lateral, como o formulário de lançamento nas listas. */}
-      <Sheet open={createModalOpen} onOpenChange={setCreateModalOpen}>
-        <SheetContent
-          onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-visible p-0 sm:max-w-4xl"
-        >
-          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
+      <Sheet
+        formato="painel"
+        open={createModalOpen}
+        onOpenChange={(open) =>
+          !open && sairDoLancamento(() => setCreateModalOpen(false))
+        }
+      >
+        <SheetContent onInteractOutside={(e) => e.preventDefault()}>
+          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4 pr-12">
             <SheetTitle className="text-lg">Lançar e conciliar</SheetTitle>
             {selectedBankTx && (
               <SheetDescription>
@@ -2930,23 +2956,39 @@ export function ReconciliationDashboard() {
           >
             {selectedBankTx && (
               <TransactionForm
+                key={selectedBankTx.id}
                 variant="reconcile"
                 type={
                   selectedBankTx.type === "debit" ? "payable" : "receivable"
                 }
                 defaultValues={{
                   amount: Math.abs(selectedBankTx.amount),
-                  description: selectedBankTx.description,
+                  description:
+                    createTyped?.description ?? selectedBankTx.description,
                   dueDate: new Date(selectedBankTx.date),
                   paymentDate: new Date(selectedBankTx.date),
                   status: "paid",
                   paymentMethod: "transfer",
                   bankAccountId: selectedBankTx.bankAccountId,
-                  supplierOrClient: selectedBankTx.description,
+                  supplierOrClient:
+                    createTyped?.supplierOrClient ?? selectedBankTx.description,
+                  accountId: createTyped?.accountId,
+                  ...(createTyped?.costCenterId && {
+                    costCenterAllocation: [
+                      {
+                        costCenterId: createTyped.costCenterId,
+                        percentage: 100,
+                        amount: Math.abs(selectedBankTx.amount),
+                      },
+                    ],
+                  }),
                 }}
                 onSubmit={handleCreateSubmit}
                 isLoading={false}
-                onCancel={() => setCreateModalOpen(false)}
+                onCancel={() =>
+                  sairDoLancamento(() => setCreateModalOpen(false))
+                }
+                onDirtyChange={setCreateDirty}
               />
             )}
           </div>

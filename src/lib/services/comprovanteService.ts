@@ -303,6 +303,14 @@ export const comprovanteService = {
 
   // ── By transaction ───────────────────────────────────────────────────────────
 
+  /** Um comprovante aberto por link; null se não existe ou é de outra empresa. */
+  async getById(companyId: string, id: string): Promise<Comprovante | null> {
+    const snap = await getDoc(doc(db, COLLECTION, id)).catch(() => null);
+    return snap?.exists() && snap.data().companyId === companyId
+      ? convertDates({ id: snap.id, ...snap.data() })
+      : null;
+  },
+
   async getByTransactionId(
     companyId: string,
     transactionId: string,

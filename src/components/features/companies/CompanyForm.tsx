@@ -41,12 +41,14 @@ interface CompanyFormProps {
   defaultValues?: Partial<Company>;
   onSubmit: (data: CompanyFormData) => Promise<void>;
   isLoading?: boolean;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 export function CompanyForm({
   defaultValues,
   onSubmit,
   isLoading,
+  onDirtyChange,
 }: CompanyFormProps) {
   const [logoError, setLogoError] = useState(false);
   const form = useForm<CompanyFormData>({
@@ -74,6 +76,9 @@ export function CompanyForm({
     // form é uma referência estável do react-hook-form, não precisa ser dependência
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [defaultValues]);
+
+  const { isDirty } = form.formState;
+  useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange]);
 
   const logoUrl = form.watch("logoUrl");
 

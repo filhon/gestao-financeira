@@ -74,6 +74,17 @@ O "Visual 2" da suíte: o design system do ClickUp com as cores e as fontes da H
 - situação com `Chip`; azul como texto é `text-link`; `variant="gradient"` só para o que a IA faz;
 - valores com `font-financial` (algarismos de largura fixa).
 
+### Painel, diálogo ou página
+
+A regra da suíte está no README do `hebron-suite`, "Painel, diálogo ou página". A pergunta é se a pessoa precisa do que está atrás. As peças daqui:
+
+- **Painel** (ver ou editar um item da lista): `Sheet formato="painel"`. Fica ao lado da lista, sem escurecer, e fecha pelo X, Esc ou Voltar, nunca pelo clique fora. A partir de 1440px (1280px com o menu recolhido) a tela cede o espaço; o que muda no layout nessa hora usa a variante `ao-lado:`. Um painel não abre outro por cima: o segundo toma o lugar do primeiro, com o caminho de volta;
+- **Criar ou decidir:** `Sheet formato="criar"` ou `ResponsiveModal criar`, no centro e com fundo escuro; no celular, a tela inteira. Cabeçalho e rodapé fixos, só o meio rola;
+- **Página:** trabalho longo, como a conferência de comprovante (`?comprovante=`);
+- **Na URL:** `usePainelNaUrl`, `abrirNaUrl` e `fecharNaUrl` (`src/hooks/usePainelNaUrl.ts`). Painel novo entra na lista de chaves de lá. Trocar de item não cria passo no histórico;
+- **Nada escrito se perde:** `useRascunho` e `sairDaTela` (`src/components/ui/descarte.tsx`) perguntam antes de fechar, trocar de item ou sair. O Cancelar passa pelo mesmo caminho;
+- **Voltar:** `src/lib/voltar.ts` fecha o que estiver aberto antes de sair da tela. O que já está na URL leva `data-na-url`, para não ser tratado duas vezes.
+
 ## 🏁 Como Iniciar
 
 ### Pré-requisitos

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
@@ -14,6 +14,7 @@ import { QueryActivityBar } from "@/components/layout/QueryActivityBar";
 import { ErrorBoundary } from "@/components/providers/ErrorBoundary";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
+import { Descarte } from "@/components/ui/descarte";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
@@ -109,7 +110,7 @@ export default function DashboardShell({
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="flex flex-1 flex-col overflow-hidden">
+        <main className="flex flex-1 flex-col overflow-hidden ao-lado:mr-128">
           {/* `relative`: sem ancestral posicionado, um `absolute` aqui dentro
               (ex.: `sr-only`) escapa da rolagem e estica a página inteira.
               Tela que marca `data-larga` ocupa a altura da janela, e só a
@@ -122,8 +123,12 @@ export default function DashboardShell({
       </div>
       <MobileNav />
       <GlobalSearch />
-      <GlobalTransactionDetailModal />
       <FeedbackPanel />
+      {/* useSearchParams exige Suspense no pré-render. */}
+      <Suspense fallback={null}>
+        <GlobalTransactionDetailModal />
+        <Descarte />
+      </Suspense>
     </div>
   );
 }

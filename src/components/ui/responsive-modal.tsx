@@ -62,26 +62,36 @@ interface ResponsiveModalProps {
   children: React.ReactNode;
   /** No desktop, abre como painel lateral em vez de modal centralizado. */
   panel?: boolean;
+  /** Diálogo de criar: no centro, com cabeçalho e rodapé presos; no celular, a tela toda. */
+  criar?: boolean;
 }
 
 function ResponsiveModal({
   children,
   panel = false,
+  criar = false,
   ...props
 }: ResponsiveModalProps) {
   const isMobile = useMediaQuery("(max-width: 767px)");
-  const sheet = isMobile || panel;
+  const inteiro = panel || criar;
+  const sheet = isMobile || inteiro;
   const Root = sheet ? Sheet : Dialog;
   const value = React.useMemo(
     () => ({
       sheet,
-      side: isMobile ? ("bottom" as const) : ("right" as const),
+      side: isMobile && !inteiro ? ("bottom" as const) : ("right" as const),
     }),
-    [sheet, isMobile],
+    [sheet, isMobile, inteiro],
   );
   return (
     <ResponsiveModalContext.Provider value={value}>
-      <Root {...props}>{children}</Root>
+      {inteiro ? (
+        <Sheet formato={panel ? "painel" : "criar"} {...props}>
+          {children}
+        </Sheet>
+      ) : (
+        <Root {...props}>{children}</Root>
+      )}
     </ResponsiveModalContext.Provider>
   );
 }

@@ -50,6 +50,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn, formatCurrency } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 import { ptBR } from "date-fns/locale";
 
 const recurrenceSchema = z.object({
@@ -164,6 +165,9 @@ export function EditRecurrenceDialog({
     }
   }, [template, form]);
 
+  const sair = useRascunho(open && form.formState.isDirty);
+  const fechar = () => sair(() => onOpenChange(false));
+
   const onSubmit = async (data: RecurrenceFormData) => {
     if (!template) return;
     if (canPickCostCenter && !data.costCenterId) {
@@ -239,418 +243,433 @@ export function EditRecurrenceDialog({
   };
 
   return (
-    <ResponsiveModal open={open} onOpenChange={onOpenChange}>
-      <ResponsiveModalContent className="sm:max-w-[500px]">
-        <ResponsiveModalHeader>
+    <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()} criar>
+      <ResponsiveModalContent sheetClassName="p-0 sm:max-w-lg">
+        <ResponsiveModalHeader className="shrink-0 border-b px-6 py-4 pr-12">
           <ResponsiveModalTitle>Editar Recorrência</ResponsiveModalTitle>
         </ResponsiveModalHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Descrição</FormLabel>
-                  <FormControl>
-                    <Input {...field} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="amount"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Valor</FormLabel>
-                  <FormControl>
-                    <CurrencyInput
-                      value={field.value}
-                      onChange={field.onChange}
-                    />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {canPickCostCenter && (
+          <form
+            onSubmit={form.handleSubmit(onSubmit)}
+            className="flex min-h-0 flex-1 flex-col"
+          >
+            <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-5">
               <FormField
                 control={form.control}
-                name="costCenterId"
+                name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Centro de Custo</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Selecione..." />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        {costCenterOptions.map((cc) => (
-                          <SelectItem
-                            key={cc.id}
-                            value={cc.id}
-                            disabled={parentIds.has(cc.id)}
-                          >
-                            <span style={{ paddingLeft: `${cc.level * 12}px` }}>
-                              {cc.code} — {cc.name}
-                              {cc.archived ? " (arquivado)" : ""}
-                            </span>
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            {hasAccounts && (
-              <FormField
-                control={form.control}
-                name="accountId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Conta do plano de contas</FormLabel>
-                    <AccountSelect
-                      accounts={accounts}
-                      nature={accountNature}
-                      value={field.value}
-                      onChange={(id) => {
-                        field.onChange(id);
-                        form.clearErrors("accountId");
-                      }}
-                      allowClear
-                    />
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="frequency"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Frequência</FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
-                      <FormControl>
-                        <SelectTrigger>
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value="daily">Diária</SelectItem>
-                        <SelectItem value="weekly">Semanal</SelectItem>
-                        <SelectItem value="monthly">Mensal</SelectItem>
-                        <SelectItem value="yearly">Anual</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
-                name="interval"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Intervalo</FormLabel>
+                    <FormLabel>Descrição</FormLabel>
                     <FormControl>
-                      <Input
-                        type="number"
-                        min={1}
-                        {...field}
-                        onChange={(e) =>
-                          field.onChange(parseInt(e.target.value))
-                        }
+                      <Input {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="amount"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Valor</FormLabel>
+                    <FormControl>
+                      <CurrencyInput
+                        value={field.value}
+                        onChange={field.onChange}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-            </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              <FormField
-                control={form.control}
-                name="nextDueDate"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel>Próximo Vencimento</FormLabel>
-                    <Popover>
-                      <PopoverTrigger asChild>
+              {canPickCostCenter && (
+                <FormField
+                  control={form.control}
+                  name="costCenterId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Centro de Custo</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
                         <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground",
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP", { locale: ptBR })
-                            ) : (
-                              <span>Selecione</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
+                          <SelectTrigger className="w-full">
+                            <SelectValue placeholder="Selecione..." />
+                          </SelectTrigger>
                         </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+                        <SelectContent>
+                          {costCenterOptions.map((cc) => (
+                            <SelectItem
+                              key={cc.id}
+                              value={cc.id}
+                              disabled={parentIds.has(cc.id)}
+                            >
+                              <span
+                                style={{ paddingLeft: `${cc.level * 12}px` }}
+                              >
+                                {cc.code} — {cc.name}
+                                {cc.archived ? " (arquivado)" : ""}
+                              </span>
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
 
-              <FormField
-                control={form.control}
-                name="endDate"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <div className="flex items-center justify-between">
-                      <FormLabel>Data Final (Opcional)</FormLabel>
-                      {field.value && (
-                        <button
-                          type="button"
-                          onClick={() => field.onChange(null)}
-                          className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
-                        >
-                          Remover
-                        </button>
-                      )}
-                    </div>
-                    <Popover>
-                      <PopoverTrigger asChild>
+              {hasAccounts && (
+                <FormField
+                  control={form.control}
+                  name="accountId"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Conta do plano de contas</FormLabel>
+                      <AccountSelect
+                        accounts={accounts}
+                        nature={accountNature}
+                        value={field.value}
+                        onChange={(id) => {
+                          field.onChange(id);
+                          form.clearErrors("accountId");
+                        }}
+                        allowClear
+                      />
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              )}
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="frequency"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Frequência</FormLabel>
+                      <Select
+                        onValueChange={field.onChange}
+                        value={field.value}
+                      >
                         <FormControl>
-                          <Button
-                            variant={"outline"}
-                            className={cn(
-                              "w-full pl-3 text-left font-normal",
-                              !field.value && "text-muted-foreground",
-                            )}
-                          >
-                            {field.value ? (
-                              format(field.value, "PPP", { locale: ptBR })
-                            ) : (
-                              <span>Sem data final</span>
-                            )}
-                            <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
-                          </Button>
-                        </FormControl>
-                      </PopoverTrigger>
-                      <PopoverContent className="w-auto p-0" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value || undefined}
-                          onSelect={field.onChange}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-
-            <FormField
-              control={form.control}
-              name="amountIsEstimate"
-              render={({ field }) => (
-                <FormItem className="flex items-start gap-2 space-y-0">
-                  <FormControl>
-                    <Checkbox
-                      checked={!!field.value}
-                      onCheckedChange={(v) => field.onChange(v === true)}
-                      className="mt-0.5"
-                    />
-                  </FormControl>
-                  <div className="space-y-0.5">
-                    <FormLabel className="font-normal">
-                      O valor muda todo mês
-                    </FormLabel>
-                    <p className="text-xs text-muted-foreground">
-                      O lançamento sai marcado para você confirmar o valor da
-                      fatura antes de aprovar.
-                    </p>
-                  </div>
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="advanceDays"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Criar o lançamento com antecedência de</FormLabel>
-                  <div className="flex items-center gap-2">
-                    <FormControl>
-                      <Input
-                        type="number"
-                        min={0}
-                        max={90}
-                        className="w-24"
-                        placeholder={template?.type === "payable" ? "7" : "0"}
-                        value={field.value ?? ""}
-                        onChange={(e) =>
-                          field.onChange(
-                            e.target.value === ""
-                              ? undefined
-                              : parseInt(e.target.value),
-                          )
-                        }
-                      />
-                    </FormControl>
-                    <span className="text-sm text-muted-foreground">
-                      dias antes do vencimento
-                    </span>
-                  </div>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="adjustmentRule"
-              render={({ field }) => {
-                const rule = field.value;
-                return (
-                  <FormItem className="space-y-3 rounded-md border p-3">
-                    <div className="flex items-start gap-2">
-                      <Checkbox
-                        checked={!!rule}
-                        onCheckedChange={(on) =>
-                          field.onChange(
-                            on === true
-                              ? {
-                                  type: "IPCA",
-                                  monthToApply:
-                                    form.getValues("nextDueDate").getMonth() +
-                                    1,
-                                }
-                              : undefined,
-                          )
-                        }
-                        className="mt-0.5"
-                      />
-                      <div className="space-y-0.5">
-                        <FormLabel className="font-normal">
-                          Reajuste anual
-                        </FormLabel>
-                        <p className="text-xs text-muted-foreground">
-                          Aluguel, mensalidade, contrato. O valor sobe sozinho
-                          no mês escolhido e o gestor é avisado.
-                        </p>
-                      </div>
-                    </div>
-                    {rule && (
-                      <div className="grid grid-cols-3 gap-2">
-                        <Select
-                          value={rule.type}
-                          onValueChange={(type) =>
-                            field.onChange({
-                              ...rule,
-                              type,
-                              percentage:
-                                type === "FIXED" ? rule.percentage : undefined,
-                            })
-                          }
-                        >
                           <SelectTrigger>
                             <SelectValue />
                           </SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="IPCA">IPCA</SelectItem>
-                            <SelectItem value="IGPM">IGP-M</SelectItem>
-                            <SelectItem value="FIXED">% fixo</SelectItem>
-                          </SelectContent>
-                        </Select>
-                        <Select
-                          value={String(rule.monthToApply)}
-                          onValueChange={(m) =>
-                            field.onChange({ ...rule, monthToApply: Number(m) })
-                          }
-                        >
-                          <SelectTrigger>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {MONTHS.map((name, i) => (
-                              <SelectItem key={name} value={String(i + 1)}>
-                                {name}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
+                        </FormControl>
+                        <SelectContent>
+                          <SelectItem value="daily">Diária</SelectItem>
+                          <SelectItem value="weekly">Semanal</SelectItem>
+                          <SelectItem value="monthly">Mensal</SelectItem>
+                          <SelectItem value="yearly">Anual</SelectItem>
+                        </SelectContent>
+                      </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="interval"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Intervalo</FormLabel>
+                      <FormControl>
                         <Input
                           type="number"
-                          step="0.01"
-                          min={0}
-                          placeholder={
-                            rule.type === "FIXED" ? "% ao ano" : "Automático"
-                          }
-                          value={rule.percentage ?? ""}
+                          min={1}
+                          {...field}
                           onChange={(e) =>
-                            field.onChange({
-                              ...rule,
-                              percentage:
-                                e.target.value === ""
-                                  ? undefined
-                                  : Number(e.target.value),
-                            })
+                            field.onChange(parseInt(e.target.value))
                           }
                         />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="nextDueDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <FormLabel>Próximo Vencimento</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP", { locale: ptBR })
+                              ) : (
+                                <span>Selecione</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="endDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col">
+                      <div className="flex items-center justify-between">
+                        <FormLabel>Data Final (Opcional)</FormLabel>
+                        {field.value && (
+                          <button
+                            type="button"
+                            onClick={() => field.onChange(null)}
+                            className="text-xs text-muted-foreground hover:text-foreground underline-offset-2 hover:underline"
+                          >
+                            Remover
+                          </button>
+                        )}
                       </div>
-                    )}
-                    {rule && rule.type !== "FIXED" && (
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={"outline"}
+                              className={cn(
+                                "w-full pl-3 text-left font-normal",
+                                !field.value && "text-muted-foreground",
+                              )}
+                            >
+                              {field.value ? (
+                                format(field.value, "PPP", { locale: ptBR })
+                              ) : (
+                                <span>Sem data final</span>
+                              )}
+                              <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value || undefined}
+                            onSelect={field.onChange}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <FormField
+                control={form.control}
+                name="amountIsEstimate"
+                render={({ field }) => (
+                  <FormItem className="flex items-start gap-2 space-y-0">
+                    <FormControl>
+                      <Checkbox
+                        checked={!!field.value}
+                        onCheckedChange={(v) => field.onChange(v === true)}
+                        className="mt-0.5"
+                      />
+                    </FormControl>
+                    <div className="space-y-0.5">
+                      <FormLabel className="font-normal">
+                        O valor muda todo mês
+                      </FormLabel>
                       <p className="text-xs text-muted-foreground">
-                        Em branco, usa o acumulado de 12 meses divulgado pelo
-                        Banco Central. Se a consulta falhar, o valor segue igual
-                        e o lançamento fica marcado para confirmar.
+                        O lançamento sai marcado para você confirmar o valor da
+                        fatura antes de aprovar.
                       </p>
-                    )}
-                    {template?.lastAdjustment && (
-                      <p className="text-xs text-muted-foreground">
-                        Último reajuste ({template.lastAdjustment.year}):{" "}
-                        {template.lastAdjustment.percentage}%, de{" "}
-                        {formatCurrency(template.lastAdjustment.from)} para{" "}
-                        {formatCurrency(template.lastAdjustment.to)}.
-                      </p>
-                    )}
+                    </div>
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="advanceDays"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>
+                      Criar o lançamento com antecedência de
+                    </FormLabel>
+                    <div className="flex items-center gap-2">
+                      <FormControl>
+                        <Input
+                          type="number"
+                          min={0}
+                          max={90}
+                          className="w-24"
+                          placeholder={template?.type === "payable" ? "7" : "0"}
+                          value={field.value ?? ""}
+                          onChange={(e) =>
+                            field.onChange(
+                              e.target.value === ""
+                                ? undefined
+                                : parseInt(e.target.value),
+                            )
+                          }
+                        />
+                      </FormControl>
+                      <span className="text-sm text-muted-foreground">
+                        dias antes do vencimento
+                      </span>
+                    </div>
                     <FormMessage />
                   </FormItem>
-                );
-              }}
-            />
+                )}
+              />
 
-            <ResponsiveModalFooter>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => onOpenChange(false)}
-              >
+              <FormField
+                control={form.control}
+                name="adjustmentRule"
+                render={({ field }) => {
+                  const rule = field.value;
+                  return (
+                    <FormItem className="space-y-3 rounded-md border p-3">
+                      <div className="flex items-start gap-2">
+                        <Checkbox
+                          checked={!!rule}
+                          onCheckedChange={(on) =>
+                            field.onChange(
+                              on === true
+                                ? {
+                                    type: "IPCA",
+                                    monthToApply:
+                                      form.getValues("nextDueDate").getMonth() +
+                                      1,
+                                  }
+                                : undefined,
+                            )
+                          }
+                          className="mt-0.5"
+                        />
+                        <div className="space-y-0.5">
+                          <FormLabel className="font-normal">
+                            Reajuste anual
+                          </FormLabel>
+                          <p className="text-xs text-muted-foreground">
+                            Aluguel, mensalidade, contrato. O valor sobe sozinho
+                            no mês escolhido e o gestor é avisado.
+                          </p>
+                        </div>
+                      </div>
+                      {rule && (
+                        <div className="grid grid-cols-3 gap-2">
+                          <Select
+                            value={rule.type}
+                            onValueChange={(type) =>
+                              field.onChange({
+                                ...rule,
+                                type,
+                                percentage:
+                                  type === "FIXED"
+                                    ? rule.percentage
+                                    : undefined,
+                              })
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="IPCA">IPCA</SelectItem>
+                              <SelectItem value="IGPM">IGP-M</SelectItem>
+                              <SelectItem value="FIXED">% fixo</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Select
+                            value={String(rule.monthToApply)}
+                            onValueChange={(m) =>
+                              field.onChange({
+                                ...rule,
+                                monthToApply: Number(m),
+                              })
+                            }
+                          >
+                            <SelectTrigger>
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              {MONTHS.map((name, i) => (
+                                <SelectItem key={name} value={String(i + 1)}>
+                                  {name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <Input
+                            type="number"
+                            step="0.01"
+                            min={0}
+                            placeholder={
+                              rule.type === "FIXED" ? "% ao ano" : "Automático"
+                            }
+                            value={rule.percentage ?? ""}
+                            onChange={(e) =>
+                              field.onChange({
+                                ...rule,
+                                percentage:
+                                  e.target.value === ""
+                                    ? undefined
+                                    : Number(e.target.value),
+                              })
+                            }
+                          />
+                        </div>
+                      )}
+                      {rule && rule.type !== "FIXED" && (
+                        <p className="text-xs text-muted-foreground">
+                          Em branco, usa o acumulado de 12 meses divulgado pelo
+                          Banco Central. Se a consulta falhar, o valor segue
+                          igual e o lançamento fica marcado para confirmar.
+                        </p>
+                      )}
+                      {template?.lastAdjustment && (
+                        <p className="text-xs text-muted-foreground">
+                          Último reajuste ({template.lastAdjustment.year}):{" "}
+                          {template.lastAdjustment.percentage}%, de{" "}
+                          {formatCurrency(template.lastAdjustment.from)} para{" "}
+                          {formatCurrency(template.lastAdjustment.to)}.
+                        </p>
+                      )}
+                      <FormMessage />
+                    </FormItem>
+                  );
+                }}
+              />
+            </div>
+            <ResponsiveModalFooter className="mt-0 shrink-0 border-t px-6 py-4 sm:flex-row sm:justify-end">
+              <Button type="button" variant="outline" onClick={fechar}>
                 Cancelar
               </Button>
               <Button type="submit" disabled={isSubmitting}>

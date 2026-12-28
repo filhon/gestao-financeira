@@ -39,11 +39,14 @@ import {
   DEFAULT_TERMS_OF_SERVICE,
 } from "@/lib/constants/legalDefaults";
 import { cn } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 export default function LegalDocumentsSettingsPage() {
   const [activeTab, setActiveTab] =
     useState<LegalDocumentType>("privacy_policy");
   const [content, setContent] = useState("");
+  const [saved, setSaved] = useState("");
+  const sair = useRascunho(content !== saved);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [viewMode, setViewMode] = useState<"edit" | "preview">("edit");
@@ -61,15 +64,13 @@ export default function LegalDocumentsSettingsPage() {
       setLoading(true);
       try {
         const data = await trackLoad(getLegalDocument(activeTab));
-        if (data) {
-          setContent(data);
-        } else {
-          setContent(
-            activeTab === "privacy_policy"
-              ? DEFAULT_PRIVACY_POLICY
-              : DEFAULT_TERMS_OF_SERVICE,
-          );
-        }
+        const text =
+          data ||
+          (activeTab === "privacy_policy"
+            ? DEFAULT_PRIVACY_POLICY
+            : DEFAULT_TERMS_OF_SERVICE);
+        setContent(text);
+        setSaved(text);
       } catch (error) {
         console.error(error);
         toast.error("Erro ao carregar documento.");
@@ -85,6 +86,7 @@ export default function LegalDocumentsSettingsPage() {
     setSaving(true);
     try {
       await saveLegalDocument(activeTab, content);
+      setSaved(content);
       toast.success("Documento salvo com sucesso!");
     } catch (error) {
       console.error(error);
@@ -141,10 +143,13 @@ export default function LegalDocumentsSettingsPage() {
       >
         <Tabs
           value={activeTab}
-          onValueChange={(v) => {
-            setActiveTab(v as LegalDocumentType);
-            setViewMode("edit");
-          }}
+          onValueChange={(v) =>
+            sair(() => {
+              setContent(saved);
+              setActiveTab(v as LegalDocumentType);
+              setViewMode("edit");
+            })
+          }
           className="w-full"
         >
           <TabsList className="grid w-full grid-cols-2 max-w-[400px]">

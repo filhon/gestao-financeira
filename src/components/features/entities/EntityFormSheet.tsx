@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/sheet";
 import { cleanDocument } from "@/lib/validations/cnpj";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EntityForm, EntityFormData } from "./EntityForm";
 import { entityService } from "@/lib/services/entityService";
 import { Entity } from "@/lib/types";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { friendlyError } from "@/lib/errors";
+import { useRascunho } from "@/components/ui/descarte";
 
 export const entitiesQueryKey = (companyId?: string) => [
   "entities-all",
@@ -75,7 +75,7 @@ function useEntityEditor({
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const sair = useRascunho(open && isDirty);
 
   const { data: existing = [] } = useQuery({
     queryKey: entitiesQueryKey(selectedCompany?.id),
@@ -88,7 +88,7 @@ function useEntityEditor({
     setIsDirty(false);
     onClose();
   };
-  const requestClose = () => (isDirty ? setConfirmDiscard(true) : close());
+  const requestClose = () => sair(close);
 
   const handleSubmit = async (data: EntityFormData) => {
     if (!selectedCompany || !user) return;
@@ -133,28 +133,14 @@ function useEntityEditor({
     }
   };
 
-  const discardDialog = (
-    <ConfirmDialog
-      open={confirmDiscard}
-      onOpenChange={setConfirmDiscard}
-      title="Descartar alterações?"
-      description="O que foi preenchido será perdido."
-      confirmText="Descartar"
-      cancelText="Continuar editando"
-      variant="destructive"
-      onConfirm={close}
-    />
-  );
-
   return {
     companyName: selectedCompany?.name,
     existing,
     isSubmitting,
+    isDirty,
     setIsDirty,
     requestClose,
-    confirmDiscard,
     handleSubmit,
-    discardDialog,
   };
 }
 
@@ -181,6 +167,7 @@ export function EntityFormSheet({
   return (
     <>
       <Sheet
+        formato="criar"
         open={open}
         onOpenChange={(next) =>
           next ? onOpenChange(true) : editor.requestClose()
@@ -188,7 +175,7 @@ export function EntityFormSheet({
       >
         <SheetContent
           onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-hidden p-0 sm:max-w-3xl"
+          className="sm:max-w-3xl"
         >
           <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
             <SheetTitle className="text-lg">
@@ -211,7 +198,6 @@ export function EntityFormSheet({
           </div>
         </SheetContent>
       </Sheet>
-      {editor.discardDialog}
     </>
   );
 }
@@ -228,6 +214,7 @@ export function EntitySidePanel({
   initial,
   title = "Nova entidade",
   onSaved,
+  onDirtyChange,
 }: {
   open: boolean;
   onClose: () => void;
@@ -235,37 +222,47 @@ export function EntitySidePanel({
   initial?: Partial<Entity>;
   title?: string;
   onSaved: (created?: Entity) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const editor = useEntityEditor({ open, entity: null, onSaved, onClose });
-  const { requestClose, confirmDiscard } = editor;
+  const { requestClose, isDirty } = editor;
+  useEffect(
+    () => onDirtyChange?.(open && isDirty),
+    [open, isDirty, onDirtyChange],
+  );
 
   // Esc fecha este painel antes da folha de baixo. Captura na janela, antes do
   // Radix; menu ou confirmação aberta por cima ficam com o Esc.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || confirmDiscard) return;
-      if (document.querySelector("[data-radix-popper-content-wrapper]")) return;
+      if (e.key !== "Escape") return;
+      if (
+        document.querySelector(
+          "[data-radix-popper-content-wrapper], [role='alertdialog']",
+        )
+      )
+        return;
       e.stopPropagation();
       requestClose();
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () =>
       window.removeEventListener("keydown", onKey, { capture: true });
-  }, [open, confirmDiscard, requestClose]);
+  }, [open, requestClose]);
 
   if (!open) return null;
   return (
     <>
       <aside
         aria-label={title}
-        className="absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8 lg:left-auto lg:right-full lg:w-[min(48rem,calc(100vw-100%-1.5rem))] lg:border-l"
+        className="absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8"
       >
         <div className="flex shrink-0 items-center gap-1 border-b px-3 py-2">
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 lg:hidden"
+            className="h-8 w-8"
             aria-label="Voltar ao lançamento"
             onClick={requestClose}
           >
@@ -277,16 +274,6 @@ export function EntitySidePanel({
               em {editor.companyName}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden h-8 w-8 lg:inline-flex"
-            title="Fechar (Esc)"
-            aria-label="Fechar cadastro"
-            onClick={requestClose}
-          >
-            <X className="h-4 w-4" />
-          </Button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-2">
           <EntityForm
@@ -299,7 +286,6 @@ export function EntitySidePanel({
           />
         </div>
       </aside>
-      {editor.discardDialog}
     </>
   );
 }

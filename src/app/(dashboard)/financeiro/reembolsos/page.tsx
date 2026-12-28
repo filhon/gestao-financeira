@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { abrirNaUrl, fecharNaUrl } from "@/hooks/usePainelNaUrl";
 import { useQuery } from "@tanstack/react-query";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -45,6 +47,7 @@ import {
   Plus,
   Search,
 } from "lucide-react";
+import { sairDaTela } from "@/components/ui/descarte";
 import { BatchSendDialog } from "@/components/features/finance/BatchSendDialog";
 import { CreateReimbursementDialog } from "@/components/features/finance/reembolsos/CreateReimbursementDialog";
 import { SubmissionReviewPanel } from "@/components/features/finance/reembolsos/SubmissionReviewPanel";
@@ -82,7 +85,16 @@ const NO_SUBMISSIONS: ExpenseSubmission[] = [];
 const since = (r: ReimbursementReport) =>
   r.approvedAt ?? r.rejectedAt ?? r.sentForApprovalAt ?? r.createdAt;
 
+/** useSearchParams exige Suspense no pré-render. */
 export default function ReembolsosPage() {
+  return (
+    <Suspense>
+      <Reembolsos />
+    </Suspense>
+  );
+}
+
+function Reembolsos() {
   const { selectedCompany } = useCompany();
   const { user } = useAuth();
   const { isAdmin, isFinancialManager } = usePermissions();
@@ -101,8 +113,13 @@ export default function ReembolsosPage() {
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createFor, setCreateFor] = useState<string | undefined>();
-  const [detailsId, setDetailsId] = useState<string | null>(null);
-  const [reviewId, setReviewId] = useState<string | null>(null);
+  const params = useSearchParams();
+  const detailsId = params.get("reembolso");
+  const reviewId = params.get("nota");
+  const setDetailsId = (id: string | null) =>
+    id ? abrirNaUrl("reembolso", id) : fecharNaUrl("reembolso");
+  const setReviewId = (id: string | null) =>
+    id ? abrirNaUrl("nota", id) : fecharNaUrl("nota");
   const [linksOpen, setLinksOpen] = useState(false);
 
   const { data, isPending, isError, refetch } = useQuery({
@@ -521,8 +538,12 @@ export default function ReembolsosPage() {
                   <li key={s.id}>
                     <button
                       type="button"
-                      onClick={() => setReviewId(s.id)}
-                      className="flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 active:bg-muted active:duration-0"
+                      onClick={() => sairDaTela(() => setReviewId(s.id))}
+                      className={cn(
+                        "flex w-full items-center gap-3 px-4 py-3 text-left hover:bg-muted/50 active:bg-muted active:duration-0",
+                        reviewId === s.id &&
+                          "bg-sidebar-accent hover:bg-sidebar-accent",
+                      )}
                     >
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-muted">
                         {s.attachment.type.startsWith("image/") ? (
@@ -582,7 +603,7 @@ export default function ReembolsosPage() {
               )}
               <div className={QUADRO}>
                 <div data-slot="table-container" className="overflow-x-auto">
-                  <table className="w-full text-sm">
+                  <table className="w-full text-sm ao-lado:[&_tr>*:is(:nth-child(3),:nth-child(4))]:hidden">
                     <thead>
                       <tr className="border-b text-xs font-semibold text-muted-foreground">
                         <th className="px-4 py-2.5 text-left font-medium">
@@ -617,7 +638,7 @@ export default function ReembolsosPage() {
                             <td className="px-4 py-2.5">
                               <span className="font-medium">{q.name}</span>
                               {q.document && (
-                                <span className="ml-2 text-xs text-muted-foreground tabular-nums max-md:hidden">
+                                <span className="ml-2 text-xs text-muted-foreground tabular-nums max-md:hidden ao-lado:hidden">
                                   {formatCpfCnpj(q.document)}
                                 </span>
                               )}
@@ -797,9 +818,9 @@ export default function ReembolsosPage() {
                         active={sort.key === "period"}
                         desc={sort.desc}
                         onClick={() => toggleSort("period")}
-                        className="hidden sm:table-cell"
+                        className="hidden sm:table-cell ao-lado:hidden"
                       />
-                      <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell">
+                      <th className="hidden px-4 py-2.5 text-right font-medium md:table-cell ao-lado:hidden">
                         Itens
                       </th>
                       <SortHeader
@@ -812,7 +833,7 @@ export default function ReembolsosPage() {
                       <th className="px-4 py-2.5 text-left font-medium">
                         Situação
                       </th>
-                      <th className="hidden px-4 py-2.5 text-left font-medium lg:table-cell">
+                      <th className="hidden px-4 py-2.5 text-left font-medium lg:table-cell ao-lado:hidden">
                         Pagamento
                       </th>
                     </tr>
@@ -824,10 +845,11 @@ export default function ReembolsosPage() {
                       return (
                         <tr
                           key={r.id}
-                          onClick={() => setDetailsId(r.id)}
+                          onClick={() => sairDaTela(() => setDetailsId(r.id))}
                           className={cn(
                             "cursor-pointer border-b last:border-b-0 hover:bg-muted/30",
-                            detailsId === r.id && "bg-muted/50",
+                            detailsId === r.id &&
+                              "bg-sidebar-accent hover:bg-sidebar-accent",
                           )}
                         >
                           {canManage && (
@@ -864,10 +886,10 @@ export default function ReembolsosPage() {
                               </span>
                             )}
                           </td>
-                          <td className="hidden px-4 py-2.5 whitespace-nowrap sm:table-cell">
+                          <td className="hidden px-4 py-2.5 whitespace-nowrap sm:table-cell ao-lado:hidden">
                             {formatPeriod(r.periodStart, r.periodEnd)}
                           </td>
-                          <td className="hidden px-4 py-2.5 text-right text-muted-foreground tabular-nums md:table-cell">
+                          <td className="hidden px-4 py-2.5 text-right text-muted-foreground tabular-nums md:table-cell ao-lado:hidden">
                             {r.transactionIds.length}
                           </td>
                           <td className="px-4 py-2.5 text-right font-financial font-semibold tabular-nums whitespace-nowrap">
@@ -891,7 +913,7 @@ export default function ReembolsosPage() {
                               {row.age > 0 ? `há ${row.age} dias` : "hoje"}
                             </span>
                           </td>
-                          <td className="hidden px-4 py-2.5 whitespace-nowrap lg:table-cell">
+                          <td className="hidden px-4 py-2.5 whitespace-nowrap lg:table-cell ao-lado:hidden">
                             <PaymentLabel payment={row.payment} />
                             {row.status === "approved" && row.unpaid > 0 && (
                               <span className="ml-2 text-xs text-muted-foreground tabular-nums">

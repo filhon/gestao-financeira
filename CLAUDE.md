@@ -78,6 +78,7 @@ export const useMyStore = create<MyState>((set) => ({ ... }));
 
 - Functional components only
 - Radix UI + shadcn/ui for all base UI (`src/components/ui/`)
+- Panel beside the list, centred dialog or page: follow README "Painel, diálogo ou página" (`Sheet formato`, `usePainelNaUrl`, `useRascunho`)
 - `sonner` for toasts
 - `date-fns` with `ptBR` locale for all date formatting
 - Always use `currency.js` for monetary values — never raw floats

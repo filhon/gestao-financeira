@@ -67,6 +67,7 @@ import {
   RecurrenceDetailSheet,
   frequencyLabel,
 } from "@/components/features/finance/RecurrenceDetailSheet";
+import { abrirNaUrl, fecharNaUrl } from "@/hooks/usePainelNaUrl";
 import { useChartOfAccounts } from "@/hooks/useChartOfAccounts";
 import { useCostCenters } from "@/hooks/useCostCenters";
 import { usePermissions } from "@/hooks/usePermissions";
@@ -491,7 +492,9 @@ function Recorrencias() {
   const [groupBy, setGroupBy] = useState<GroupBy>("none");
   const [confirmBulkPause, setConfirmBulkPause] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [openId, setOpenId] = useState<string | null>(null);
+  const openId = searchParams.get("recorrencia");
+  const setOpenId = (id: string | null) =>
+    id ? abrirNaUrl("recorrencia", id) : fecharNaUrl("recorrencia");
   const [editTemplate, setEditTemplate] =
     useState<RecurringTransactionTemplate | null>(null);
 
@@ -864,7 +867,7 @@ function Recorrencias() {
       </div>
 
       {/* KPI strip */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4 ao-lado:grid-cols-2">
         <Kpi
           label="Compromisso mensal"
           loading={isLoading}
@@ -1115,7 +1118,11 @@ function Recorrencias() {
                       sort={sort}
                       onSort={toggleSort}
                     />
-                    {showCcColumn && <TableHead>Centro de custo</TableHead>}
+                    {showCcColumn && (
+                      <TableHead className="ao-lado:hidden">
+                        Centro de custo
+                      </TableHead>
+                    )}
                     <SortHead
                       label="Valor"
                       k="amount"
@@ -1123,7 +1130,7 @@ function Recorrencias() {
                       onSort={toggleSort}
                       right
                     />
-                    <TableHead>Frequência</TableHead>
+                    <TableHead className="ao-lado:hidden">Frequência</TableHead>
                     <SortHead
                       label="Próx. vencimento"
                       k="due"
@@ -1169,6 +1176,8 @@ function Recorrencias() {
                             className={cn(
                               "transition-colors",
                               !t.active && "text-muted-foreground",
+                              t.id === openId &&
+                                "bg-sidebar-accent hover:bg-sidebar-accent",
                             )}
                             data-state={
                               selected.has(t.id) ? "selected" : undefined
@@ -1208,21 +1217,21 @@ function Recorrencias() {
                               </div>
                             </TableCell>
                             {showCcColumn && (
-                              <TableCell className="text-sm text-muted-foreground">
+                              <TableCell className="text-sm text-muted-foreground ao-lado:hidden">
                                 {ccLabel(t) || NO_CC}
                               </TableCell>
                             )}
                             <TableCell>
                               <AmountCell t={t} />
                             </TableCell>
-                            <TableCell className="text-sm text-muted-foreground">
+                            <TableCell className="text-sm text-muted-foreground ao-lado:hidden">
                               {frequencyLabel(t.frequency, t.interval)}
                             </TableCell>
                             <TableCell>
                               <div className="flex items-center gap-2">
                                 <DueDate t={t} />
                                 {t.lastGeneratedAt && (
-                                  <p className="max-2xl:hidden text-xs font-normal text-muted-foreground tabular-nums">
+                                  <p className="max-2xl:hidden ao-lado:hidden text-xs font-normal text-muted-foreground tabular-nums">
                                     gerada em{" "}
                                     {format(t.lastGeneratedAt, "dd/MM/yyyy")}
                                   </p>

@@ -53,6 +53,7 @@ import {
   type CashFlowContext,
 } from "@/lib/services/reportService";
 import { TD, TH, tone } from "@/components/features/reports/ReportTables";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 
 const messageOf = (e: unknown) =>
   e instanceof Error ? e.message : "Não foi possível concluir. Tente de novo.";
@@ -69,6 +70,10 @@ const plural = (n: number, one: string, many: string) =>
 const lower = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);
 
 type Panel = "close" | "send" | "diff" | null;
+
+/** Cabeçalho e rodapé presos; só o miolo rola, e o X nunca fica sobre a barra. */
+const CORPO =
+  "[&>div:first-child]:shrink-0 [&>div:nth-child(2)]:min-h-0 [&>div:nth-child(2)]:flex-1 [&>div:nth-child(2)]:overflow-y-auto";
 
 /**
  * Situação do fechamento do mês em tela: o que foi congelado, o que mudou
@@ -160,7 +165,7 @@ export function ClosingPanel({
           "border-amber-300 bg-amber-50 text-amber-950 dark:border-amber-800 dark:bg-amber-950/40 dark:text-amber-100",
       )}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 flex-1 basis-72">
         {!active ? (
           <p>{name} ainda não foi fechado.</p>
         ) : (
@@ -206,7 +211,11 @@ export function ClosingPanel({
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {changed && (
-          <Button size="sm" variant="outline" onClick={() => setPanel("diff")}>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => sairDaTela(() => setPanel("diff"))}
+          >
             Ver o que mudou
           </Button>
         )}
@@ -239,19 +248,22 @@ export function ClosingPanel({
           </Button>
         )}
         {canClose && active && (
-          <Button size="sm" onClick={() => setPanel("send")}>
+          <Button size="sm" onClick={() => sairDaTela(() => setPanel("send"))}>
             <Send className="h-4 w-4" />
             Enviar e acessos
           </Button>
         )}
       </div>
 
-      <Sheet open={panel !== null} onOpenChange={(o) => !o && setPanel(null)}>
+      {/* Fechar é uma decisão: no centro. */}
+      <Sheet
+        formato="criar"
+        open={panel === "close"}
+        onOpenChange={(o) => !o && sairDaTela(() => setPanel(null))}
+      >
         <SheetContent
-          side="right"
-          className="w-full gap-0 overflow-y-auto p-0 sm:max-w-2xl"
-          // Fechar no meio perderia o que já foi baixado e enviado.
-          onInteractOutside={(e) => panel === "close" && e.preventDefault()}
+          aria-describedby={undefined}
+          className={cn(CORPO, "sm:max-w-2xl")}
         >
           {panel === "close" && (
             <CloseForm
@@ -268,6 +280,15 @@ export function ClosingPanel({
               }}
             />
           )}
+        </SheetContent>
+      </Sheet>
+      {/* Enviar e conferir o que mudou: ao lado do relatório. */}
+      <Sheet
+        formato="painel"
+        open={panel === "send" || panel === "diff"}
+        onOpenChange={(o) => !o && sairDaTela(() => setPanel(null))}
+      >
+        <SheetContent aria-describedby={undefined} className={CORPO}>
           {panel === "send" && active && (
             <SendPanel
               closing={active}
@@ -345,6 +366,8 @@ function CloseForm({
     step.kind === "upload" ||
     step.kind === "saving";
   const tooBig = lines.length > MAX_LINES;
+  // Fechar no meio perderia também o que já foi baixado.
+  useRascunho(busy || !!reason.trim());
 
   const save = async () => {
     if (!full || !synthesis || !built.current) return;
@@ -402,7 +425,7 @@ function CloseForm({
 
   return (
     <>
-      <div className="border-b px-5 py-4">
+      <div className="border-b px-5 py-4 pr-12">
         <SheetTitle className="text-base">
           Fechar {lower(name)}, versão {next}
         </SheetTitle>
@@ -626,6 +649,8 @@ function SendPanel({
   const value = typed ?? suggested;
   const { emails, invalid } = parseEmails(value);
   const [message, setMessage] = useState("");
+  const [sentMessage, setSentMessage] = useState("");
+  useRascunho(!!typed?.trim() || (!!message.trim() && message !== sentMessage));
   const [sending, setSending] = useState(false);
   const [failures, setFailures] = useState<{ email: string; error: string }[]>(
     [],
@@ -645,6 +670,7 @@ function SendPanel({
         emails,
         message,
       });
+      setSentMessage(message);
       const ok = results.filter((r) => r.ok);
       const bad = results.filter((r) => !r.ok);
       if (ok.length > 0)
@@ -664,7 +690,7 @@ function SendPanel({
 
   return (
     <>
-      <div className="border-b px-5 py-4">
+      <div className="border-b px-5 py-4 pr-12">
         <SheetTitle className="text-base">
           {name}, versão {closing.version}
         </SheetTitle>
@@ -684,7 +710,7 @@ function SendPanel({
               {closing.version}, como foi congelada.{" "}
               <button
                 type="button"
-                onClick={onCloseAgain}
+                onClick={() => sairDaTela(onCloseAgain)}
                 className="font-medium underline underline-offset-2 hover:no-underline"
               >
                 Fechar a versão {closing.version + 1} antes
@@ -948,7 +974,7 @@ function DiffList({
   };
   return (
     <>
-      <div className="border-b px-5 py-4">
+      <div className="border-b px-5 py-4 pr-12">
         <SheetTitle className="text-base">
           O que mudou em {lower(name)} depois da versão {closing.version}
         </SheetTitle>
@@ -960,37 +986,39 @@ function DiffList({
             : `Saldo final: ${formatCurrency(closing.closing)} → ${formatCurrency(currency(closing.closing).add(diff.balance).value)}.`}
         </p>
       </div>
-      <table className="w-full text-sm">
-        <thead className="sticky top-0 bg-background">
-          <tr className="border-b text-left">
-            <th className={TH}>Situação</th>
-            <th className={cn(TH, "w-full")}>Lançamento</th>
-            <th className={cn(TH, "text-right")}>Valor</th>
-          </tr>
-        </thead>
-        <tbody>
-          {diff.changes.map((c) => (
-            <tr
-              key={c.id}
-              className="border-b border-border/60 align-top last:border-0"
-            >
-              <td className={cn(TD, c.financial && "font-medium")}>
-                {KIND_LABEL[c.kind]}
-              </td>
-              <td className="w-full max-w-0 px-3 py-1.5">
-                <span className="block truncate">{c.description}</span>
-                <span className="block text-xs text-muted-foreground">
-                  {[c.party, what(c)].filter(Boolean).join(" · ")}
-                </span>
-              </td>
-              <td className={cn(TD, "text-right font-financial")}>
-                {c.type === "payable" ? "−" : "+"}
-                {amount(c)}
-              </td>
+      <div>
+        <table className="w-full text-sm">
+          <thead className="sticky top-0 bg-background">
+            <tr className="border-b text-left">
+              <th className={TH}>Situação</th>
+              <th className={cn(TH, "w-full")}>Lançamento</th>
+              <th className={cn(TH, "text-right")}>Valor</th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {diff.changes.map((c) => (
+              <tr
+                key={c.id}
+                className="border-b border-border/60 align-top last:border-0"
+              >
+                <td className={cn(TD, c.financial && "font-medium")}>
+                  {KIND_LABEL[c.kind]}
+                </td>
+                <td className="w-full max-w-0 px-3 py-1.5">
+                  <span className="block truncate">{c.description}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {[c.party, what(c)].filter(Boolean).join(" · ")}
+                  </span>
+                </td>
+                <td className={cn(TD, "text-right font-financial")}>
+                  {c.type === "payable" ? "−" : "+"}
+                  {amount(c)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </>
   );
 }

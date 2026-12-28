@@ -18,6 +18,7 @@ import {
 import { transactionService } from "@/lib/services/transactionService";
 import { BankTransaction, Transaction } from "@/lib/types";
 import { cn, formatCurrency, normalizeText } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 /**
  * Despesa só é baixada pelo extrato depois de aprovada (avulsa ou no lote):
@@ -106,6 +107,14 @@ export function SettleFromStatementSheet({
     enabled: !!bankTx,
   });
 
+  // Com o extrato vivo, a linha muda sem fechar o painel.
+  const [lineId, setLineId] = useState(bankTx?.id);
+  if (bankTx?.id !== lineId) {
+    setLineId(bankTx?.id);
+    setSearch("");
+    setSelectedIds(new Set());
+  }
+
   const target = bankTx ? Math.abs(bankTx.amount) : 0;
 
   // Uma transferência costuma pagar várias contas do mesmo favorecido (os
@@ -190,6 +199,9 @@ export function SettleFromStatementSheet({
     onOpenChange(false);
   };
 
+  // Marcar uma conta é um clique; várias são trabalho.
+  const sair = useRascunho(!!bankTx && selectedIds.size > 1);
+
   const confirm = () => {
     if (blocked || !bankTx) return;
     const paymentDate = new Date(bankTx.date);
@@ -264,9 +276,13 @@ export function SettleFromStatementSheet({
   };
 
   return (
-    <Sheet open={!!bankTx} onOpenChange={(o) => !o && close()}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-5 py-4 text-left">
+    <Sheet
+      formato="painel"
+      open={!!bankTx}
+      onOpenChange={(o) => !o && sair(close)}
+    >
+      <SheetContent>
+        <SheetHeader className="shrink-0 border-b px-5 py-4 pr-12 text-left">
           <SheetTitle>
             {isDebit ? "Baixar contas a pagar" : "Baixar contas a receber"}
           </SheetTitle>

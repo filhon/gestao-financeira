@@ -48,7 +48,10 @@ import {
   type SavedSearch,
   type SearchRow,
 } from "@/hooks/useSearch";
-import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore";
+import {
+  useOpenTransactionId,
+  useTransactionDetailStore,
+} from "@/lib/store/useTransactionDetailStore";
 import {
   REQUEST_ORIGIN_TYPE_LABELS,
   REQUEST_ORIGIN_TYPE_SHORT,
@@ -386,6 +389,7 @@ function SearchContent() {
   const companyId = selectedCompany?.id;
   const perms = usePermissions();
   const { openTransaction } = useTransactionDetailStore();
+  const openId = useOpenTransactionId();
   const today = useMemo(() => startOfDay(new Date()), []);
 
   // Estado na URL: link compartilhável e busca salva = query string.
@@ -789,9 +793,11 @@ function SearchContent() {
   const [saveOpen, setSaveOpen] = useState(false);
   const saveSearch = () => {
     if (!companyId || !saveName.trim()) return;
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("lancamento");
     savedSearches.save(companyId, {
       name: saveName.trim(),
-      params: searchParams.toString(),
+      params: params.toString(),
     });
     toast.success("Busca salva. Ela aparece no Ctrl+K e nesta página.");
     setSaveName("");
@@ -1187,6 +1193,7 @@ function SearchContent() {
         className={cn(
           "cursor-pointer focus-visible:bg-muted/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring",
           isSelected && "bg-primary/5",
+          tx.id === openId && "bg-sidebar-accent hover:bg-sidebar-accent",
         )}
       >
         <TableCell className="w-10 pl-4" onClick={(e) => e.stopPropagation()}>
@@ -1197,7 +1204,7 @@ function SearchContent() {
             tabIndex={-1}
           />
         </TableCell>
-        <TableCell className="min-w-64 whitespace-normal">
+        <TableCell className="min-w-64 whitespace-normal ao-lado:min-w-0">
           <div className="flex items-baseline gap-2">
             {showTypeTag && (
               <span className="shrink-0 text-xs font-semibold text-muted-foreground">
@@ -1221,7 +1228,7 @@ function SearchContent() {
           )}
         </TableCell>
         {!sameCounterpart && (
-          <TableCell className="min-w-48 whitespace-normal text-muted-foreground">
+          <TableCell className="min-w-48 whitespace-normal text-muted-foreground ao-lado:hidden">
             {tx.supplierOrClient ? (
               tx.supplierOrClient
             ) : (
@@ -1229,7 +1236,7 @@ function SearchContent() {
             )}
           </TableCell>
         )}
-        <TableCell className="whitespace-normal text-muted-foreground">
+        <TableCell className="whitespace-normal text-muted-foreground ao-lado:hidden">
           {tx.requestOrigin ? (
             <span className="inline-flex items-baseline gap-1.5">
               <span className="shrink-0 text-xs font-semibold text-muted-foreground/60">
@@ -1241,7 +1248,7 @@ function SearchContent() {
             <span className="text-muted-foreground/50">—</span>
           )}
         </TableCell>
-        <TableCell className="whitespace-normal text-muted-foreground">
+        <TableCell className="whitespace-normal text-muted-foreground ao-lado:hidden">
           {info.costCenter ?? (
             <span className="text-muted-foreground/50">—</span>
           )}
@@ -1249,7 +1256,7 @@ function SearchContent() {
         <TableCell className="tabular-nums text-muted-foreground">
           {format(tx.dueDate, "dd/MM/yyyy", { locale: ptBR })}
         </TableCell>
-        <TableCell className="tabular-nums text-muted-foreground">
+        <TableCell className="tabular-nums text-muted-foreground ao-lado:hidden">
           {tx.paymentDate && isSettled(tx) ? (
             format(tx.paymentDate, "dd/MM/yyyy", { locale: ptBR })
           ) : (
@@ -1557,11 +1564,11 @@ function SearchContent() {
             </p>
           )}
 
-          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13rem_1fr] lg:gap-8">
+          <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[13rem_1fr] lg:gap-8 ao-lado:grid-cols-1">
             {/* Filtros (lg+) */}
             <aside
               aria-label="Filtros"
-              className="sticky top-6 hidden max-h-[calc(100vh-6rem)] overflow-y-auto pb-4 lg:block"
+              className="sticky top-6 hidden max-h-[calc(100vh-6rem)] overflow-y-auto pb-4 lg:block ao-lado:hidden"
             >
               {rows.length > 0 && filterSections}
             </aside>
@@ -1572,7 +1579,7 @@ function SearchContent() {
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="flex w-full items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm text-muted-foreground lg:hidden"
+                  className="flex w-full items-center gap-2 rounded-lg border bg-card px-4 py-2.5 text-sm text-muted-foreground lg:hidden ao-lado:flex"
                 >
                   <SlidersHorizontal className="h-4 w-4" />
                   <span className="flex-1 text-left">Filtros</span>
@@ -1925,6 +1932,7 @@ function SearchContent() {
                             {!sameCounterpart && (
                               <SortHead
                                 label="Fornecedor / Cliente"
+                                className="ao-lado:hidden"
                                 column="tx.supplierOrClient"
                                 sortConfig={sortConfig}
                                 onSort={requestSort}
@@ -1932,12 +1940,14 @@ function SearchContent() {
                             )}
                             <SortHead
                               label="Origem"
+                              className="ao-lado:hidden"
                               column="tx.requestOrigin.name"
                               sortConfig={sortConfig}
                               onSort={requestSort}
                             />
                             <SortHead
                               label="Centro de custo"
+                              className="ao-lado:hidden"
                               column="info.costCenter"
                               sortConfig={sortConfig}
                               onSort={requestSort}
@@ -1950,6 +1960,7 @@ function SearchContent() {
                             />
                             <SortHead
                               label="Pagamento"
+                              className="ao-lado:hidden"
                               column="tx.paymentDate"
                               sortConfig={sortConfig}
                               onSort={requestSort}
