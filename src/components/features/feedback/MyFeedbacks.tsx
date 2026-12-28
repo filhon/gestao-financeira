@@ -30,6 +30,7 @@ import { useFeedbackPanelStore } from "@/lib/store/useFeedbackPanelStore";
 import { useGlobalStore } from "@/lib/store/useGlobalStore";
 import type { Feedback } from "@/lib/types";
 import { cn } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 import { FeedbackStatusBadge, FeedbackTimeline } from "./FeedbackTimeline";
 
 const ticketName = (f: Feedback) => f.protocol ?? "Sem protocolo";
@@ -63,6 +64,10 @@ function FeedbackDetail({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [feedbackId, unseen]);
 
+  // Fechou: a resposta descartada não reaparece no próximo chamado.
+  useEffect(() => setText(""), [feedbackId]);
+  const sair = useRascunho(!!feedback && !!text.trim());
+
   const run = async (action: () => Promise<unknown>, after?: () => void) => {
     setBusy(true);
     setError(null);
@@ -86,7 +91,10 @@ function FeedbackDetail({
   const tooShort = text.trim().length < FEEDBACK_TEXT_MIN;
 
   return (
-    <Sheet open={!!feedback} onOpenChange={(open) => !open && onClose()}>
+    <Sheet
+      open={!!feedback}
+      onOpenChange={(open) => !open && sair(onClose)}
+    >
       <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
         {feedback && (
           <>

@@ -14,6 +14,7 @@ import { CostCenterFormData } from "@/lib/validations/costCenter";
 import { CostCenter } from "@/lib/types";
 import { costCenterService } from "@/lib/services/costCenterService";
 import { useCompany } from "@/components/providers/CompanyProvider";
+import { useRascunho } from "@/components/ui/descarte";
 
 /** Dados do formulário a partir do documento: editar e arquivar partem daqui. */
 export function toFormData(cc: CostCenter): CostCenterFormData {
@@ -52,6 +53,9 @@ export function CostCenterFormDialog({
   const { selectedCompany } = useCompany();
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const sair = useRascunho(open && isDirty);
+  const fechar = () => sair(() => onOpenChange(false));
 
   const handleSubmit = async (data: CostCenterFormData) => {
     if (!selectedCompany) return;
@@ -77,7 +81,7 @@ export function CostCenterFormDialog({
   };
 
   return (
-    <ResponsiveModal open={open} onOpenChange={onOpenChange}>
+    <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()}>
       <ResponsiveModalContent className="sm:max-w-2xl max-h-[90vh] overflow-y-auto">
         <ResponsiveModalHeader>
           <ResponsiveModalTitle>
@@ -90,7 +94,8 @@ export function CostCenterFormDialog({
           key={editing?.id ?? "new"}
           onSubmit={handleSubmit}
           isLoading={isSubmitting}
-          onCancel={() => onOpenChange(false)}
+          onCancel={fechar}
+          onDirtyChange={setIsDirty}
           availableCostCenters={costCenters}
           editingId={editing?.id ?? null}
           defaultValues={editing ? toFormData(editing) : undefined}

@@ -89,6 +89,7 @@ import {
   bankAccountsOf,
   withPayeeAccount,
 } from "@/lib/entityBankAccounts";
+import { useRascunho } from "@/components/ui/descarte";
 import Link from "next/link";
 
 const REQUEST_ORIGIN_LABELS = {
@@ -238,7 +239,11 @@ export function TransactionDetailsDialog({
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
-    if (isOpen) setEditing(null);
+    if (isOpen) {
+      setEditing(null);
+      setShowRejectForm(false);
+      setRejectReason("");
+    }
   }
   const transaction =
     editing ?? (isOpen ? propTransaction : cachedTransactionRef.current);
@@ -542,6 +547,26 @@ export function TransactionDetailsDialog({
 
   // Cada conta aberta no painel começa com os formulários no estado pedido.
   const promise = transaction?.paymentPromise;
+  const promiseStart = promise?.date ? format(promise.date, "yyyy-MM-dd") : "";
+  const [formDirty, setFormDirty] = useState(false);
+  const unsaved =
+    isOpen &&
+    ((isEditing && formDirty) ||
+      (showRejectForm && !!rejectReason.trim()) ||
+      (showHoldForm && !!holdReason.trim()) ||
+      (showPromiseForm &&
+        (promiseDate !== promiseStart ||
+          promiseNote !== (promise?.note ?? ""))));
+  const sair = useRascunho(unsaved, () => {
+    setEditing(null);
+    setShowRejectForm(false);
+    setRejectReason("");
+    setShowHoldForm(false);
+    setHoldReason("");
+    setShowPromiseForm(false);
+    setPromiseDate(promiseStart);
+    setPromiseNote(promise?.note ?? "");
+  });
   useEffect(() => {
     if (isOpen) warmLedger();
   }, [isOpen]);
@@ -1134,7 +1159,11 @@ export function TransactionDetailsDialog({
   // the "Maximum update depth exceeded" loop (setState called inside safelyDetachRef).
   return (
     <>
-      <ResponsiveModal open={isOpen} onOpenChange={onClose} panel>
+      <ResponsiveModal
+        open={isOpen}
+        onOpenChange={(open) => !open && sair(onClose)}
+        panel
+      >
         <ResponsiveModalContent
           // A folha do documento fica fora da caixa do painel: a rolagem vai
           // para o corpo, senão o overflow a cortaria.
@@ -1143,7 +1172,7 @@ export function TransactionDetailsDialog({
             beside &&
               "md:right-[max(400px,min(1120px,96vw,calc(100vw-42rem)))] md:max-w-[min(42rem,calc(100vw-400px))] lg:max-w-[min(42rem,calc(100vw-400px))]",
           )}
-          data-panel={isEditing ? "edicao" : ""}
+          data-panel={isEditing || unsaved ? "edicao" : ""}
           onEscapeKeyDown={(e) => {
             if (previewDoc) {
               e.preventDefault();
@@ -1188,7 +1217,7 @@ export function TransactionDetailsDialog({
                             className="h-8 w-8"
                             title="Conta anterior (k)"
                             aria-label="Conta anterior"
-                            onClick={() => onNavigate(-1)}
+                            onClick={() => sair(() => onNavigate(-1))}
                           >
                             <ChevronUp className="h-4 w-4" />
                           </Button>
@@ -1198,7 +1227,7 @@ export function TransactionDetailsDialog({
                             className="h-8 w-8"
                             title="Próxima conta (j)"
                             aria-label="Próxima conta"
-                            onClick={() => onNavigate(1)}
+                            onClick={() => sair(() => onNavigate(1))}
                           >
                             <ChevronDown className="h-4 w-4" />
                           </Button>
@@ -1262,7 +1291,8 @@ export function TransactionDetailsDialog({
                           : undefined,
                       }}
                       onSubmit={handleEditSubmit}
-                      onCancel={() => setEditing(null)}
+                      onCancel={() => sair(() => setEditing(null))}
+                      onDirtyChange={setFormDirty}
                       isLoading={isProcessing}
                     />
                   ) : (

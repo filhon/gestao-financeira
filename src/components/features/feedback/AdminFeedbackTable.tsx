@@ -50,6 +50,7 @@ import {
 import { feedbackService } from "@/lib/services/feedbackService";
 import type { Feedback, FeedbackStatus, FeedbackType } from "@/lib/types";
 import { cn, normalizeText } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 import { FeedbackStatusBadge, FeedbackTimeline } from "./FeedbackTimeline";
 
 const TABS: { value: QueueTab; label: string }[] = [
@@ -113,6 +114,8 @@ function AdminFeedbackDetail({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, unread]);
 
+  const sair = useRascunho(!!feedback && !!(text.trim() || status));
+
   const save = async () => {
     if (!feedback) return;
     setBusy(true);
@@ -159,7 +162,10 @@ function AdminFeedbackDetail({
   const errors = feedback?.context?.errors ?? [];
 
   return (
-    <Sheet open={!!feedback} onOpenChange={(open) => !open && onClose()}>
+    <Sheet
+      open={!!feedback}
+      onOpenChange={(open) => !open && sair(onClose)}
+    >
       <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-xl">
         {feedback && (
           <>

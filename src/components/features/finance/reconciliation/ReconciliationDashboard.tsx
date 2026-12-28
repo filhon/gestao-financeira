@@ -144,6 +144,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Label } from "@/components/ui/label";
 import { Titulo } from "@/components/ui/tela";
 import { useCostCenters } from "@/hooks/useCostCenters";
+import { useRascunho } from "@/components/ui/descarte";
 
 const ACCOUNT_KEY = reconciliationAccountKey;
 
@@ -577,6 +578,13 @@ export function ReconciliationDashboard() {
 
   // ── Modais e filtros ───────────────────────────────────────────────────────
   const [createModalOpen, setCreateModalOpen] = useState(false);
+  const [createDirty, setCreateDirty] = useState(false);
+  /** O que veio preenchido do lançamento rápido. */
+  const [createTyped, setCreateTyped] =
+    useState<Partial<LaunchTemplate> | null>(null);
+  const sairDoLancamento = useRascunho(
+    createModalOpen && (createDirty || !!createTyped),
+  );
   const [selectedBankTx, setSelectedBankTx] = useState<BankTransaction | null>(
     null,
   );
@@ -2824,7 +2832,8 @@ export function ReconciliationDashboard() {
           canCreateRule={canManageReconciliationRules}
           onOpenChange={(o) => !o && setLaunchingTx(null)}
           onSubmit={handleQuickLaunch}
-          onOpenFullForm={(tx) => {
+          onOpenFullForm={(tx, typed) => {
+            setCreateTyped(typed);
             setSelectedBankTx(tx);
             setCreateModalOpen(true);
           }}
@@ -2909,7 +2918,12 @@ export function ReconciliationDashboard() {
       />
 
       {/* Painel lateral, como o formulário de lançamento nas listas. */}
-      <Sheet open={createModalOpen} onOpenChange={setCreateModalOpen}>
+      <Sheet
+        open={createModalOpen}
+        onOpenChange={(open) =>
+          !open && sairDoLancamento(() => setCreateModalOpen(false))
+        }
+      >
         <SheetContent
           onInteractOutside={(e) => e.preventDefault()}
           className="w-full gap-0 overflow-visible p-0 sm:max-w-4xl"
@@ -2936,17 +2950,32 @@ export function ReconciliationDashboard() {
                 }
                 defaultValues={{
                   amount: Math.abs(selectedBankTx.amount),
-                  description: selectedBankTx.description,
+                  description:
+                    createTyped?.description ?? selectedBankTx.description,
                   dueDate: new Date(selectedBankTx.date),
                   paymentDate: new Date(selectedBankTx.date),
                   status: "paid",
                   paymentMethod: "transfer",
                   bankAccountId: selectedBankTx.bankAccountId,
-                  supplierOrClient: selectedBankTx.description,
+                  supplierOrClient:
+                    createTyped?.supplierOrClient ?? selectedBankTx.description,
+                  accountId: createTyped?.accountId,
+                  ...(createTyped?.costCenterId && {
+                    costCenterAllocation: [
+                      {
+                        costCenterId: createTyped.costCenterId,
+                        percentage: 100,
+                        amount: Math.abs(selectedBankTx.amount),
+                      },
+                    ],
+                  }),
                 }}
                 onSubmit={handleCreateSubmit}
                 isLoading={false}
-                onCancel={() => setCreateModalOpen(false)}
+                onCancel={() =>
+                  sairDoLancamento(() => setCreateModalOpen(false))
+                }
+                onDirtyChange={setCreateDirty}
               />
             )}
           </div>

@@ -33,6 +33,7 @@ import {
   type RoadmapStatus,
 } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 export function VoteButton({
   count,
@@ -124,6 +125,14 @@ export function RoadmapItemPanel({
   const [busy, setBusy] = useState<null | "text" | "triage" | "merge">(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
+  const sair = useRascunho(
+    !!item &&
+      ((editing &&
+        (title !== item.title || description !== item.description)) ||
+        status !== item.status ||
+        response.trim() !== (item.response ?? "")),
+  );
+
   if (!item) return null;
 
   const isAuthor = item.userId === uid;
@@ -213,7 +222,7 @@ export function RoadmapItemPanel({
   };
 
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
+    <Sheet open onOpenChange={(open) => !open && sair(onClose)}>
       <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
         <SheetHeader className="gap-1 border-b px-6 py-5 pr-12">
           <p className="text-xs font-medium text-muted-foreground">

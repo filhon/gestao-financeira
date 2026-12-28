@@ -34,6 +34,7 @@ import {
 import { BatchSendDialog } from "@/components/features/finance/BatchSendDialog";
 import { StatusBadge } from "@/components/features/finance/TransactionList";
 import { DocumentPreview } from "@/components/features/finance/DocumentPreview";
+import { useRascunho } from "@/components/ui/descarte";
 import {
   ArrowLeft,
   ChevronLeft,
@@ -94,6 +95,9 @@ export function ReimbursementDetailsDialog({
     setRejectReason("");
     setPreviewIndex(null);
   }, [report?.id]);
+
+  const sair = useRascunho(open && rejecting && !!rejectReason.trim());
+  const fechar = () => sair(() => onOpenChange(false));
 
   const { data: items = [], isPending: loadingItems } = useQuery({
     queryKey: ["rd-items", report?.id, report?.transactionIds.join(",")],
@@ -282,7 +286,7 @@ export function ReimbursementDetailsDialog({
 
   return (
     <>
-      <ResponsiveModal open={open} onOpenChange={onOpenChange} panel>
+      <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()} panel>
         <ResponsiveModalContent
           sheetClassName="gap-0 overflow-visible p-0 max-md:pt-3"
           onEscapeKeyDown={(e) => {
@@ -306,7 +310,7 @@ export function ReimbursementDetailsDialog({
                 <Link
                   href={`/cadastros/entidades/${report.employeeId}`}
                   className="text-foreground underline-offset-2 hover:underline"
-                  onClick={() => onOpenChange(false)}
+                  onClick={fechar}
                 >
                   {report.employeeName}
                 </Link>

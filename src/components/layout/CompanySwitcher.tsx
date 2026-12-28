@@ -11,6 +11,7 @@ import { useCompany } from "@/components/providers/CompanyProvider";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
+import { sairDaTela } from "@/components/ui/descarte";
 
 const initials = (name: string) =>
   name
@@ -69,8 +70,9 @@ export function CompanySwitcher({ compact = false }: { compact?: boolean }) {
           <button
             key={company.id}
             onClick={() => {
-              selectCompany(company.id);
               setOpen(false);
+              if (company.id !== selectedCompany.id)
+                sairDaTela(() => selectCompany(company.id));
             }}
             className={cn(
               "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted",

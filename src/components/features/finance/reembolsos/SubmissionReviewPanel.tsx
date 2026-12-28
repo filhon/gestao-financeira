@@ -31,6 +31,7 @@ import {
 } from "@/components/ui/sheet";
 import { DocumentPreview } from "@/components/features/finance/DocumentPreview";
 import { TransactionForm } from "@/components/features/finance/TransactionForm";
+import { useRascunho } from "@/components/ui/descarte";
 import { ExternalLink } from "lucide-react";
 
 /** O que a conta a pagar herda da nota enviada. */
@@ -80,6 +81,12 @@ export function SubmissionReviewPanel({
   const [busy, setBusy] = useState(false);
   const [launching, setLaunching] = useState<ExpenseSubmission | null>(null);
   const [saving, setSaving] = useState(false);
+
+  const [launchDirty, setLaunchDirty] = useState(false);
+  const sairDaNota = useRascunho(
+    !!submission && refusing && !!reason.trim(),
+  );
+  const sairDoLancamento = useRascunho(!!launching && launchDirty);
 
   useEffect(() => {
     setRefusing(false);
@@ -141,7 +148,11 @@ export function SubmissionReviewPanel({
 
   return (
     <>
-      <ResponsiveModal open={!!s} onOpenChange={(o) => !o && onClose()} panel>
+      <ResponsiveModal
+        open={!!s}
+        onOpenChange={(o) => !o && sairDaNota(onClose)}
+        panel
+      >
         <ResponsiveModalContent sheetClassName="gap-0 overflow-hidden p-0 max-md:pt-3">
           {s && (
             <div className="flex min-h-0 flex-1 flex-col">
@@ -290,7 +301,10 @@ export function SubmissionReviewPanel({
         </ResponsiveModalContent>
       </ResponsiveModal>
 
-      <Sheet open={!!launching} onOpenChange={(o) => !o && setLaunching(null)}>
+      <Sheet
+        open={!!launching}
+        onOpenChange={(o) => !o && sairDoLancamento(() => setLaunching(null))}
+      >
         <SheetContent
           onInteractOutside={(e) => e.preventDefault()}
           className="w-full gap-0 overflow-visible p-0 sm:max-w-4xl"
@@ -316,7 +330,8 @@ export function SubmissionReviewPanel({
                 defaultValues={launchDefaults(launching)}
                 onSubmit={handleLaunch}
                 isLoading={saving}
-                onCancel={() => setLaunching(null)}
+                onCancel={() => sairDoLancamento(() => setLaunching(null))}
+                onDirtyChange={setLaunchDirty}
               />
             )}
           </div>

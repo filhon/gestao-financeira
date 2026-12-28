@@ -50,6 +50,7 @@ import {
 import { Calendar } from "@/components/ui/calendar";
 import { Checkbox } from "@/components/ui/checkbox";
 import { cn, formatCurrency } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 import { ptBR } from "date-fns/locale";
 
 const recurrenceSchema = z.object({
@@ -164,6 +165,9 @@ export function EditRecurrenceDialog({
     }
   }, [template, form]);
 
+  const sair = useRascunho(open && form.formState.isDirty);
+  const fechar = () => sair(() => onOpenChange(false));
+
   const onSubmit = async (data: RecurrenceFormData) => {
     if (!template) return;
     if (canPickCostCenter && !data.costCenterId) {
@@ -239,7 +243,7 @@ export function EditRecurrenceDialog({
   };
 
   return (
-    <ResponsiveModal open={open} onOpenChange={onOpenChange}>
+    <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()}>
       <ResponsiveModalContent className="sm:max-w-[500px]">
         <ResponsiveModalHeader>
           <ResponsiveModalTitle>Editar Recorrência</ResponsiveModalTitle>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { Suspense, useSyncExternalStore } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { Sidebar } from "@/components/layout/Sidebar";
 import { Header } from "@/components/layout/Header";
@@ -14,6 +14,7 @@ import { QueryActivityBar } from "@/components/layout/QueryActivityBar";
 import { ErrorBoundary } from "@/components/providers/ErrorBoundary";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
+import { Descarte } from "@/components/ui/descarte";
 import { Loader2 } from "lucide-react";
 import { useEffect, useRef } from "react";
 
@@ -124,6 +125,10 @@ export default function DashboardShell({
       <GlobalSearch />
       <GlobalTransactionDetailModal />
       <FeedbackPanel />
+      {/* useSearchParams exige Suspense no pré-render. */}
+      <Suspense fallback={null}>
+        <Descarte />
+      </Suspense>
     </div>
   );
 }

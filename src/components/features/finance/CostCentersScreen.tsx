@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useEffect,
   useMemo,
   useState,
   type KeyboardEvent,
@@ -73,6 +72,7 @@ import {
   CostCenterFormDialog,
   toFormData,
 } from "@/components/features/finance/CostCenterFormDialog";
+import { useRascunho } from "@/components/ui/descarte";
 
 const add = (a: number, b: number) => currency(a).add(b).value;
 const subtract = (a: number, ...rest: number[]) =>
@@ -644,19 +644,9 @@ export function CostCentersScreen({
     [rows, projected, balances],
   );
 
-  // Rascunho de distribuição é trabalho: fechar a aba não pode apagá-lo calado.
-  // ponytail: cobre recarregar e fechar a aba; a navegação interna do Next não
-  // dispara beforeunload — interceptar exigiria embrulhar o router.
+  // Rascunho de distribuição é trabalho: sair da tela não pode apagá-lo calado.
   const hasDrafts = changed.length > 0;
-  useEffect(() => {
-    if (!hasDrafts) return;
-    const warn = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [hasDrafts]);
+  useRascunho(hasDrafts, () => setDrafts({}));
 
   const toggle = (id: string) =>
     setCollapsed((prev) => {

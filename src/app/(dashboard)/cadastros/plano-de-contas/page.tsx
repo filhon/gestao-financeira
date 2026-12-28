@@ -58,6 +58,7 @@ import {
 } from "@/lib/chartOfAccounts";
 import { AccountNature, ChartAccount } from "@/lib/types";
 import { cn, normalizeText } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 type NatureFilter = "all" | AccountNature;
 
@@ -110,9 +111,7 @@ export default function ChartOfAccountsPage() {
   } | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [pendingDiscard, setPendingDiscard] = useState<(() => void) | null>(
-    null,
-  );
+  const guard = useRascunho(!!panel && isDirty);
   const [archiving, setArchiving] = useState<ChartAccount | null>(null);
   const [deleting, setDeleting] = useState<ChartAccount | null>(null);
   const [pendingRequired, setPendingRequired] = useState<string | null>(null);
@@ -220,9 +219,6 @@ export default function ChartOfAccountsPage() {
       return next;
     });
 
-  // Fechar ou trocar de conta com alterações não salvas pede confirmação.
-  const guard = (action: () => void) =>
-    isDirty ? setPendingDiscard(() => action) : action();
   const closePanel = () => {
     setIsDirty(false);
     setPanel(null);
@@ -862,21 +858,6 @@ export default function ChartOfAccountsPage() {
           onImported={refresh}
         />
       )}
-
-      <ConfirmDialog
-        open={!!pendingDiscard}
-        onOpenChange={(open) => !open && setPendingDiscard(null)}
-        title="Descartar alterações?"
-        description="O que foi alterado nesta conta será perdido."
-        confirmText="Descartar"
-        cancelText="Continuar editando"
-        variant="destructive"
-        onConfirm={() => {
-          setIsDirty(false);
-          pendingDiscard?.();
-          setPendingDiscard(null);
-        }}
-      />
 
       <ConfirmDialog
         open={!!archiving}

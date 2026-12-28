@@ -18,6 +18,7 @@ import { formatDistanceToNow } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
+import { sairDaTela } from "@/components/ui/descarte";
 
 const DOT_CLASS: Record<Notification["type"], string> = {
   info: "bg-info-500",
@@ -91,7 +92,8 @@ export function NotificationBell() {
     }
     if (notification.link) {
       setIsOpen(false);
-      router.push(notification.link);
+      const { link } = notification;
+      sairDaTela(() => router.push(link));
     }
   };
 

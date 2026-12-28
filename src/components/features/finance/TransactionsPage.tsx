@@ -13,7 +13,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TELA, Titulo } from "@/components/ui/tela";
 import { BulkImportDialog } from "@/components/features/finance/BulkImportDialog";
 import { TransactionForm } from "@/components/features/finance/TransactionForm";
@@ -33,6 +32,7 @@ import {
 import { RecurringTransactionTemplate } from "@/lib/types";
 import { TransactionFormData } from "@/lib/validations/transaction";
 import { friendlyError } from "@/lib/errors";
+import { useRascunho } from "@/components/ui/descarte";
 
 const COPY = {
   payable: {
@@ -72,7 +72,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isFormDirty, setIsFormDirty] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const sair = useRascunho(isFormOpen && isFormDirty);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -94,10 +94,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
     setIsFormDirty(false);
     setPresetEntityId(undefined);
   };
-  // Fechar com Esc, no X ou em Cancelar não descarta o que foi digitado sem
-  // perguntar.
-  const requestClose = () =>
-    isFormDirty ? setConfirmDiscard(true) : closeForm();
+  const requestClose = () => sair(closeForm);
 
   const handleSubmit = async (
     data: TransactionFormData,
@@ -260,17 +257,6 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
           </div>
         </SheetContent>
       </Sheet>
-
-      <ConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
-        title="Descartar lançamento?"
-        description="O que foi preenchido será perdido."
-        confirmText="Descartar"
-        cancelText="Continuar editando"
-        variant="destructive"
-        onConfirm={closeForm}
-      />
 
       <BulkImportDialog
         isOpen={isImportOpen}

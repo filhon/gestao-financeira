@@ -43,6 +43,7 @@ import {
   type NavGroup,
   type NavItem,
 } from "@/components/layout/navItems";
+import { sairDaTela } from "@/components/ui/descarte";
 
 // Preferências locais de quem usa (só conveniência; vazio = padrão).
 const COLLAPSED_KEY = "fincontrol:nav:collapsed";
@@ -202,7 +203,7 @@ export function Sidebar() {
             : flat.find((i) => i.shortcut === e.key)?.href;
         if (href) {
           e.preventDefault();
-          router.push(href);
+          sairDaTela(() => router.push(href));
         }
       }
     };

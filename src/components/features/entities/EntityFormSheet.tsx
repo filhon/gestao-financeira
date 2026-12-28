@@ -13,13 +13,13 @@ import {
 } from "@/components/ui/sheet";
 import { cleanDocument } from "@/lib/validations/cnpj";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { EntityForm, EntityFormData } from "./EntityForm";
 import { entityService } from "@/lib/services/entityService";
 import { Entity } from "@/lib/types";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { friendlyError } from "@/lib/errors";
+import { useRascunho } from "@/components/ui/descarte";
 
 export const entitiesQueryKey = (companyId?: string) => [
   "entities-all",
@@ -75,7 +75,7 @@ function useEntityEditor({
   const queryClient = useQueryClient();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const sair = useRascunho(open && isDirty);
 
   const { data: existing = [] } = useQuery({
     queryKey: entitiesQueryKey(selectedCompany?.id),
@@ -88,7 +88,7 @@ function useEntityEditor({
     setIsDirty(false);
     onClose();
   };
-  const requestClose = () => (isDirty ? setConfirmDiscard(true) : close());
+  const requestClose = () => sair(close);
 
   const handleSubmit = async (data: EntityFormData) => {
     if (!selectedCompany || !user) return;
@@ -133,28 +133,14 @@ function useEntityEditor({
     }
   };
 
-  const discardDialog = (
-    <ConfirmDialog
-      open={confirmDiscard}
-      onOpenChange={setConfirmDiscard}
-      title="Descartar alterações?"
-      description="O que foi preenchido será perdido."
-      confirmText="Descartar"
-      cancelText="Continuar editando"
-      variant="destructive"
-      onConfirm={close}
-    />
-  );
-
   return {
     companyName: selectedCompany?.name,
     existing,
     isSubmitting,
+    isDirty,
     setIsDirty,
     requestClose,
-    confirmDiscard,
     handleSubmit,
-    discardDialog,
   };
 }
 
@@ -211,7 +197,6 @@ export function EntityFormSheet({
           </div>
         </SheetContent>
       </Sheet>
-      {editor.discardDialog}
     </>
   );
 }
@@ -228,6 +213,7 @@ export function EntitySidePanel({
   initial,
   title = "Nova entidade",
   onSaved,
+  onDirtyChange,
 }: {
   open: boolean;
   onClose: () => void;
@@ -235,24 +221,34 @@ export function EntitySidePanel({
   initial?: Partial<Entity>;
   title?: string;
   onSaved: (created?: Entity) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }) {
   const editor = useEntityEditor({ open, entity: null, onSaved, onClose });
-  const { requestClose, confirmDiscard } = editor;
+  const { requestClose, isDirty } = editor;
+  useEffect(
+    () => onDirtyChange?.(open && isDirty),
+    [open, isDirty, onDirtyChange],
+  );
 
   // Esc fecha este painel antes da folha de baixo. Captura na janela, antes do
   // Radix; menu ou confirmação aberta por cima ficam com o Esc.
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Escape" || confirmDiscard) return;
-      if (document.querySelector("[data-radix-popper-content-wrapper]")) return;
+      if (e.key !== "Escape") return;
+      if (
+        document.querySelector(
+          "[data-radix-popper-content-wrapper], [role='alertdialog']",
+        )
+      )
+        return;
       e.stopPropagation();
       requestClose();
     };
     window.addEventListener("keydown", onKey, { capture: true });
     return () =>
       window.removeEventListener("keydown", onKey, { capture: true });
-  }, [open, confirmDiscard, requestClose]);
+  }, [open, requestClose]);
 
   if (!open) return null;
   return (
@@ -299,7 +295,6 @@ export function EntitySidePanel({
           />
         </div>
       </aside>
-      {editor.discardDialog}
     </>
   );
 }

@@ -18,6 +18,7 @@ import {
 import { transactionService } from "@/lib/services/transactionService";
 import { BankTransaction, Transaction } from "@/lib/types";
 import { cn, formatCurrency, normalizeText } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 /**
  * Despesa só é baixada pelo extrato depois de aprovada (avulsa ou no lote):
@@ -190,6 +191,9 @@ export function SettleFromStatementSheet({
     onOpenChange(false);
   };
 
+  // Marcar uma conta é um clique; várias são trabalho.
+  const sair = useRascunho(!!bankTx && selectedIds.size > 1);
+
   const confirm = () => {
     if (blocked || !bankTx) return;
     const paymentDate = new Date(bankTx.date);
@@ -264,7 +268,7 @@ export function SettleFromStatementSheet({
   };
 
   return (
-    <Sheet open={!!bankTx} onOpenChange={(o) => !o && close()}>
+    <Sheet open={!!bankTx} onOpenChange={(o) => !o && sair(close)}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="border-b px-5 py-4 text-left">
           <SheetTitle>

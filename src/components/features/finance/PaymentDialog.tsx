@@ -36,6 +36,7 @@ import { useCompany } from "@/components/providers/CompanyProvider";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useBankAccounts } from "@/hooks/useBankAccounts";
 import { isInvestment } from "@/lib/bankReconciliation";
+import { useRascunho } from "@/components/ui/descarte";
 
 export interface PaymentConfirmation {
   paymentDate: Date;
@@ -112,6 +113,8 @@ export function PaymentDialog({
     }
   }, [isOpen, transaction, feePercent, monthlyInterestPercent]);
 
+  const sair = useRascunho(isOpen && amountEdited);
+
   const handleConfirm = async () => {
     if (!date || finalAmount <= 0) return;
 
@@ -144,7 +147,10 @@ export function PaymentDialog({
   };
 
   return (
-    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+    <ResponsiveModal
+      open={isOpen}
+      onOpenChange={(open) => !open && sair(onClose)}
+    >
       <ResponsiveModalContent className="sm:max-w-[425px]">
         <ResponsiveModalHeader>
           <ResponsiveModalTitle>

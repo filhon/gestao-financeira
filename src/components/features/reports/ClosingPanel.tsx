@@ -53,6 +53,7 @@ import {
   type CashFlowContext,
 } from "@/lib/services/reportService";
 import { TD, TH, tone } from "@/components/features/reports/ReportTables";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 
 const messageOf = (e: unknown) =>
   e instanceof Error ? e.message : "Não foi possível concluir. Tente de novo.";
@@ -246,7 +247,10 @@ export function ClosingPanel({
         )}
       </div>
 
-      <Sheet open={panel !== null} onOpenChange={(o) => !o && setPanel(null)}>
+      <Sheet
+        open={panel !== null}
+        onOpenChange={(o) => !o && sairDaTela(() => setPanel(null))}
+      >
         <SheetContent
           side="right"
           className="w-full gap-0 overflow-y-auto p-0 sm:max-w-2xl"
@@ -345,6 +349,8 @@ function CloseForm({
     step.kind === "upload" ||
     step.kind === "saving";
   const tooBig = lines.length > MAX_LINES;
+  // Fechar no meio perderia também o que já foi baixado.
+  useRascunho(busy || !!reason.trim());
 
   const save = async () => {
     if (!full || !synthesis || !built.current) return;
@@ -626,6 +632,10 @@ function SendPanel({
   const value = typed ?? suggested;
   const { emails, invalid } = parseEmails(value);
   const [message, setMessage] = useState("");
+  const [sentMessage, setSentMessage] = useState("");
+  useRascunho(
+    !!typed?.trim() || (!!message.trim() && message !== sentMessage),
+  );
   const [sending, setSending] = useState(false);
   const [failures, setFailures] = useState<{ email: string; error: string }[]>(
     [],
@@ -645,6 +655,7 @@ function SendPanel({
         emails,
         message,
       });
+      setSentMessage(message);
       const ok = results.filter((r) => r.ok);
       const bad = results.filter((r) => !r.ok);
       if (ok.length > 0)
@@ -684,7 +695,7 @@ function SendPanel({
               {closing.version}, como foi congelada.{" "}
               <button
                 type="button"
-                onClick={onCloseAgain}
+                onClick={() => sairDaTela(onCloseAgain)}
                 className="font-medium underline underline-offset-2 hover:no-underline"
               >
                 Fechar a versão {closing.version + 1} antes

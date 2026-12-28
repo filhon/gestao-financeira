@@ -28,6 +28,7 @@ import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import { usePermissions } from "@/hooks/usePermissions";
+import { useRascunho } from "@/components/ui/descarte";
 import Image from "next/image";
 
 export default function CompaniesPage() {
@@ -38,6 +39,8 @@ export default function CompaniesPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [isDirty, setIsDirty] = useState(false);
+  const sair = useRascunho(isDialogOpen && isDirty);
   const [selectedCompany, setSelectedCompany] = useState<Company | null>(null);
   const [deleteId, setDeleteId] = useState<string | null>(null);
 
@@ -262,7 +265,10 @@ export default function CompaniesPage() {
         </Table>
       </div>
 
-      <ResponsiveModal open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+      <ResponsiveModal
+        open={isDialogOpen}
+        onOpenChange={(open) => !open && sair(() => setIsDialogOpen(false))}
+      >
         <ResponsiveModalContent className="sm:max-w-[50vw] max-h-[90vh] overflow-y-auto">
           <ResponsiveModalHeader>
             <ResponsiveModalTitle>
@@ -275,7 +281,9 @@ export default function CompaniesPage() {
             </ResponsiveModalDescription>
           </ResponsiveModalHeader>
           <CompanyForm
-            defaultValues={selectedCompany || {}}
+            // Um objeto novo a cada render apagaria o que está sendo digitado.
+            defaultValues={selectedCompany ?? undefined}
+            onDirtyChange={setIsDirty}
             onSubmit={selectedCompany ? handleUpdate : handleCreate}
             isLoading={isSubmitting}
           />

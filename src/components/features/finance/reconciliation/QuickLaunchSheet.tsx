@@ -32,6 +32,7 @@ import { getHierarchicalCostCenters } from "@/lib/services/costCenterService";
 import { rulePattern } from "@/lib/bankReconciliation";
 import { BankAccount, BankTransaction, ReconciliationRule } from "@/lib/types";
 import { formatCurrency } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 export type LaunchTemplate = NonNullable<ReconciliationRule["template"]>;
 
@@ -44,7 +45,11 @@ interface QuickLaunchSheetProps {
   onOpenChange: (open: boolean) => void;
   /** `pattern` vem preenchido quando o usuário pediu para virar regra. */
   onSubmit: (template: LaunchTemplate, pattern: string | null) => Promise<void>;
-  onOpenFullForm: (tx: BankTransaction) => void;
+  /** `typed`: o que já foi preenchido aqui segue para o formulário completo. */
+  onOpenFullForm: (
+    tx: BankTransaction,
+    typed: Partial<LaunchTemplate> | null,
+  ) => void;
 }
 
 /**
@@ -76,6 +81,15 @@ export function QuickLaunchSheet({
     setPattern(rulePattern(bankTx.description));
     setMakeRule(false);
   }, [bankTx, account]);
+
+  const typed =
+    !!bankTx &&
+    (description !== bankTx.description ||
+      supplier !== (account.bankName || account.name) ||
+      !!costCenterId ||
+      !!accountId ||
+      makeRule);
+  const sair = useRascunho(typed);
 
   const { costCenters } = useCostCenters(companyId);
   const root = costCenters.find((cc) => !cc.parentId || cc.parentId === "none");
@@ -135,7 +149,7 @@ export function QuickLaunchSheet({
   };
 
   return (
-    <Sheet open={!!bankTx} onOpenChange={(o) => !o && close()}>
+    <Sheet open={!!bankTx} onOpenChange={(o) => !o && sair(close)}>
       <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
         <SheetHeader className="border-b px-5 py-4 text-left">
           <SheetTitle>
@@ -267,13 +281,24 @@ export function QuickLaunchSheet({
             onClick={() => {
               const tx = bankTx;
               close();
-              if (tx) onOpenFullForm(tx);
+              if (tx)
+                onOpenFullForm(
+                  tx,
+                  typed
+                    ? {
+                        description,
+                        supplierOrClient: supplier,
+                        costCenterId,
+                        accountId,
+                      }
+                    : null,
+                );
             }}
           >
             Formulário completo
           </Button>
           <div className="flex gap-2">
-            <Button variant="outline" onClick={close}>
+            <Button variant="outline" onClick={() => sair(close)}>
               Cancelar
             </Button>
             <Button disabled={!valid || saving} onClick={submit}>

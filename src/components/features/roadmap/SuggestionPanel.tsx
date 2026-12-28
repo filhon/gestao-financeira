@@ -32,6 +32,7 @@ import {
   type RoadmapItem,
 } from "@/lib/roadmap";
 import type { UserProfile } from "@/lib/types";
+import { useRascunho } from "@/components/ui/descarte";
 import { VoteButton } from "./RoadmapItemPanel";
 
 const formSchema = z.object({
@@ -121,6 +122,8 @@ export function SuggestionPanel({
     };
   }, [open, title, description, companyId]);
 
+  const sair = useRascunho(open && !!(title || description));
+
   const similar = similarIds
     .map((id) => items.find((i) => i.id === id))
     .filter((i): i is RoadmapItem => !!i);
@@ -153,7 +156,7 @@ export function SuggestionPanel({
   };
 
   return (
-    <Sheet open={open} onOpenChange={close}>
+    <Sheet open={open} onOpenChange={(o) => !o && sair(() => close(false))}>
       <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
         <SheetHeader className="border-b px-6 py-5 pr-12">
           <SheetTitle className="text-lg tracking-tight">

@@ -44,6 +44,7 @@ import {
   titlesTotal,
 } from "./receiptInsight";
 import { cn, formatCurrency, comprovanteProxyUrl } from "@/lib/utils";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 
 export type ReviewResult =
   | {
@@ -85,7 +86,7 @@ export function MatchReviewPanel(props: Props) {
   const focusRef = useRef<HTMLDivElement>(null);
 
   return (
-    <Sheet open={!!comprovante} onOpenChange={(o) => !o && onClose()}>
+    <Sheet open={!!comprovante} onOpenChange={(o) => !o && sairDaTela(onClose)}>
       <SheetContent
         side="right"
         className="w-full gap-0 p-0 sm:max-w-[min(1120px,96vw)]"
@@ -116,10 +117,14 @@ function ReviewBody({
   c,
   position,
   canEdit,
-  onNavigate,
+  onNavigate: navigate,
   onDone,
   onPatch,
 }: Props & { c: Comprovante }) {
+  const onNavigate = useCallback(
+    (dir: 1 | -1) => sairDaTela(() => navigate(dir)),
+    [navigate],
+  );
   const { user } = useAuth();
   const { selectedCompany } = useCompany();
 
@@ -129,6 +134,8 @@ function ReviewBody({
   const [isProcessing, setIsProcessing] = useState(false);
   const [manualTxs, setManualTxs] = useState<Transaction[]>([]);
   const [txSearch, setTxSearch] = useState("");
+  // Escolher um título é um clique; vários são trabalho.
+  useRascunho(manualTxs.length > 1);
 
   const { data: txCandidates = [], isLoading: isLoadingTx } = useQuery({
     queryKey: txCandidatesKey(selectedCompany?.id),
@@ -344,7 +351,11 @@ function ReviewBody({
     const onKey = (e: KeyboardEvent) => {
       if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey) return;
       const target = e.target as HTMLElement;
-      if (target.closest("input, textarea, select, [contenteditable=true]")) {
+      if (
+        target.closest(
+          "input, textarea, select, [contenteditable=true], [role=alertdialog]",
+        )
+      ) {
         return;
       }
       const key = e.key.toLowerCase();
