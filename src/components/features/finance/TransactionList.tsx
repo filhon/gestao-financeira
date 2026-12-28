@@ -986,7 +986,11 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
       const target = e.target as HTMLElement;
       if (
         target.closest("input, textarea, select, [contenteditable='true']") ||
-        target.closest("[role='dialog']:not([data-panel]), [role='menu']")
+        // A lista aberta de um seletor fica fora do diálogo que a abriu.
+        target.closest(
+          "[role='dialog']:not([data-panel]), [role='alertdialog'], [role='listbox'], [role='menu']",
+        ) ||
+        document.querySelector("[data-panel='edicao']")
       ) {
         return;
       }
