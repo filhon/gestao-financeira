@@ -7,6 +7,23 @@
 /* Visual 2 (ClickUp com as cores e fontes Hebron): só onde o <html> tem .ds-v2. */
 @custom-variant v2 (&:where(.ds-v2 *));
 /* Tela de lista: a tabela rola dentro da moldura. Em janela baixa, a página volta a rolar inteira. */
+/* Com um painel aberto e largura para os dois, a tela cede o lugar dele: a partir de 1440px,
+   ou de 1280px com o menu recolhido. */
+@custom-variant ao-lado {
+  @media (min-width: 90rem) {
+    &:where(body:has([data-painel][data-state="open"]) *) {
+      @slot;
+    }
+  }
+  @media (min-width: 80rem) and (max-width: 89.99rem) {
+    &:where(
+      body:has([data-painel][data-state="open"]):has([data-recolhido]) *
+    ) {
+      @slot;
+    }
+  }
+}
+
 @custom-variant painel (@media (min-width: 48rem) and (min-height: 37.5rem));
 
 @theme inline {

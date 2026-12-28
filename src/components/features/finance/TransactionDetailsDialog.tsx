@@ -89,6 +89,7 @@ import {
   bankAccountsOf,
   withPayeeAccount,
 } from "@/lib/entityBankAccounts";
+import { useRascunho } from "@/components/ui/descarte";
 import Link from "next/link";
 
 const REQUEST_ORIGIN_LABELS = {
@@ -178,8 +179,8 @@ interface TransactionDetailsDialogProps {
   focusAction?: "hold" | "promise" | null;
   /** Atraso médio do cliente (contas a receber). */
   punctuality?: { avgDays: number; count: number };
-  /** Aberto a partir da revisão de comprovante: a coluna de decisão fica à vista. */
-  beside?: boolean;
+  /** Aberta de uma lista que estava neste mesmo painel. */
+  volta?: { titulo: string; fechar: () => void } | null;
 }
 
 /**
@@ -198,7 +199,7 @@ export function TransactionDetailsDialog({
   onNavigate,
   focusAction = null,
   punctuality,
-  beside = false,
+  volta = null,
 }: TransactionDetailsDialogProps) {
   const { user } = useAuth();
   const { selectedCompany } = useCompany();
@@ -238,7 +239,11 @@ export function TransactionDetailsDialog({
   const [wasOpen, setWasOpen] = useState(isOpen);
   if (isOpen !== wasOpen) {
     setWasOpen(isOpen);
-    if (isOpen) setEditing(null);
+    if (isOpen) {
+      setEditing(null);
+      setShowRejectForm(false);
+      setRejectReason("");
+    }
   }
   const transaction =
     editing ?? (isOpen ? propTransaction : cachedTransactionRef.current);
@@ -542,6 +547,26 @@ export function TransactionDetailsDialog({
 
   // Cada conta aberta no painel começa com os formulários no estado pedido.
   const promise = transaction?.paymentPromise;
+  const promiseStart = promise?.date ? format(promise.date, "yyyy-MM-dd") : "";
+  const [formDirty, setFormDirty] = useState(false);
+  const unsaved =
+    isOpen &&
+    ((isEditing && formDirty) ||
+      (showRejectForm && !!rejectReason.trim()) ||
+      (showHoldForm && !!holdReason.trim()) ||
+      (showPromiseForm &&
+        (promiseDate !== promiseStart ||
+          promiseNote !== (promise?.note ?? ""))));
+  const sair = useRascunho(unsaved, () => {
+    setEditing(null);
+    setShowRejectForm(false);
+    setRejectReason("");
+    setShowHoldForm(false);
+    setHoldReason("");
+    setShowPromiseForm(false);
+    setPromiseDate(promiseStart);
+    setPromiseNote(promise?.note ?? "");
+  });
   useEffect(() => {
     if (isOpen) warmLedger();
   }, [isOpen]);
@@ -1134,20 +1159,30 @@ export function TransactionDetailsDialog({
   // the "Maximum update depth exceeded" loop (setState called inside safelyDetachRef).
   return (
     <>
-      <ResponsiveModal open={isOpen} onOpenChange={onClose} panel>
+      <ResponsiveModal
+        open={isOpen}
+        onOpenChange={(open) =>
+          !open &&
+          sair(() => {
+            volta?.fechar();
+            onClose();
+          })
+        }
+        panel
+      >
         <ResponsiveModalContent
           // A folha do documento fica fora da caixa do painel: a rolagem vai
           // para o corpo, senão o overflow a cortaria.
-          sheetClassName={cn(
-            "gap-0 overflow-visible p-0 max-md:pt-3",
-            beside &&
-              "md:right-[max(400px,min(1120px,96vw,calc(100vw-42rem)))] md:max-w-[min(42rem,calc(100vw-400px))] lg:max-w-[min(42rem,calc(100vw-400px))]",
-          )}
-          data-panel={isEditing ? "edicao" : ""}
+          sheetClassName="gap-0 overflow-visible p-0"
+          data-na-url
+          data-panel={isEditing || unsaved ? "edicao" : ""}
           onEscapeKeyDown={(e) => {
             if (previewDoc) {
               e.preventDefault();
               setPreviewIndex(null);
+            } else if (volta) {
+              e.preventDefault();
+              sair(onClose);
             }
           }}
         >
@@ -1155,7 +1190,17 @@ export function TransactionDetailsDialog({
             <>
               <div className="flex min-h-0 flex-1 flex-col">
                 {/* ── Cabeçalho ─────────────────────────────────────────── */}
-                <div className="shrink-0 border-b px-6 pt-4 pb-4">
+                <div className="shrink-0 border-b px-6 pt-3 pb-4">
+                  {volta && (
+                    <button
+                      type="button"
+                      onClick={() => sair(onClose)}
+                      className="mb-1 -ml-1 flex min-h-8 max-w-[calc(100%-2.5rem)] items-center gap-1 rounded-control px-1 text-sm font-medium text-link hover:underline active:opacity-60 active:duration-0"
+                    >
+                      <ArrowLeft className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{volta.titulo}</span>
+                    </button>
+                  )}
                   <div className="flex min-h-8 items-center gap-2 pr-8 text-xs text-muted-foreground">
                     <StatusBadge
                       status={transaction.status}
@@ -1188,7 +1233,7 @@ export function TransactionDetailsDialog({
                             className="h-8 w-8"
                             title="Conta anterior (k)"
                             aria-label="Conta anterior"
-                            onClick={() => onNavigate(-1)}
+                            onClick={() => sair(() => onNavigate(-1))}
                           >
                             <ChevronUp className="h-4 w-4" />
                           </Button>
@@ -1198,7 +1243,7 @@ export function TransactionDetailsDialog({
                             className="h-8 w-8"
                             title="Próxima conta (j)"
                             aria-label="Próxima conta"
-                            onClick={() => onNavigate(1)}
+                            onClick={() => sair(() => onNavigate(1))}
                           >
                             <ChevronDown className="h-4 w-4" />
                           </Button>
@@ -1248,7 +1293,15 @@ export function TransactionDetailsDialog({
                 </div>
 
                 {/* ── Corpo ─────────────────────────────────────────────── */}
-                <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
+                {/* Outra conta começa do alto. */}
+                <div
+                  key={transaction.id}
+                  className={cn(
+                    "min-h-0 flex-1 overflow-y-auto px-6 pt-5",
+                    !isEditing && "pb-5",
+                  )}
+                  style={{ "--form-inset": "1.5rem" } as React.CSSProperties}
+                >
                   {isEditing ? (
                     <TransactionForm
                       type={transaction.type}
@@ -1262,7 +1315,8 @@ export function TransactionDetailsDialog({
                           : undefined,
                       }}
                       onSubmit={handleEditSubmit}
-                      onCancel={() => setEditing(null)}
+                      onCancel={() => sair(() => setEditing(null))}
+                      onDirtyChange={setFormDirty}
                       isLoading={isProcessing}
                     />
                   ) : (
@@ -1431,8 +1485,7 @@ export function TransactionDetailsDialog({
                   aria-label={`Documento: ${previewDoc.name}`}
                   className={cn(
                     "absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8",
-                    !beside &&
-                      "lg:left-auto lg:right-full lg:w-[min(56rem,calc(100vw-100%-1.5rem))] lg:border-l",
+                    "lg:left-auto lg:right-full lg:w-[min(56rem,calc(100vw-100%-1.5rem))] lg:border-l",
                   )}
                 >
                   <div className="flex shrink-0 items-center gap-1 border-b px-3 py-2">

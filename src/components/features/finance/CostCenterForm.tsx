@@ -39,6 +39,7 @@ interface CostCenterFormProps {
   onSubmit: (data: CostCenterFormData) => Promise<void>;
   isLoading: boolean;
   onCancel: () => void;
+  onDirtyChange?: (dirty: boolean) => void;
   availableCostCenters: CostCenter[];
   editingId?: string | null;
 }
@@ -100,6 +101,7 @@ export function CostCenterForm({
   onSubmit,
   isLoading,
   onCancel,
+  onDirtyChange,
   availableCostCenters,
   editingId,
 }: CostCenterFormProps) {
@@ -120,7 +122,9 @@ export function CostCenterForm({
       restrictedAccountIds: [],
       restrictedText: "",
     },
-  });
+  });  const { isDirty } = form.formState;
+  useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange]);
+
   const restricted = useWatch({ control: form.control, name: "restricted" });
   const { accounts } = useChartOfAccounts(selectedCompany?.id);
   const revenueAccounts = accounts.filter(

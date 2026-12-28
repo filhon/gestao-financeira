@@ -47,6 +47,7 @@ import { AccountContext } from "@/lib/services/importService";
 import { ImportedRow, ImportStep, ImportResult } from "@/lib/types/importTypes";
 import { useAuth } from "@/components/providers/AuthProvider";
 import { useCompany } from "@/components/providers/CompanyProvider";
+import { useRascunho } from "@/components/ui/descarte";
 
 interface BulkImportDialogProps {
   isOpen: boolean;
@@ -121,6 +122,8 @@ export function BulkImportDialog({
       return () => clearTimeout(timer);
     }
   }, [isOpen]);
+
+  const sair = useRascunho(isOpen && step === "preview");
 
   // Drag and drop handlers
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -830,7 +833,10 @@ export function BulkImportDialog({
   );
 
   return (
-    <ResponsiveModal open={isOpen} onOpenChange={onClose}>
+    <ResponsiveModal
+      open={isOpen}
+      onOpenChange={(open) => !open && sair(onClose)}
+    >
       <ResponsiveModalContent className="sm:max-w-[90vw] max-w-[1200px] max-h-[90vh] overflow-hidden flex flex-col">
         <ResponsiveModalHeader>
           <ResponsiveModalTitle className="flex items-center gap-2">

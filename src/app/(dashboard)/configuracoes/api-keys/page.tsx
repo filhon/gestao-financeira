@@ -47,6 +47,7 @@ import { TableSkeleton } from "@/components/ui/table-skeleton";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Titulo } from "@/components/ui/tela";
 import { cn } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 import {
   Plus,
   Copy,
@@ -293,6 +294,9 @@ export default function ApiKeysPage() {
     useState<ApiKeyPermissions>(emptyPermissions());
   const [newKeyValidity, setNewKeyValidity] = useState("365");
   const [newKeyIps, setNewKeyIps] = useState("");
+  const sair = useRascunho(
+    showCreateDialog && !!(newKeyName.trim() || newKeyIps.trim()),
+  );
   const [isCreating, setIsCreating] = useState(false);
 
   // ── Guards ────────────────────────────────────────────────────────────────
@@ -686,7 +690,13 @@ export default function ApiKeysPage() {
       {/* Dialog — Criar chave */}
       <ResponsiveModal
         open={showCreateDialog}
-        onOpenChange={setShowCreateDialog}
+        onOpenChange={(open) =>
+          !open &&
+          sair(() => {
+            setShowCreateDialog(false);
+            resetForm();
+          })
+        }
       >
         <ResponsiveModalContent className="sm:max-w-lg">
           <ResponsiveModalHeader>

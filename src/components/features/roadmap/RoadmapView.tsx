@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { sairDaTela } from "@/components/ui/descarte";
+import { abrirNaUrl, fecharNaUrl } from "@/hooks/usePainelNaUrl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { MessageSquareText, Plus, Search } from "lucide-react";
@@ -56,7 +58,6 @@ export function RoadmapView() {
   const companyId = selectedCompany?.id;
   const isAdmin = user?.role === "admin";
   const uid = user?.uid ?? "";
-  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const setNovidadesOpen = useGlobalStore((s) => s.setNovidadesOpen);
@@ -94,7 +95,7 @@ export function RoadmapView() {
   }
 
   const openPanel = (id: string | null) =>
-    router.replace(id ? `/roadmap?item=${id}` : "/roadmap", { scroll: false });
+    id ? abrirNaUrl("item", id) : fecharNaUrl("item");
 
   const hasVoted = (item: RoadmapItem) =>
     item.voters.some((v) => v.endsWith(`:${uid}`));
@@ -313,7 +314,8 @@ export function RoadmapView() {
                 showAuthor={isAdmin || item.companyId === companyId}
                 isAdmin={isAdmin}
                 onVote={() => toggleVote(item)}
-                onOpen={() => openPanel(item.id)}
+                open={item.id === openId}
+                onOpen={() => sairDaTela(() => openPanel(item.id))}
               />
             ))}
           </ul>
@@ -328,7 +330,6 @@ export function RoadmapView() {
       </div>
 
       <RoadmapItemPanel
-        key={`${openItem?.id}:${time(openItem?.updatedAt)}`}
         item={openItem}
         items={items}
         uid={uid}
@@ -350,7 +351,8 @@ export function RoadmapView() {
           open={creating || arrivedToSuggest}
           onOpenChange={(open) => {
             setCreating(open);
-            if (!open && arrivedToSuggest) openPanel(null);
+            if (!open && arrivedToSuggest)
+              window.history.replaceState(null, "", "/roadmap");
           }}
           initialDescription={searchParams.get("texto") ?? ""}
           companyId={companyId}
@@ -384,6 +386,7 @@ function Row({
   showStatus,
   showAuthor,
   isAdmin,
+  open,
   onVote,
   onOpen,
 }: {
@@ -393,12 +396,18 @@ function Row({
   showStatus: boolean;
   showAuthor: boolean;
   isAdmin: boolean;
+  open: boolean;
   onVote: () => void;
   onOpen: () => void;
 }) {
   const companies = votingCompanies(item);
   return (
-    <li className="flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-muted/40">
+    <li
+      className={cn(
+        "flex items-start gap-4 px-4 py-3.5 transition-colors hover:bg-muted/40",
+        open && "bg-sidebar-accent hover:bg-sidebar-accent",
+      )}
+    >
       <VoteButton
         count={item.voters.length}
         voted={voted}

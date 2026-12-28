@@ -51,6 +51,7 @@ import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore
 import { formatCurrency } from "@/lib/utils";
 import { format } from "date-fns";
 import { cn } from "@/lib/utils";
+import { sairDaTela } from "@/components/ui/descarte";
 
 // ── Navigation pages ──────────────────────────────────────────────────────────
 
@@ -345,16 +346,16 @@ export function GlobalSearch() {
       const t = term.trim();
       if (!t) return;
       if (selectedCompany?.id) recentSearches.add(selectedCompany.id, t);
-      router.push(`/busca?q=${encodeURIComponent(t)}`);
       setOpen(false);
+      sairDaTela(() => router.push(`/busca?q=${encodeURIComponent(t)}`));
     },
     [router, selectedCompany],
   );
 
   const handleNavigate = useCallback(
     (href: string) => {
-      router.push(href);
       setOpen(false);
+      sairDaTela(() => router.push(href));
     },
     [router],
   );
@@ -438,8 +439,8 @@ export function GlobalSearch() {
                   key={tx.id}
                   value={`tx ${tx.id}`}
                   onSelect={() => {
-                    openTransaction(tx);
                     close();
+                    sairDaTela(() => openTransaction(tx));
                   }}
                 >
                   <span className="min-w-0 flex-1">

@@ -16,7 +16,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Titulo } from "@/components/ui/tela";
 import { useCompany } from "@/components/providers/CompanyProvider";
 import { useAuth } from "@/components/providers/AuthProvider";
@@ -37,6 +36,7 @@ import {
 import { friendlyError } from "@/lib/errors";
 import { BankAccount } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 
 const COLS =
   "grid-cols-[minmax(0,1.4fr)_minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)_48px] gap-x-4";
@@ -53,13 +53,13 @@ export default function BankAccountsPage() {
   const [editing, setEditing] = useState<BankAccount | "new" | null>(null);
   const [isSaving, setIsSaving] = useState(false);
   const [isDirty, setIsDirty] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const sair = useRascunho(!!editing && isDirty);
 
   const close = () => {
     setIsDirty(false);
     setEditing(null);
   };
-  const requestClose = () => (isDirty ? setConfirmDiscard(true) : close());
+  const requestClose = () => sair(close);
 
   // A conciliação abre na conta escolhida na lista.
   const rememberAccount = (accountId: string) => {
@@ -277,12 +277,13 @@ export default function BankAccountsPage() {
         </div>
       )}
 
-      <Sheet open={!!editing} onOpenChange={(open) => !open && requestClose()}>
-        <SheetContent
-          onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-hidden p-0 sm:max-w-xl"
-        >
-          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
+      <Sheet
+        formato="criar"
+        open={!!editing}
+        onOpenChange={(open) => !open && requestClose()}
+      >
+        <SheetContent className="sm:max-w-xl">
+          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4 pr-12">
             <SheetTitle className="text-lg">
               {editing === "new"
                 ? "Nova conta ou aplicação"
@@ -304,16 +305,6 @@ export default function BankAccountsPage() {
           )}
         </SheetContent>
       </Sheet>
-      <ConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
-        title="Descartar alterações?"
-        description="O que foi preenchido será perdido."
-        confirmText="Descartar"
-        cancelText="Continuar editando"
-        variant="destructive"
-        onConfirm={close}
-      />
     </div>
   );
 }

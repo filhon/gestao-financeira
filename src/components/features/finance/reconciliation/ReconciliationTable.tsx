@@ -168,8 +168,11 @@ function SystemLine({
   note?: React.ReactNode;
 }) {
   return (
-    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-3 md:grid-cols-[minmax(0,1fr)_7.5rem_6.5rem]">
-      <span className="truncate text-sm font-medium" title={t.description}>
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-baseline gap-x-3 md:grid-cols-[minmax(0,1fr)_7.5rem_6.5rem] ao-lado:flex ao-lado:flex-wrap">
+      <span
+        className="truncate text-sm font-medium ao-lado:basis-full"
+        title={t.description}
+      >
         {t.description || "Sem descrição"}
       </span>
       <span className="text-xs text-muted-foreground tabular-nums">
@@ -181,7 +184,7 @@ function SystemLine({
         {formatCurrency(t.amount)}
       </span>
       {note && (
-        <div className="col-span-3 truncate text-xs text-muted-foreground">
+        <div className="col-span-3 truncate text-xs text-muted-foreground ao-lado:basis-full">
           {note}
         </div>
       )}
@@ -750,10 +753,10 @@ export function ReconciliationTable({
               />
             </TableHead>
           )}
-          <TableHead className="w-[100px]">Data</TableHead>
+          <TableHead className="w-[100px] ao-lado:hidden">Data</TableHead>
           <TableHead className="w-[34%]">Descrição no banco</TableHead>
           <TableHead className="w-[130px] text-right">Valor</TableHead>
-          <TableHead className="w-[120px]">Situação</TableHead>
+          <TableHead className="w-[120px] ao-lado:hidden">Situação</TableHead>
           <TableHead>No sistema</TableHead>
           <TableHead className="w-px whitespace-nowrap text-right">
             Ações
@@ -831,7 +834,9 @@ export function ReconciliationTable({
             )}
           </TableCell>
         )}
-        <TableCell className="tabular-nums">{dmy(tx.date)}</TableCell>
+        <TableCell className="tabular-nums ao-lado:hidden">
+          {dmy(tx.date)}
+        </TableCell>
 
         <TableCell className="max-w-0">
           <div className="truncate font-medium" title={tx.description}>
@@ -851,7 +856,7 @@ export function ReconciliationTable({
         >
           {signed(tx.amount)}
         </TableCell>
-        <TableCell>
+        <TableCell className="ao-lado:hidden">
           <StatusBadge status={tx.status} />
         </TableCell>
         <TableCell className="max-w-0">

@@ -33,6 +33,7 @@ import {
   type RoadmapStatus,
 } from "@/lib/roadmap";
 import { cn } from "@/lib/utils";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 
 export function VoteButton({
   count,
@@ -68,7 +69,7 @@ export function VoteButton({
 }
 
 interface RoadmapItemPanelProps {
-  item: RoadmapItem | null;
+  item: RoadmapItem;
   items: RoadmapItem[];
   uid: string;
   isAdmin: boolean;
@@ -98,7 +99,32 @@ const notifiedText = (n: number) =>
     ? "Salvo."
     : `Salvo. ${n} ${n === 1 ? "pessoa foi avisada" : "pessoas foram avisadas"}.`;
 
+/** O corpo troca com o item; o painel em volta fica. */
 export function RoadmapItemPanel({
+  item,
+  ...props
+}: Omit<RoadmapItemPanelProps, "item"> & { item: RoadmapItem | null }) {
+  return (
+    <Sheet
+      formato="painel"
+      open={!!item}
+      onOpenChange={(open) => !open && sairDaTela(props.onClose)}
+    >
+      <SheetContent data-na-url>
+        {item && (
+          // O formulário nasce do item salvo (voto não muda a chave, para não perder edição).
+          <ItemBody
+            key={`${item.id}:${item.updatedAt?.getTime() ?? 0}`}
+            item={item}
+            {...props}
+          />
+        )}
+      </SheetContent>
+    </Sheet>
+  );
+}
+
+function ItemBody({
   item,
   items,
   uid,
@@ -111,20 +137,20 @@ export function RoadmapItemPanel({
   onChanged,
 }: RoadmapItemPanelProps) {
   const setNovidadesOpen = useGlobalStore((s) => s.setNovidadesOpen);
-  // O formulário nasce do item salvo; quem chama troca a `key` quando o item
-  // aberto ou o que está salvo nele muda (voto não muda, para não perder edição)
   const [editing, setEditing] = useState(false);
-  const [title, setTitle] = useState(item?.title ?? "");
-  const [description, setDescription] = useState(item?.description ?? "");
-  const [status, setStatus] = useState<RoadmapStatus>(
-    item?.status ?? "suggestion",
-  );
-  const [response, setResponse] = useState(item?.response ?? "");
+  const [title, setTitle] = useState(item.title);
+  const [description, setDescription] = useState(item.description);
+  const [status, setStatus] = useState<RoadmapStatus>(item.status);
+  const [response, setResponse] = useState(item.response ?? "");
   const [mergeTarget, setMergeTarget] = useState("");
   const [busy, setBusy] = useState<null | "text" | "triage" | "merge">(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
-  if (!item) return null;
+  useRascunho(
+    (editing && (title !== item.title || description !== item.description)) ||
+      status !== item.status ||
+      response.trim() !== (item.response ?? ""),
+  );
 
   const isAuthor = item.userId === uid;
   const authorCanChange = isAuthor && item.status === "suggestion";
@@ -213,271 +239,264 @@ export function RoadmapItemPanel({
   };
 
   return (
-    <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <SheetHeader className="gap-1 border-b px-6 py-5 pr-12">
-          <p className="text-xs font-medium text-muted-foreground">
-            {ROADMAP_STATUS_LABEL[item.status]}
-            {item.status === "done" && item.doneAt && ` em ${fmt(item.doneAt)}`}
-          </p>
-          <SheetTitle className="text-lg leading-snug tracking-tight">
-            {item.title}
-          </SheetTitle>
-          <SheetDescription className="text-xs">
-            {(isAdmin || isAuthor) && item.authorName
-              ? `Sugerida por ${item.authorName} em ${fmt(item.createdAt)}`
-              : `Sugerida em ${fmt(item.createdAt)}`}
-          </SheetDescription>
-        </SheetHeader>
+    <>
+      <SheetHeader className="shrink-0 gap-1 border-b px-6 py-5 pr-12">
+        <p className="text-xs font-medium text-muted-foreground">
+          {ROADMAP_STATUS_LABEL[item.status]}
+          {item.status === "done" && item.doneAt && ` em ${fmt(item.doneAt)}`}
+        </p>
+        <SheetTitle className="text-lg leading-snug tracking-tight">
+          {item.title}
+        </SheetTitle>
+        <SheetDescription className="text-xs">
+          {(isAdmin || isAuthor) && item.authorName
+            ? `Sugerida por ${item.authorName} em ${fmt(item.createdAt)}`
+            : `Sugerida em ${fmt(item.createdAt)}`}
+        </SheetDescription>
+      </SheetHeader>
 
-        <div className="space-y-6 px-6 py-5">
-          {editing ? (
-            <div className="space-y-3">
-              <div className="space-y-1.5">
-                <Label htmlFor="rm-title">Título</Label>
-                <Input
-                  id="rm-title"
-                  value={title}
-                  maxLength={100}
-                  onChange={(e) => setTitle(e.target.value)}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="rm-desc">Descrição</Label>
-                <Textarea
-                  id="rm-desc"
-                  value={description}
-                  maxLength={1000}
-                  rows={6}
-                  onChange={(e) => setDescription(e.target.value)}
-                />
-              </div>
-              <div className="flex gap-2">
-                <Button size="sm" onClick={saveText} disabled={!!busy}>
-                  {busy === "text" && (
-                    <Loader2 className="size-4 animate-spin" />
-                  )}
-                  Salvar
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => setEditing(false)}
-                  disabled={!!busy}
-                >
-                  Cancelar
-                </Button>
-              </div>
+      <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5">
+        {editing ? (
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label htmlFor="rm-title">Título</Label>
+              <Input
+                id="rm-title"
+                value={title}
+                maxLength={100}
+                onChange={(e) => setTitle(e.target.value)}
+              />
             </div>
-          ) : (
-            <p className="whitespace-pre-wrap text-sm leading-relaxed">
-              {item.description}
-            </p>
-          )}
-
-          <div className="flex items-center gap-3">
-            <VoteButton
-              count={item.voters.length}
-              voted={voted}
-              disabled={!canVote}
-              onClick={onVote}
-            />
-            <p className="text-sm text-muted-foreground">
-              {canVote
-                ? voted
-                  ? "Você votou neste item."
-                  : "Vote se isto também ajudaria você."
-                : "A votação está encerrada para este item."}
-              {isAdmin && (
-                <span className="block text-xs tabular-nums">
-                  {item.voters.length}{" "}
-                  {item.voters.length === 1 ? "voto" : "votos"} de{" "}
-                  {votingCompanies(item)}{" "}
-                  {votingCompanies(item) === 1 ? "empresa" : "empresas"}
-                </span>
-              )}
-            </p>
+            <div className="space-y-1.5">
+              <Label htmlFor="rm-desc">Descrição</Label>
+              <Textarea
+                id="rm-desc"
+                value={description}
+                maxLength={1000}
+                rows={6}
+                onChange={(e) => setDescription(e.target.value)}
+              />
+            </div>
+            <div className="flex gap-2">
+              <Button size="sm" onClick={saveText} disabled={!!busy}>
+                {busy === "text" && <Loader2 className="size-4 animate-spin" />}
+                Salvar
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setEditing(false)}
+                disabled={!!busy}
+              >
+                Cancelar
+              </Button>
+            </div>
           </div>
+        ) : (
+          <p className="whitespace-pre-wrap text-sm leading-relaxed">
+            {item.description}
+          </p>
+        )}
 
-          {item.response && (
-            <div className="rounded-lg bg-muted/60 px-4 py-3">
-              <p className="text-xs font-medium text-muted-foreground">
-                Resposta da equipe
-              </p>
-              <p className="mt-1 whitespace-pre-wrap text-sm">
-                {item.response}
-              </p>
-            </div>
-          )}
-
-          {(mergedTarget || item.status === "done") && (
-            <div className="flex flex-wrap gap-2">
-              {mergedTarget && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => onOpenItem(mergedTarget.id)}
-                >
-                  Abrir &quot;{mergedTarget.title}&quot;
-                </Button>
-              )}
-              {item.status === "done" && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setNovidadesOpen(true)}
-                >
-                  Ver em Novidades
-                </Button>
-              )}
-            </div>
-          )}
-
-          {(canEdit || canDelete) && !editing && (
-            <div className="flex flex-wrap gap-2">
-              {canEdit && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => setEditing(true)}
-                >
-                  Editar texto
-                </Button>
-              )}
-              {canDelete && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-                  onClick={() => setConfirmDelete(true)}
-                >
-                  {isAdmin ? "Excluir" : "Retirar sugestão"}
-                </Button>
-              )}
-            </div>
-          )}
-
-          {isAdmin && !item.mergedInto && (
-            <section className="space-y-5 border-t pt-5">
-              <div className="space-y-3">
-                <h3 className="text-sm font-semibold">Triagem</h3>
-                <div className="space-y-1.5">
-                  <Label htmlFor="rm-status">Situação</Label>
-                  <Select
-                    value={status}
-                    onValueChange={(v) => setStatus(v as RoadmapStatus)}
-                  >
-                    <SelectTrigger id="rm-status" className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {ROADMAP_STATUSES.map((s) => (
-                        <SelectItem key={s} value={s}>
-                          {ROADMAP_STATUS_LABEL[s]}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                  {status === "in_progress" &&
-                    item.status !== "in_progress" &&
-                    item.status !== "done" && (
-                      <p className="text-xs text-muted-foreground">
-                        A partir daqui o item fica visível para todos os
-                        clientes.
-                      </p>
-                    )}
-                </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="rm-response">Resposta da equipe</Label>
-                  <Textarea
-                    id="rm-response"
-                    value={response}
-                    maxLength={1000}
-                    rows={3}
-                    placeholder={
-                      status === "declined"
-                        ? "Explique por que não será feita"
-                        : "Opcional. Aparece no item e na notificação."
-                    }
-                    onChange={(e) => setResponse(e.target.value)}
-                  />
-                </div>
-                <Button
-                  size="sm"
-                  onClick={saveTriage}
-                  disabled={
-                    !triageDirty ||
-                    !!busy ||
-                    (status === "declined" && !response.trim())
-                  }
-                >
-                  {busy === "triage" && (
-                    <Loader2 className="size-4 animate-spin" />
-                  )}
-                  {audience > 0
-                    ? `Salvar e avisar ${audience} ${audience === 1 ? "pessoa" : "pessoas"}`
-                    : "Salvar"}
-                </Button>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="rm-merge">Unir a outro item</Label>
-                <p className="text-xs text-muted-foreground">
-                  Para pedidos duplicados: os votos vão para o item escolhido e
-                  este fica encerrado.
-                </p>
-                <div className="flex gap-2">
-                  <Select value={mergeTarget} onValueChange={setMergeTarget}>
-                    <SelectTrigger id="rm-merge" className="min-w-0 flex-1">
-                      <SelectValue placeholder="Escolha o item que fica" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {items
-                        .filter(
-                          (i) =>
-                            i.id !== item.id &&
-                            !i.mergedInto &&
-                            i.status !== "declined",
-                        )
-                        .map((i) => (
-                          <SelectItem key={i.id} value={i.id}>
-                            {i.title} · {ROADMAP_STATUS_LABEL[i.status]}
-                          </SelectItem>
-                        ))}
-                    </SelectContent>
-                  </Select>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-9"
-                    onClick={merge}
-                    disabled={!mergeTarget || !!busy}
-                  >
-                    {busy === "merge" && (
-                      <Loader2 className="size-4 animate-spin" />
-                    )}
-                    Unir
-                  </Button>
-                </div>
-              </div>
-            </section>
-          )}
+        <div className="flex items-center gap-3">
+          <VoteButton
+            count={item.voters.length}
+            voted={voted}
+            disabled={!canVote}
+            onClick={onVote}
+          />
+          <p className="text-sm text-muted-foreground">
+            {canVote
+              ? voted
+                ? "Você votou neste item."
+                : "Vote se isto também ajudaria você."
+              : "A votação está encerrada para este item."}
+            {isAdmin && (
+              <span className="block text-xs tabular-nums">
+                {item.voters.length}{" "}
+                {item.voters.length === 1 ? "voto" : "votos"} de{" "}
+                {votingCompanies(item)}{" "}
+                {votingCompanies(item) === 1 ? "empresa" : "empresas"}
+              </span>
+            )}
+          </p>
         </div>
 
-        <ConfirmDialog
-          open={confirmDelete}
-          onOpenChange={setConfirmDelete}
-          title={isAdmin ? "Excluir este item?" : "Retirar esta sugestão?"}
-          description={
-            isAdmin
-              ? "O item e os votos somem para todos. Para duplicatas, prefira unir a outro item."
-              : "A sugestão deixa de aparecer para a sua empresa."
-          }
-          confirmText={isAdmin ? "Excluir" : "Retirar"}
-          variant="destructive"
-          onConfirm={remove}
-        />
-      </SheetContent>
-    </Sheet>
+        {item.response && (
+          <div className="rounded-lg bg-muted/60 px-4 py-3">
+            <p className="text-xs font-medium text-muted-foreground">
+              Resposta da equipe
+            </p>
+            <p className="mt-1 whitespace-pre-wrap text-sm">{item.response}</p>
+          </div>
+        )}
+
+        {(mergedTarget || item.status === "done") && (
+          <div className="flex flex-wrap gap-2">
+            {mergedTarget && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => onOpenItem(mergedTarget.id)}
+              >
+                Abrir &quot;{mergedTarget.title}&quot;
+              </Button>
+            )}
+            {item.status === "done" && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setNovidadesOpen(true)}
+              >
+                Ver em Novidades
+              </Button>
+            )}
+          </div>
+        )}
+
+        {(canEdit || canDelete) && !editing && (
+          <div className="flex flex-wrap gap-2">
+            {canEdit && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setEditing(true)}
+              >
+                Editar texto
+              </Button>
+            )}
+            {canDelete && (
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-destructive hover:bg-destructive/10 hover:text-destructive"
+                onClick={() => setConfirmDelete(true)}
+              >
+                {isAdmin ? "Excluir" : "Retirar sugestão"}
+              </Button>
+            )}
+          </div>
+        )}
+
+        {isAdmin && !item.mergedInto && (
+          <section className="space-y-5 border-t pt-5">
+            <div className="space-y-3">
+              <h3 className="text-sm font-semibold">Triagem</h3>
+              <div className="space-y-1.5">
+                <Label htmlFor="rm-status">Situação</Label>
+                <Select
+                  value={status}
+                  onValueChange={(v) => setStatus(v as RoadmapStatus)}
+                >
+                  <SelectTrigger id="rm-status" className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {ROADMAP_STATUSES.map((s) => (
+                      <SelectItem key={s} value={s}>
+                        {ROADMAP_STATUS_LABEL[s]}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {status === "in_progress" &&
+                  item.status !== "in_progress" &&
+                  item.status !== "done" && (
+                    <p className="text-xs text-muted-foreground">
+                      A partir daqui o item fica visível para todos os clientes.
+                    </p>
+                  )}
+              </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="rm-response">Resposta da equipe</Label>
+                <Textarea
+                  id="rm-response"
+                  value={response}
+                  maxLength={1000}
+                  rows={3}
+                  placeholder={
+                    status === "declined"
+                      ? "Explique por que não será feita"
+                      : "Opcional. Aparece no item e na notificação."
+                  }
+                  onChange={(e) => setResponse(e.target.value)}
+                />
+              </div>
+              <Button
+                size="sm"
+                onClick={saveTriage}
+                disabled={
+                  !triageDirty ||
+                  !!busy ||
+                  (status === "declined" && !response.trim())
+                }
+              >
+                {busy === "triage" && (
+                  <Loader2 className="size-4 animate-spin" />
+                )}
+                {audience > 0
+                  ? `Salvar e avisar ${audience} ${audience === 1 ? "pessoa" : "pessoas"}`
+                  : "Salvar"}
+              </Button>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="rm-merge">Unir a outro item</Label>
+              <p className="text-xs text-muted-foreground">
+                Para pedidos duplicados: os votos vão para o item escolhido e
+                este fica encerrado.
+              </p>
+              <div className="flex gap-2">
+                <Select value={mergeTarget} onValueChange={setMergeTarget}>
+                  <SelectTrigger id="rm-merge" className="min-w-0 flex-1">
+                    <SelectValue placeholder="Escolha o item que fica" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {items
+                      .filter(
+                        (i) =>
+                          i.id !== item.id &&
+                          !i.mergedInto &&
+                          i.status !== "declined",
+                      )
+                      .map((i) => (
+                        <SelectItem key={i.id} value={i.id}>
+                          {i.title} · {ROADMAP_STATUS_LABEL[i.status]}
+                        </SelectItem>
+                      ))}
+                  </SelectContent>
+                </Select>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-9"
+                  onClick={merge}
+                  disabled={!mergeTarget || !!busy}
+                >
+                  {busy === "merge" && (
+                    <Loader2 className="size-4 animate-spin" />
+                  )}
+                  Unir
+                </Button>
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+
+      <ConfirmDialog
+        open={confirmDelete}
+        onOpenChange={setConfirmDelete}
+        title={isAdmin ? "Excluir este item?" : "Retirar esta sugestão?"}
+        description={
+          isAdmin
+            ? "O item e os votos somem para todos. Para duplicatas, prefira unir a outro item."
+            : "A sugestão deixa de aparecer para a sua empresa."
+        }
+        confirmText={isAdmin ? "Excluir" : "Retirar"}
+        variant="destructive"
+        onConfirm={remove}
+      />
+    </>
   );
 }

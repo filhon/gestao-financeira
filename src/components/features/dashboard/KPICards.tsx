@@ -119,7 +119,7 @@ export function KPICards({
     : 0;
 
   return (
-    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 md:gap-4 lg:grid-cols-4 ao-lado:grid-cols-2">
       <Kpi
         label="Saldo pelas baixas"
         href="/financeiro/conciliacao"

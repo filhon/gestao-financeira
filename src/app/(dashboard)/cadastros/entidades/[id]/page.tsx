@@ -89,7 +89,10 @@ import { useAuth } from "@/components/providers/AuthProvider";
 import { usePermissions } from "@/hooks/usePermissions";
 import { useChartOfAccounts } from "@/hooks/useChartOfAccounts";
 import { useCostCenters } from "@/hooks/useCostCenters";
-import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore";
+import {
+  useOpenTransactionId,
+  useTransactionDetailStore,
+} from "@/lib/store/useTransactionDetailStore";
 
 type Kind = "payable" | "receivable";
 
@@ -187,7 +190,7 @@ function PageSkeleton() {
         <Skeleton className="h-7 w-96 max-w-full" />
         <Skeleton className="h-4 w-64" />
       </div>
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] ao-lado:grid-cols-1">
         <div className="space-y-4">
           <Skeleton className="h-24 w-full" />
           <Skeleton className="h-64 w-full" />
@@ -214,6 +217,7 @@ export default function EntityPage() {
     onlyOwnPayables,
   } = usePermissions();
   const { openTransaction } = useTransactionDetailStore();
+  const openId = useOpenTransactionId();
   const id = params.id as string;
   const companyId = selectedCompany?.id;
   const ownOnly = onlyOwnPayables ? user?.uid : undefined;
@@ -645,7 +649,7 @@ export default function EntityPage() {
         </section>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_22rem] ao-lado:grid-cols-1">
         <div className="min-w-0 space-y-6">
           {/* ── Posição ── */}
           <section aria-label="Posição financeira">
@@ -937,7 +941,11 @@ export default function EntityPage() {
                       return (
                         <tr
                           key={t.id}
-                          className="cursor-pointer border-b last:border-b-0 hover:bg-muted/40"
+                          className={cn(
+                            "cursor-pointer border-b last:border-b-0 hover:bg-muted/40",
+                            t.id === openId &&
+                              "bg-sidebar-accent hover:bg-sidebar-accent",
+                          )}
                           onClick={() => openTransaction(t)}
                         >
                           <td className="whitespace-nowrap px-4 py-2.5 font-financial text-xs">

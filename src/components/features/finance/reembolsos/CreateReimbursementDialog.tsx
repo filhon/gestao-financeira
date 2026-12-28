@@ -31,6 +31,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { StatusBadge } from "@/components/features/finance/TransactionList";
+import { useRascunho } from "@/components/ui/descarte";
 import { formatPeriod } from "./reimbursementUi";
 
 interface CreateReimbursementDialogProps {
@@ -70,6 +71,9 @@ export function CreateReimbursementDialog({
     setExcluded(new Set());
     setNotes("");
   }, [open, initialEmployeeId]);
+
+  const sair = useRascunho(open && (!!notes.trim() || excluded.size > 0));
+  const fechar = () => sair(() => onOpenChange(false));
 
   // Quem tem pendência primeiro; quem não tem fica visível, mas desabilitado.
   const options = useMemo(
@@ -137,8 +141,8 @@ export function CreateReimbursementDialog({
   };
 
   return (
-    <ResponsiveModal open={open} onOpenChange={onOpenChange} panel>
-      <ResponsiveModalContent sheetClassName="gap-0 overflow-hidden p-0 max-md:pt-3">
+    <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()} criar>
+      <ResponsiveModalContent sheetClassName="p-0 sm:max-w-xl">
         <div className="shrink-0 border-b px-6 pt-5 pb-4">
           <ResponsiveModalTitle className="text-lg font-semibold">
             Novo relatório de despesas
@@ -279,11 +283,7 @@ export function CreateReimbursementDialog({
             </div>
           )}
           <div className="flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              onClick={() => onOpenChange(false)}
-              disabled={isSaving}
-            >
+            <Button variant="ghost" onClick={fechar} disabled={isSaving}>
               Cancelar
             </Button>
             <Button

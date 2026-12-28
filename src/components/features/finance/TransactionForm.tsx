@@ -577,7 +577,10 @@ export function TransactionForm({
   } = useFieldArray({ control: form.control, name: "attachments" });
 
   const { isDirty, submitCount, errors } = form.formState;
-  useEffect(() => onDirtyChange?.(isDirty), [isDirty, onDirtyChange]);
+  // O cadastro aberto ao lado também se perde se este formulário fechar.
+  const [entityDirty, setEntityDirty] = useState(false);
+  const unsaved = isDirty || entityDirty;
+  useEffect(() => onDirtyChange?.(unsaved), [unsaved, onDirtyChange]);
 
   const markFilled = (names: string[], source: FillSource) => {
     if (names.length === 0) return;
@@ -3097,6 +3100,7 @@ export function TransactionForm({
           category: isPayable ? "supplier" : "client",
         }}
         onSaved={handleEntityCreated}
+        onDirtyChange={setEntityDirty}
       />
     </Form>
   );

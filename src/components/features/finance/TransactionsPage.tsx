@@ -13,7 +13,6 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { TELA, Titulo } from "@/components/ui/tela";
 import { BulkImportDialog } from "@/components/features/finance/BulkImportDialog";
 import { TransactionForm } from "@/components/features/finance/TransactionForm";
@@ -33,6 +32,8 @@ import {
 import { RecurringTransactionTemplate } from "@/lib/types";
 import { TransactionFormData } from "@/lib/validations/transaction";
 import { friendlyError } from "@/lib/errors";
+import { useRascunho } from "@/components/ui/descarte";
+import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore";
 
 const COPY = {
   payable: {
@@ -72,7 +73,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
 
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [isFormDirty, setIsFormDirty] = useState(false);
-  const [confirmDiscard, setConfirmDiscard] = useState(false);
+  const sair = useRascunho(isFormOpen && isFormDirty);
   const [isImportOpen, setIsImportOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -89,15 +90,14 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
     window.history.replaceState(null, "", window.location.pathname);
   }, [canCreate]);
 
+  // Criada, a conta abre no painel, ao lado da lista.
+  const openTransaction = useTransactionDetailStore((s) => s.openTransaction);
   const closeForm = () => {
     setIsFormOpen(false);
     setIsFormDirty(false);
     setPresetEntityId(undefined);
   };
-  // Fechar com Esc, no X ou em Cancelar não descarta o que foi digitado sem
-  // perguntar.
-  const requestClose = () =>
-    isFormDirty ? setConfirmDiscard(true) : closeForm();
+  const requestClose = () => sair(closeForm);
 
   const handleSubmit = async (
     data: TransactionFormData,
@@ -106,6 +106,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
     if (!user || !selectedCompany) return false;
     try {
       setIsSubmitting(true);
+      let novaId: string | undefined;
       if (data.recurrence?.isRecurring) {
         const template = {
           companyId: selectedCompany.id,
@@ -160,7 +161,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
           toast.success("Recorrência criada.");
         }
       } else {
-        await transactionService.create(
+        const criada = await transactionService.create(
           data,
           { uid: user.uid, email: user.email },
           selectedCompany.id,
@@ -170,9 +171,16 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
             ? "Conta enviada para aprovação."
             : copy.created,
         );
+        novaId = criada.id;
       }
       refreshTransactionList(qc, type);
-      if (!keepOpen) closeForm();
+      if (!keepOpen) {
+        closeForm();
+        if (novaId) {
+          const [nova] = await transactionService.getByIds([novaId]);
+          if (nova) openTransaction(nova);
+        }
+      }
       return true;
     } catch (error) {
       console.error("Error saving transaction:", error);
@@ -228,6 +236,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
       </Suspense>
 
       <Sheet
+        formato="criar"
         open={isFormOpen}
         onOpenChange={(open) => (open ? setIsFormOpen(true) : requestClose())}
       >
@@ -235,7 +244,7 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
           // Clique fora não fecha: no painel lateral é fácil errar o alvo.
           onInteractOutside={(e) => e.preventDefault()}
           // Só o corpo rola: título e empresa ficam sempre à vista.
-          className="w-full gap-0 overflow-visible p-0 sm:max-w-4xl"
+          className="sm:max-w-3xl"
         >
           <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
             <SheetTitle className="text-lg">{copy.modalTitle}</SheetTitle>
@@ -260,17 +269,6 @@ export function TransactionsPage({ type }: { type: "payable" | "receivable" }) {
           </div>
         </SheetContent>
       </Sheet>
-
-      <ConfirmDialog
-        open={confirmDiscard}
-        onOpenChange={setConfirmDiscard}
-        title="Descartar lançamento?"
-        description="O que foi preenchido será perdido."
-        confirmText="Descartar"
-        cancelText="Continuar editando"
-        variant="destructive"
-        onConfirm={closeForm}
-      />
 
       <BulkImportDialog
         isOpen={isImportOpen}

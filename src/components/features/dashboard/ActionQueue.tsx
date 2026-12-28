@@ -7,7 +7,10 @@ import { cn, formatCurrency } from "@/lib/utils";
 import { QueueSection } from "@/lib/services/dashboardService";
 import { relativeDue } from "@/lib/transactionTabs";
 import { groupByCounterpart } from "@/lib/dashboardRules";
-import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore";
+import {
+  useOpenTransactionId,
+  useTransactionDetailStore,
+} from "@/lib/store/useTransactionDetailStore";
 import { Transaction } from "@/lib/types";
 
 const toneText: Record<QueueSection["tone"], string> = {
@@ -51,6 +54,7 @@ function TransactionRow({
   showCounterpart: boolean;
 }) {
   const { openTransaction } = useTransactionDetailStore();
+  const openId = useOpenTransactionId();
   return (
     <button
       type="button"
@@ -59,6 +63,7 @@ function TransactionRow({
         txCols,
         "w-full px-4 py-2.5 text-left transition-colors hover:bg-muted/50 active:bg-muted active:duration-0 focus-visible:ring-inset",
         focusRing,
+        t.id === openId && "bg-sidebar-accent hover:bg-sidebar-accent",
       )}
     >
       <span className="min-w-0">

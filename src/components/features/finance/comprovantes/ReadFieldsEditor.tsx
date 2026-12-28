@@ -32,6 +32,7 @@ import { comprovanteService } from "@/lib/services/comprovanteService";
 import { entityService } from "@/lib/services/entityService";
 import { Comprovante } from "@/lib/types";
 import { cn, formatCurrency } from "@/lib/utils";
+import { useRascunho } from "@/components/ui/descarte";
 import { InsightLine } from "./InsightLine";
 import type { Insight } from "./receiptInsight";
 
@@ -85,6 +86,13 @@ export function ReadFieldsEditor({ c, insight, canEdit, onPatch }: Props) {
   const entity = useMemo(
     () => entities.find((e) => e.id === entityId),
     [entities, entityId],
+  );
+
+  useRascunho(
+    editing &&
+      (amount !== c.matchedAmount ||
+        date !== (c.matchedDate ? format(c.matchedDate, "yyyy-MM-dd") : "") ||
+        entityId !== c.manualFields?.entityId),
   );
 
   const corrected = c.manualFields;

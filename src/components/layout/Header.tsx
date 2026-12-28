@@ -36,6 +36,7 @@ import { NotificationBell } from "@/components/layout/NotificationBell";
 import { AppSwitcher } from "@/components/layout/AppSwitcher";
 import { useFeedbackPanelStore } from "@/lib/store/useFeedbackPanelStore";
 import { cn } from "@/lib/utils";
+import { sairDaTela } from "@/components/ui/descarte";
 
 export const ROLE_LABELS: Record<string, string> = {
   admin: "Administrador",
@@ -168,7 +169,9 @@ export function Header() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                onClick={() => router.push(`/perfil/${user?.uid}`)}
+                onClick={() =>
+                  sairDaTela(() => router.push(`/perfil/${user?.uid}`))
+                }
                 className="cursor-pointer"
               >
                 <User className="h-3.5 w-3.5" />
@@ -205,7 +208,7 @@ export function Header() {
                 <span>Falar com a equipe</span>
               </DropdownMenuItem>
               <DropdownMenuItem
-                onClick={() => router.push("/feedback")}
+                onClick={() => sairDaTela(() => router.push("/feedback"))}
                 className="cursor-pointer"
               >
                 <Inbox className="h-3.5 w-3.5" />

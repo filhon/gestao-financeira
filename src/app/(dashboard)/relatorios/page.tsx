@@ -117,6 +117,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Titulo } from "@/components/ui/tela";
+import { sairDaTela } from "@/components/ui/descarte";
+import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore";
 import { ClosingPanel } from "@/components/features/reports/ClosingPanel";
 import { AccuracyView } from "@/components/features/reports/AccuracyView";
 import { RestrictedFunds } from "@/components/features/reports/RestrictedFunds";
@@ -323,7 +325,13 @@ function Reports() {
   );
   const [monthly, setMonthly] = useState(false);
   const [hideZero, setHideZero] = useState(true);
-  const [drill, setDrill] = useState<Drill | null>(null);
+  const [drill, trocarDrill] = useState<Drill | null>(null);
+  // Outro número com uma conta aberta: a lista dele toma o painel.
+  const setDrill = (d: Drill | null) =>
+    sairDaTela(() => {
+      useTransactionDetailStore.getState().close();
+      trocarDrill(d);
+    });
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [receiptProgress, setReceiptProgress] = useState<string | null>(null);
   const [confirmExport, setConfirmExport] = useState<ExportFormat | null>(null);
@@ -352,6 +360,9 @@ function Reports() {
     if (kind === "payments" && direction !== "payable") {
       params.set("tipo", direction);
     }
+    // A conta aberta no painel segue no endereço.
+    const conta = new URLSearchParams(window.location.search).get("lancamento");
+    if (conta) params.set("lancamento", conta);
     const next = params.toString();
     if (next !== window.location.search.slice(1)) {
       router.replace(`/relatorios?${next}`, { scroll: false });
@@ -1759,7 +1770,7 @@ function Reports() {
           />
         ))}
 
-      <DrillSheet drill={drill} onClose={() => setDrill(null)} />
+      <DrillSheet drill={drill} onClose={() => trocarDrill(null)} />
       <ConfirmDialog
         open={confirmExport !== null}
         onOpenChange={(o) => !o && setConfirmExport(null)}

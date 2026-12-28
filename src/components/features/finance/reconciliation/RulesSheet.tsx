@@ -51,9 +51,9 @@ export function RulesSheet({
   );
 
   return (
-    <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-5 py-4 text-left">
+    <Sheet formato="painel" open={open} onOpenChange={onOpenChange}>
+      <SheetContent>
+        <SheetHeader className="shrink-0 border-b px-5 py-4 pr-12 text-left">
           <SheetTitle>Regras de conciliação</SheetTitle>
           <SheetDescription>
             Ao buscar correspondências, linhas sem título no sistema que casam
