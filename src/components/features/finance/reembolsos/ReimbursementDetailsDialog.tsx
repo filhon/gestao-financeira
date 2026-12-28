@@ -288,7 +288,8 @@ export function ReimbursementDetailsDialog({
     <>
       <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()} panel>
         <ResponsiveModalContent
-          sheetClassName="gap-0 overflow-visible p-0 max-md:pt-3"
+          sheetClassName="gap-0 overflow-visible p-0"
+          data-na-url
           onEscapeKeyDown={(e) => {
             if (previewDoc) {
               e.preventDefault();
@@ -345,7 +346,10 @@ export function ReimbursementDetailsDialog({
             </div>
 
             {/* ── Corpo ─────────────────────────────────────────────────── */}
-            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-4">
+            <div
+              key={report.id}
+              className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-4"
+            >
               {status === "rejected" && report.rejectionReason && (
                 <div className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-900 dark:bg-red-950 dark:text-red-200">
                   <p className="font-medium">Motivo da rejeição</p>

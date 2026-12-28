@@ -16,9 +16,9 @@ export const voltar = () => {
   window.history.back();
 };
 
-/** O que está aberto por cima da tela. O diálogo que está na URL (data-na-url) já fecha com ela. */
+/** O que está aberto por cima da tela. O painel que está na URL (data-na-url) já fecha com ela. */
 const ABERTO =
-  '[role="dialog"][data-state="open"]:not([data-painel], [data-na-url]), [role="alertdialog"][data-state="open"], dialog[open]';
+  '[role="dialog"][data-state="open"]:not([data-na-url]), [role="alertdialog"][data-state="open"], dialog[open]';
 
 /** Com um diálogo, uma folha ou um menu aberto, Voltar fecha só ele, como o Esc. */
 function fecharAberto() {
@@ -27,7 +27,11 @@ function fecharAberto() {
   if (aberto instanceof HTMLDialogElement) aberto.close();
   else
     (document.activeElement ?? document.body).dispatchEvent(
-      new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true }),
+      new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      }),
     );
   return true;
 }

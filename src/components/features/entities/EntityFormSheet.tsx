@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowLeft, X } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -167,6 +167,7 @@ export function EntityFormSheet({
   return (
     <>
       <Sheet
+        formato="criar"
         open={open}
         onOpenChange={(next) =>
           next ? onOpenChange(true) : editor.requestClose()
@@ -174,7 +175,7 @@ export function EntityFormSheet({
       >
         <SheetContent
           onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-hidden p-0 sm:max-w-3xl"
+          className="sm:max-w-3xl"
         >
           <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
             <SheetTitle className="text-lg">
@@ -255,13 +256,13 @@ export function EntitySidePanel({
     <>
       <aside
         aria-label={title}
-        className="absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8 lg:left-auto lg:right-full lg:w-[min(48rem,calc(100vw-100%-1.5rem))] lg:border-l"
+        className="absolute inset-0 z-10 flex flex-col bg-background shadow-dialog duration-300 ease-[cubic-bezier(0.25,1,0.5,1)] animate-in fade-in-0 slide-in-from-right-8"
       >
         <div className="flex shrink-0 items-center gap-1 border-b px-3 py-2">
           <Button
             variant="ghost"
             size="icon"
-            className="h-8 w-8 lg:hidden"
+            className="h-8 w-8"
             aria-label="Voltar ao lançamento"
             onClick={requestClose}
           >
@@ -273,16 +274,6 @@ export function EntitySidePanel({
               em {editor.companyName}
             </p>
           </div>
-          <Button
-            variant="ghost"
-            size="icon"
-            className="hidden h-8 w-8 lg:inline-flex"
-            title="Fechar (Esc)"
-            aria-label="Fechar cadastro"
-            onClick={requestClose}
-          >
-            <X className="h-4 w-4" />
-          </Button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-2">
           <EntityForm

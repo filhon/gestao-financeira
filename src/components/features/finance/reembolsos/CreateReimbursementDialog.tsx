@@ -141,8 +141,8 @@ export function CreateReimbursementDialog({
   };
 
   return (
-    <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()} panel>
-      <ResponsiveModalContent sheetClassName="gap-0 overflow-hidden p-0 max-md:pt-3">
+    <ResponsiveModal open={open} onOpenChange={(o) => !o && fechar()} criar>
+      <ResponsiveModalContent sheetClassName="p-0 sm:max-w-xl">
         <div className="shrink-0 border-b px-6 pt-5 pb-4">
           <ResponsiveModalTitle className="text-lg font-semibold">
             Novo relatório de despesas
@@ -283,11 +283,7 @@ export function CreateReimbursementDialog({
             </div>
           )}
           <div className="flex justify-end gap-2">
-            <Button
-              variant="ghost"
-              onClick={fechar}
-              disabled={isSaving}
-            >
+            <Button variant="ghost" onClick={fechar} disabled={isSaving}>
               Cancelar
             </Button>
             <Button

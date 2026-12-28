@@ -12,6 +12,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 import { sairDaTela } from "@/components/ui/descarte";
+import { fecharPainel } from "@/hooks/usePainelNaUrl";
 
 const initials = (name: string) =>
   name
@@ -72,7 +73,11 @@ export function CompanySwitcher({ compact = false }: { compact?: boolean }) {
             onClick={() => {
               setOpen(false);
               if (company.id !== selectedCompany.id)
-                sairDaTela(() => selectCompany(company.id));
+                sairDaTela(() => {
+                  // Depois de o que foi descartado sair da tela.
+                  setTimeout(fecharPainel);
+                  selectCompany(company.id);
+                });
             }}
             className={cn(
               "flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-sm transition-colors hover:bg-muted",

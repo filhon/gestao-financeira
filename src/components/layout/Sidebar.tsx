@@ -364,6 +364,7 @@ export function Sidebar() {
 
   return (
     <div
+      data-recolhido={collapsed || undefined}
       className={cn(
         "hidden md:flex h-full shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 ease-out",
         collapsed ? "w-14" : "w-64",

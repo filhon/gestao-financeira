@@ -108,11 +108,15 @@ export function RecurrenceDetailSheet({
 
   return (
     <>
-      <Sheet open={!!t} onOpenChange={(open) => !open && onClose()}>
-        <SheetContent className="w-full overflow-y-auto sm:max-w-md">
+      <Sheet
+        formato="painel"
+        open={!!t}
+        onOpenChange={(open) => !open && onClose()}
+      >
+        <SheetContent data-na-url>
           {t && (
             <>
-              <SheetHeader>
+              <SheetHeader className="shrink-0 border-b px-6 py-4 pr-12">
                 <SheetTitle>{t.description}</SheetTitle>
                 <SheetDescription>
                   {t.type === "payable" ? "Despesa" : "Receita"} ·{" "}
@@ -120,7 +124,10 @@ export function RecurrenceDetailSheet({
                 </SheetDescription>
               </SheetHeader>
 
-              <div className="space-y-6 px-4 pb-6">
+              <div
+                key={t.id}
+                className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 py-5"
+              >
                 {t.lastError && (
                   <div
                     role="alert"
@@ -194,8 +201,12 @@ export function RecurrenceDetailSheet({
                           {format(d, "dd/MM/yyyy")}
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          {adjustsOn(d) && "com reajuste · "}
-                          {i === 0 && !t.active ? "pausada" : ""}
+                          {[
+                            adjustsOn(d) && "com reajuste",
+                            i === 0 && !t.active && "pausada",
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")}
                         </span>
                         <span className="font-financial">
                           {formatCurrency(t.amount)}

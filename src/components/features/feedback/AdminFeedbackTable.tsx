@@ -50,7 +50,7 @@ import {
 import { feedbackService } from "@/lib/services/feedbackService";
 import type { Feedback, FeedbackStatus, FeedbackType } from "@/lib/types";
 import { cn, normalizeText } from "@/lib/utils";
-import { useRascunho } from "@/components/ui/descarte";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 import { FeedbackStatusBadge, FeedbackTimeline } from "./FeedbackTimeline";
 
 const TABS: { value: QueueTab; label: string }[] = [
@@ -163,13 +163,14 @@ function AdminFeedbackDetail({
 
   return (
     <Sheet
+      formato="painel"
       open={!!feedback}
       onOpenChange={(open) => !open && sair(onClose)}
     >
-      <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-xl">
+      <SheetContent data-na-url>
         {feedback && (
           <>
-            <SheetHeader className="border-b px-5 py-4 pr-12">
+            <SheetHeader className="shrink-0 border-b px-5 py-4 pr-12">
               <SheetTitle className="wrap-break-word text-lg tracking-tight">
                 {feedback.title}
               </SheetTitle>
@@ -186,7 +187,10 @@ function AdminFeedbackDetail({
               </SheetDescription>
             </SheetHeader>
 
-            <div className="space-y-5 px-5 py-5">
+            <div
+              key={feedback.id}
+              className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5"
+            >
               {feedback.blocksPayment && (
                 <p className="flex items-center gap-2 rounded-lg bg-destructive/10 p-3 text-sm font-medium text-destructive">
                   <AlertTriangle className="size-4 shrink-0" />O usuário disse
@@ -522,8 +526,8 @@ export function AdminFeedbackTable({
             <TableRow>
               <TableHead className="w-28">Protocolo</TableHead>
               <TableHead>Assunto</TableHead>
-              <TableHead>Empresa</TableHead>
-              <TableHead>Quem</TableHead>
+              <TableHead className="ao-lado:hidden">Empresa</TableHead>
+              <TableHead className="ao-lado:hidden">Quem</TableHead>
               <TableHead>Prazo</TableHead>
               <TableHead>Situação</TableHead>
             </TableRow>
@@ -544,8 +548,12 @@ export function AdminFeedbackTable({
               rows.map((f) => (
                 <TableRow
                   key={f.id}
-                  className="cursor-pointer"
-                  onClick={() => onSelect(f.id)}
+                  className={cn(
+                    "cursor-pointer",
+                    f.id === selectedId &&
+                      "bg-sidebar-accent hover:bg-sidebar-accent",
+                  )}
+                  onClick={() => sairDaTela(() => onSelect(f.id))}
                 >
                   <TableCell className="whitespace-nowrap tabular-nums">
                     <button
@@ -553,7 +561,7 @@ export function AdminFeedbackTable({
                       className="rounded-sm text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelect(f.id);
+                        sairDaTela(() => onSelect(f.id));
                       }}
                     >
                       {f.protocol ?? "Sem protocolo"}
@@ -577,8 +585,10 @@ export function AdminFeedbackTable({
                       </p>
                     </div>
                   </TableCell>
-                  <TableCell>{f.companyName || "Não informada"}</TableCell>
-                  <TableCell className="whitespace-nowrap">
+                  <TableCell className="ao-lado:hidden">
+                    {f.companyName || "Não informada"}
+                  </TableCell>
+                  <TableCell className="whitespace-nowrap ao-lado:hidden">
                     {f.userName}
                     <span className="ml-2 text-xs text-muted-foreground">
                       {format(f.createdAt, "dd/MM/yyyy HH:mm")}

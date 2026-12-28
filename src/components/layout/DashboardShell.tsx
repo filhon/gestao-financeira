@@ -110,7 +110,7 @@ export default function DashboardShell({
       <Sidebar />
       <div className="flex flex-1 flex-col overflow-hidden">
         <Header />
-        <main className="flex flex-1 flex-col overflow-hidden">
+        <main className="flex flex-1 flex-col overflow-hidden ao-lado:mr-128">
           {/* `relative`: sem ancestral posicionado, um `absolute` aqui dentro
               (ex.: `sr-only`) escapa da rolagem e estica a página inteira.
               Tela que marca `data-larga` ocupa a altura da janela, e só a
@@ -123,10 +123,10 @@ export default function DashboardShell({
       </div>
       <MobileNav />
       <GlobalSearch />
-      <GlobalTransactionDetailModal />
       <FeedbackPanel />
       {/* useSearchParams exige Suspense no pré-render. */}
       <Suspense fallback={null}>
+        <GlobalTransactionDetailModal />
         <Descarte />
       </Suspense>
     </div>

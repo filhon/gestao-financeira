@@ -83,9 +83,7 @@ export function SubmissionReviewPanel({
   const [saving, setSaving] = useState(false);
 
   const [launchDirty, setLaunchDirty] = useState(false);
-  const sairDaNota = useRascunho(
-    !!submission && refusing && !!reason.trim(),
-  );
+  const sairDaNota = useRascunho(!!submission && refusing && !!reason.trim());
   const sairDoLancamento = useRascunho(!!launching && launchDirty);
 
   useEffect(() => {
@@ -153,10 +151,13 @@ export function SubmissionReviewPanel({
         onOpenChange={(o) => !o && sairDaNota(onClose)}
         panel
       >
-        <ResponsiveModalContent sheetClassName="gap-0 overflow-hidden p-0 max-md:pt-3">
+        <ResponsiveModalContent
+          sheetClassName="gap-0 overflow-hidden p-0"
+          data-na-url
+        >
           {s && (
             <div className="flex min-h-0 flex-1 flex-col">
-              <div className="shrink-0 border-b px-6 pt-5 pb-4">
+              <div className="shrink-0 border-b px-6 pt-5 pb-4 [&>p:first-child]:pr-8">
                 <p className="text-xs text-muted-foreground">
                   Enviada por {s.employeeName} em{" "}
                   {format(s.createdAt, "dd/MM/yyyy 'às' HH:mm")}
@@ -184,7 +185,10 @@ export function SubmissionReviewPanel({
                 </div>
               </div>
 
-              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4">
+              <div
+                key={s.id}
+                className="min-h-0 flex-1 space-y-4 overflow-y-auto px-6 py-4"
+              >
                 {s.flags.length > 0 && (
                   <ul className="space-y-1 rounded-md bg-amber-50 px-3 py-2 text-sm text-amber-900 dark:bg-amber-950 dark:text-amber-200">
                     {s.flags.map((f, i) => (
@@ -302,12 +306,13 @@ export function SubmissionReviewPanel({
       </ResponsiveModal>
 
       <Sheet
+        formato="criar"
         open={!!launching}
         onOpenChange={(o) => !o && sairDoLancamento(() => setLaunching(null))}
       >
         <SheetContent
           onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-visible p-0 sm:max-w-4xl"
+          className="sm:max-w-3xl"
         >
           <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
             <SheetTitle className="text-lg">

@@ -59,6 +59,7 @@ import {
 import { AccountNature, ChartAccount } from "@/lib/types";
 import { cn, normalizeText } from "@/lib/utils";
 import { useRascunho } from "@/components/ui/descarte";
+import { fecharNaUrl, usePainelNaUrl } from "@/hooks/usePainelNaUrl";
 
 type NatureFilter = "all" | AccountNature;
 
@@ -78,7 +79,7 @@ const NATURE_CLASS: Record<AccountNature, string> = {
 };
 
 const GRID =
-  "md:grid md:grid-cols-[7.5rem_minmax(0,1.6fr)_7rem_minmax(0,1fr)] md:gap-x-4 md:items-center";
+  "md:grid md:grid-cols-[7.5rem_minmax(0,1.6fr)_7rem_minmax(0,1fr)] md:gap-x-4 md:items-center ao-lado:grid-cols-[7.5rem_minmax(0,1fr)] ao-lado:[&>*:nth-child(n+3)]:hidden";
 
 export default function ChartOfAccountsPage() {
   const { selectedCompany } = useCompany();
@@ -228,6 +229,17 @@ export default function ChartOfAccountsPage() {
       setIsDirty(false);
       setPanel({ editing, parentCode });
     });
+  usePainelNaUrl(
+    "plano",
+    panel?.editing?.id ?? null,
+    (id) => {
+      const a = accounts.find((x) => x.id === id);
+      if (!id) closePanel();
+      else if (a && canManage) openPanel(a, null);
+      else fecharNaUrl("plano");
+    },
+    accounts.length > 0,
+  );
 
   const handleSubmit = async (draft: AccountDraft) => {
     if (!companyId || !actor || !panel) return;
@@ -645,7 +657,7 @@ export default function ChartOfAccountsPage() {
                       role="treeitem"
                       aria-level={a.level + 1}
                       aria-expanded={expandable ? !collapsed : undefined}
-                      aria-selected={false}
+                      aria-selected={panel?.editing?.id === a.id}
                       tabIndex={a.code === activeCode ? 0 : -1}
                       onFocus={() => setFocused(a.code)}
                       onClick={() => canManage && openPanel(a, null)}
@@ -655,6 +667,8 @@ export default function ChartOfAccountsPage() {
                         canManage && "cursor-pointer",
                         a.level === 0 && "bg-muted hover:bg-muted",
                         a.archived && "text-muted-foreground",
+                        panel?.editing?.id === a.id &&
+                          "bg-sidebar-accent hover:bg-sidebar-accent",
                       )}
                     >
                       <span className="font-financial tabular-nums text-xs text-muted-foreground md:text-sm">
@@ -751,11 +765,12 @@ export default function ChartOfAccountsPage() {
       ) : null}
 
       {/* Criar / editar: painel lateral, a árvore continua à vista */}
-      <Sheet open={!!panel} onOpenChange={(open) => !open && guard(closePanel)}>
-        <SheetContent
-          overlayClassName="bg-black/10"
-          className="w-full gap-0 overflow-hidden p-0 sm:max-w-lg"
-        >
+      <Sheet
+        formato="painel"
+        open={!!panel}
+        onOpenChange={(open) => !open && guard(closePanel)}
+      >
+        <SheetContent data-na-url={editing ? true : undefined}>
           <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4 pr-12">
             <SheetTitle className="text-lg">
               {editing ? (

@@ -80,6 +80,9 @@ export function QuickLaunchSheet({
     setSupplier(account.bankName || account.name);
     setPattern(rulePattern(bankTx.description));
     setMakeRule(false);
+    // Com o extrato vivo, a linha muda sem fechar o painel.
+    setCostCenterId(undefined);
+    setAccountId(undefined);
   }, [bankTx, account]);
 
   const typed =
@@ -149,9 +152,13 @@ export function QuickLaunchSheet({
   };
 
   return (
-    <Sheet open={!!bankTx} onOpenChange={(o) => !o && sair(close)}>
-      <SheetContent className="flex w-full flex-col gap-0 p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-5 py-4 text-left">
+    <Sheet
+      formato="painel"
+      open={!!bankTx}
+      onOpenChange={(o) => !o && sair(close)}
+    >
+      <SheetContent>
+        <SheetHeader className="shrink-0 border-b px-5 py-4 pr-12 text-left">
           <SheetTitle>
             {isPayable
               ? "Lançar despesa do extrato"

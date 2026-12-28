@@ -1,6 +1,14 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef, useMemo, memo } from "react";
+import {
+  Suspense,
+  useState,
+  useCallback,
+  useEffect,
+  useRef,
+  useMemo,
+  memo,
+} from "react";
 import {
   Upload,
   Search,
@@ -20,6 +28,7 @@ import {
   Settings2,
 } from "lucide-react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { companyService } from "@/lib/services/companyService";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -47,6 +56,7 @@ import { toast } from "sonner";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { DatePickerWithRange } from "@/components/ui/date-range-picker";
+import { voltar } from "@/lib/voltar";
 import { QUADRO, TELA, Titulo } from "@/components/ui/tela";
 import { DateRange } from "react-day-picker";
 import { format, endOfDay, startOfDay } from "date-fns";
@@ -310,7 +320,31 @@ const MobileComprovanteCard = memo(function MobileComprovanteCard({
 
 // ── Main page ────────────────────────────────────────────────────────────────
 
+/** useSearchParams exige Suspense no pré-render. */
 export default function ComprovantesPage() {
+  return (
+    <Suspense>
+      <Comprovantes />
+    </Suspense>
+  );
+}
+
+/** O comprovante em conferência fica no endereço; a lista gasta um passo do histórico, os demais não. */
+function conferir(id: string | null) {
+  // A conta aberta ao lado tem o passo dela: sai antes.
+  if (window.history.state?.painel) {
+    window.addEventListener("popstate", () => conferir(id), { once: true });
+    return voltar();
+  }
+  const aberto = new URLSearchParams(window.location.search).has("comprovante");
+  const revisao = !!window.history.state?.revisao;
+  const url = id ? `?comprovante=${id}` : window.location.pathname;
+  if (id && !aberto) window.history.pushState({ revisao: true }, "", url);
+  else if (!id && aberto && revisao) voltar();
+  else window.history.replaceState({ revisao }, "", url);
+}
+
+function Comprovantes() {
   const { user } = useAuth();
   const { selectedCompany } = useCompany();
   const { isAdmin, isFinancialManager } = usePermissions();
@@ -693,13 +727,25 @@ export default function ComprovantesPage() {
   };
 
   // ── Review panel ──────────────────────────────────────────────────────────────
-  const [reviewId, setReviewId] = useState<string | null>(null);
+  const reviewId = useSearchParams().get("comprovante");
   const reviewIndex = reviewId ? items.findIndex((i) => i.id === reviewId) : -1;
-  const reviewing = reviewIndex >= 0 ? items[reviewIndex] : null;
+  // Aberto por um link, pode não estar entre os carregados.
+  const { data: linked } = useQuery({
+    queryKey: ["comprovante", companyId, reviewId],
+    queryFn: () => comprovanteService.getById(companyId!, reviewId!),
+    enabled: !!companyId && !!reviewId && !isLoading && reviewIndex < 0,
+  });
+  const reviewing =
+    reviewIndex >= 0 ? items[reviewIndex] : (reviewId && linked) || null;
+  useEffect(() => {
+    if (linked !== null || !reviewId || reviewIndex >= 0) return;
+    conferir(null);
+    toast.error("Esse comprovante não está nesta empresa.");
+  }, [linked, reviewId, reviewIndex]);
   // Ao acabar a página carregada, avança assim que a próxima chegar.
   const advanceFrom = useRef<number | null>(null);
 
-  const openReview = useCallback((c: Comprovante) => setReviewId(c.id), []);
+  const openReview = useCallback((c: Comprovante) => conferir(c.id), []);
 
   // Vindo do resultado do envio: abre o painel assim que o envio carregar.
   const reviewAfterLoad = useRef<string | null>(null);
@@ -714,7 +760,7 @@ export default function ComprovantesPage() {
         : items.find((i) => i.id === target);
     if (found) {
       reviewAfterLoad.current = null;
-      setReviewId(found.id);
+      conferir(found.id);
     } else if (hasMore) {
       loadMore();
     } else {
@@ -726,7 +772,7 @@ export default function ComprovantesPage() {
     (dir: 1 | -1) => {
       const next = reviewIndex + dir;
       if (dir > 0 && next >= items.length - 3 && hasMore) loadMore();
-      if (next >= 0 && next < items.length) setReviewId(items[next].id);
+      if (next >= 0 && next < items.length) conferir(items[next].id);
       else if (dir > 0 && !hasMore) toast.info("Fim da lista.");
     },
     [reviewIndex, items, hasMore, loadMore],
@@ -738,13 +784,13 @@ export default function ComprovantesPage() {
         .slice(index + 1)
         .find((i) => i.id !== doneId && ACTIONABLE.has(i.matchStatus));
       if (next) {
-        setReviewId(next.id);
+        conferir(next.id);
         if (items.indexOf(next) >= items.length - 3 && hasMore) loadMore();
       } else if (hasMore) {
         advanceFrom.current = items.length - 1;
         loadMore();
       } else {
-        setReviewId(null);
+        conferir(null);
         toast.success("Lista revisada até o fim.");
       }
     },
@@ -759,7 +805,7 @@ export default function ComprovantesPage() {
     const next = items
       .slice(from + 1)
       .find((i) => ACTIONABLE.has(i.matchStatus));
-    setReviewId(next?.id ?? null);
+    conferir(next?.id ?? null);
   }, [items, isFetchingNextPage]);
 
   const handleReviewDone = useCallback(
@@ -877,7 +923,7 @@ export default function ComprovantesPage() {
           : undefined,
       );
       toast.success("Comprovante excluído.");
-      if (reviewId === c.id) setReviewId(null);
+      if (reviewId === c.id) conferir(null);
       refresh();
       invalidateCounts();
     } catch {
@@ -1077,9 +1123,16 @@ export default function ComprovantesPage() {
   );
 
   return (
-    <div className={TELA} data-larga>
+    <div
+      // Conferindo, a lista espera embaixo, como estava.
+      className={cn(
+        TELA,
+        "[&:has(>[data-revisao])>:not([data-revisao])]:hidden",
+      )}
+      data-larga
+    >
       {/* ── Header ──────────────────────────────────────────────────────── */}
-      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 md:flex-nowrap">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 xl:flex-nowrap">
         <div className="flex min-w-0 flex-wrap items-baseline gap-x-4 gap-y-1">
           <Titulo>Comprovantes</Titulo>
           <div className="text-sm text-muted-foreground tabular-nums">
@@ -1452,7 +1505,7 @@ export default function ComprovantesPage() {
                           Valor
                         </TableHead>
                         <TableHead className="w-28">Pago em</TableHead>
-                        <TableHead className="w-72 2xl:w-96">
+                        <TableHead className="w-72 max-lg:hidden 2xl:w-96">
                           {tab === "all" ? "Situação" : "Motivo"}
                         </TableHead>
                         <TableHead className="w-14" />
@@ -1506,8 +1559,8 @@ export default function ComprovantesPage() {
                             <TableCell
                               className={cn("max-w-0", !selectable && "pl-4")}
                             >
-                              <div className="flex min-w-0 items-baseline gap-2">
-                                <div className="max-w-[65%] shrink-0 truncate text-sm font-medium">
+                              <div className="flex min-w-0 items-baseline gap-2 max-lg:flex-col max-lg:items-stretch max-lg:gap-0.5">
+                                <div className="max-w-[65%] shrink-0 truncate text-sm font-medium max-lg:max-w-none">
                                   {first?.description ??
                                     (linkedTransactionIds(c).length ? (
                                       <Skeleton className="h-4 w-48" />
@@ -1540,6 +1593,16 @@ export default function ComprovantesPage() {
                                     </span>
                                   )}
                                 </p>
+                                <div className="flex min-w-0 items-center gap-2 lg:hidden">
+                                  {tab === "all" && (
+                                    <ComprovanteStatusBadge
+                                      status={c.matchStatus}
+                                    />
+                                  )}
+                                  <InsightLine
+                                    insight={receiptInsight(c, txs)}
+                                  />
+                                </div>
                               </div>
                             </TableCell>
 
@@ -1564,7 +1627,7 @@ export default function ComprovantesPage() {
                               {date ? format(date, "dd/MM/yyyy") : "sem data"}
                             </TableCell>
 
-                            <TableCell className="max-w-0">
+                            <TableCell className="max-w-0 max-lg:hidden">
                               <div className="flex min-w-0 items-center gap-2">
                                 {tab === "all" && (
                                   <ComprovanteStatusBadge
@@ -1629,12 +1692,12 @@ export default function ComprovantesPage() {
       <MatchReviewPanel
         comprovante={reviewing}
         position={
-          reviewing
+          reviewIndex >= 0
             ? { index: reviewIndex, total: filteredCount ?? items.length }
             : null
         }
         canEdit={canUpload}
-        onClose={() => setReviewId(null)}
+        onClose={() => conferir(null)}
         onNavigate={navigate}
         onDone={handleReviewDone}
         onPatch={(id, patch) => {

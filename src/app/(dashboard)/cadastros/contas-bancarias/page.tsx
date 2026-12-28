@@ -277,12 +277,13 @@ export default function BankAccountsPage() {
         </div>
       )}
 
-      <Sheet open={!!editing} onOpenChange={(open) => !open && requestClose()}>
-        <SheetContent
-          onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-hidden p-0 sm:max-w-xl"
-        >
-          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
+      <Sheet
+        formato="criar"
+        open={!!editing}
+        onOpenChange={(open) => !open && requestClose()}
+      >
+        <SheetContent className="sm:max-w-xl">
+          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4 pr-12">
             <SheetTitle className="text-lg">
               {editing === "new"
                 ? "Nova conta ou aplicação"

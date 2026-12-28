@@ -144,7 +144,7 @@ import { CurrencyInput } from "@/components/ui/currency-input";
 import { Label } from "@/components/ui/label";
 import { Titulo } from "@/components/ui/tela";
 import { useCostCenters } from "@/hooks/useCostCenters";
-import { useRascunho } from "@/components/ui/descarte";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 
 const ACCOUNT_KEY = reconciliationAccountKey;
 
@@ -591,6 +591,19 @@ export function ReconciliationDashboard() {
   const [settlingTx, setSettlingTx] = useState<BankTransaction | null>(null);
   const [launchingTx, setLaunchingTx] = useState<BankTransaction | null>(null);
   const [rulesOpen, setRulesOpen] = useState(false);
+  // Um painel só ao lado do extrato: outra linha, ou outra ação, troca o conteúdo.
+  const abrirPainel = (abrir: () => void) =>
+    sairDaTela(() => {
+      setCreateModalOpen(false);
+      setSettlingTx(null);
+      setLaunchingTx(null);
+      setRulesOpen(false);
+      abrir();
+    });
+  const noPainel =
+    launchingTx?.id ??
+    settlingTx?.id ??
+    (createModalOpen ? selectedBankTx?.id : undefined);
   const [accuracyOpen, setAccuracyOpen] = useState(false);
   const accuracyRows = useMemo(
     () =>
@@ -1472,9 +1485,9 @@ export function ReconciliationDashboard() {
         }
       });
     } else if (action === "create") {
-      setLaunchingTx(tx);
+      abrirPainel(() => setLaunchingTx(tx));
     } else if (action === "settle") {
-      setSettlingTx(tx);
+      abrirPainel(() => setSettlingTx(tx));
     } else if (action === "unreconcile") {
       // Excluir lançamento ou estornar baixa pede confirmação; o resto é barato.
       if (
@@ -2259,7 +2272,9 @@ export function ReconciliationDashboard() {
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-60">
-              <DropdownMenuItem onSelect={() => setRulesOpen(true)}>
+              <DropdownMenuItem
+                onSelect={() => abrirPainel(() => setRulesOpen(true))}
+              >
                 <ListChecks className="h-4 w-4" />
                 Regras de conciliação
                 {rules.length > 0 && ` (${rules.length})`}
@@ -2699,7 +2714,7 @@ export function ReconciliationDashboard() {
                 onSelectedChange={
                   canManageReconciliation ? setSelected : undefined
                 }
-                activeId={activeId}
+                activeId={noPainel ?? activeId}
                 onActiveChange={setActiveId}
                 menuOpenId={menuOpenId}
                 onMenuOpenChange={setMenuOpenId}
@@ -2917,18 +2932,15 @@ export function ReconciliationDashboard() {
         }}
       />
 
-      {/* Painel lateral, como o formulário de lançamento nas listas. */}
       <Sheet
+        formato="painel"
         open={createModalOpen}
         onOpenChange={(open) =>
           !open && sairDoLancamento(() => setCreateModalOpen(false))
         }
       >
-        <SheetContent
-          onInteractOutside={(e) => e.preventDefault()}
-          className="w-full gap-0 overflow-visible p-0 sm:max-w-4xl"
-        >
-          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4">
+        <SheetContent onInteractOutside={(e) => e.preventDefault()}>
+          <SheetHeader className="shrink-0 gap-0.5 border-b px-6 py-4 pr-12">
             <SheetTitle className="text-lg">Lançar e conciliar</SheetTitle>
             {selectedBankTx && (
               <SheetDescription>
@@ -2944,6 +2956,7 @@ export function ReconciliationDashboard() {
           >
             {selectedBankTx && (
               <TransactionForm
+                key={selectedBankTx.id}
                 variant="reconcile"
                 type={
                   selectedBankTx.type === "debit" ? "payable" : "receivable"

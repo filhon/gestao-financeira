@@ -81,6 +81,9 @@ import {
   ResponsiveModalTitle,
 } from "@/components/ui/responsive-modal";
 import { TransactionDetailsDialog } from "@/components/features/finance/TransactionDetailsDialog";
+import { useTransactionDetailStore } from "@/lib/store/useTransactionDetailStore";
+import { sairDaTela } from "@/components/ui/descarte";
+import { fecharNaUrl, usePainelNaUrl } from "@/hooks/usePainelNaUrl";
 import {
   PaymentDialog,
   type PaymentConfirmation,
@@ -310,7 +313,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
     params.delete("tab");
     const rest = params.toString();
     window.history.replaceState(
-      null,
+      { painel: !!window.history.state?.painel },
       "",
       window.location.pathname + (rest ? `?${rest}` : ""),
     );
@@ -736,11 +739,39 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
     t: Transaction,
     action: "hold" | "promise" | null = null,
   ) => {
-    setActiveId(t.id);
-    setPanelTx(t);
-    setPanelAction(action);
-    setPanelOpen(true);
+    if (panelOpen && panelTx?.id === t.id && !action) return;
+    // Com a lista viva, clicar em outra linha também troca o que está escrito no painel.
+    sairDaTela(() => {
+      useTransactionDetailStore.getState().close();
+      setActiveId(t.id);
+      setPanelTx(t);
+      setPanelAction(action);
+      setPanelOpen(true);
+    });
   };
+  usePainelNaUrl(
+    "aberta",
+    panelOpen && panelTx ? panelTx.id : null,
+    async (id) => {
+      if (!id) return setPanelOpen(false);
+      const t =
+        flat.find((x) => x.id === id) ??
+        (await transactionService.getByIds([id]).catch(() => []))[0];
+      if (t?.companyId === companyId && t.type === type) openPanel(t);
+      else {
+        fecharNaUrl("aberta");
+        toast.error("Essa conta não está nesta empresa.");
+      }
+    },
+    !!companyId,
+  );
+  // A conta aberta por outro caminho (busca, recém-criada) toma o lugar desta: um painel por vez.
+  const outraAberta = useTransactionDetailStore((s) => s.isOpen);
+  const outra = useTransactionDetailStore((s) => s.transaction);
+  useEffect(() => {
+    if (outraAberta) setPanelOpen(false);
+  }, [outraAberta]);
+  const abertaId = outraAberta ? outra?.id : panelOpen ? panelTx?.id : null;
 
   const refresh = useCallback(
     () => refreshTransactionList(qc, type),
@@ -1032,13 +1063,13 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
   }, []);
 
   useEffect(() => {
-    if (!activeId || panelOpen) return;
+    if (!activeId) return;
     const el = document.querySelector<HTMLElement>(
       `[data-row-id="${activeId}"]`,
     );
     el?.scrollIntoView({ block: "nearest" });
     // Não tira o foco de um checkbox ou botão da própria linha.
-    if (el && !el.contains(document.activeElement)) {
+    if (el && !panelOpen && !el.contains(document.activeElement)) {
       el.focus({ preventScroll: true });
     }
   }, [activeId, panelOpen]);
@@ -1197,7 +1228,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
   const weekTotals = totals?.[tabs.findIndex((t) => t.id === "week")];
 
   const gridCols =
-    "md:grid-cols-[1.5rem_9rem_minmax(0,2fr)_minmax(0,1.2fr)_7.5rem_8.5rem_6rem] 2xl:grid-cols-[1.5rem_9rem_minmax(0,2fr)_minmax(0,1.2fr)_16rem_12rem_6rem]";
+    "md:grid-cols-[1.5rem_9rem_minmax(0,2fr)_minmax(0,1.2fr)_7.5rem_8.5rem_6rem] 2xl:grid-cols-[1.5rem_9rem_minmax(0,2fr)_minmax(0,1.2fr)_16rem_12rem_6rem] ao-lado:grid-cols-[1.5rem_9rem_minmax(0,1fr)_7.5rem_6rem]";
 
   // Função, não componente: declarado aqui, remontaria o cabeçalho a cada render.
   const sortHead = (field: string, label: string, className?: string) => (
@@ -1413,6 +1444,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
           "group relative scroll-mt-9 cursor-pointer border-b outline-none transition-colors hover:bg-muted/50 active:bg-muted active:duration-0",
           selected && "bg-primary/5",
           active && "bg-muted/60 ring-1 ring-inset ring-primary/40",
+          t.id === abertaId && "bg-sidebar-accent hover:bg-sidebar-accent",
         )}
       >
         {/* Desktop */}
@@ -1449,7 +1481,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             </p>
             {flags}
           </div>
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 text-muted-foreground">
+          <div className="flex min-w-0 flex-wrap items-baseline gap-x-2.5 text-muted-foreground ao-lado:hidden">
             <p className="max-w-full truncate" title={t.supplierOrClient}>
               {t.supplierOrClient || "—"}
             </p>
@@ -1483,7 +1515,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
               )}
           </div>
           {/* Recuo separa o status do valor: sem ele, "R$ 2.500,00 Rascunho" lia como uma coisa só. */}
-          <div className="flex flex-wrap items-center gap-x-2 pl-3">
+          <div className="flex flex-wrap items-center gap-x-2 pl-3 ao-lado:hidden">
             {statusCell}
             {tab === "queue" && t.updatedAt && (
               <span className="text-xs text-muted-foreground">
@@ -1597,7 +1629,7 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
 
       {/* ── Busca e filtros secundários ───────────────────────────────── */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="relative min-w-0 flex-1 md:max-w-[300px]">
+        <div className="relative min-w-0 flex-1 md:max-w-[300px] ao-lado:max-w-none ao-lado:basis-full">
           <Search className="pointer-events-none absolute left-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             ref={searchRef}
@@ -1730,9 +1762,9 @@ export function TransactionList({ type, onCreate }: TransactionListProps) {
             />
             {sortHead("dueDate", "Vencimento")}
             {sortHead("description", "Descrição")}
-            {sortHead("supplierOrClient", copy.counterpart)}
+            {sortHead("supplierOrClient", copy.counterpart, "ao-lado:hidden")}
             {sortHead("amount", "Valor", "justify-end")}
-            {sortHead("status", "Status", "pl-3")}
+            {sortHead("status", "Status", "pl-3 ao-lado:hidden")}
             <span className="sr-only">Ações</span>
           </div>
 

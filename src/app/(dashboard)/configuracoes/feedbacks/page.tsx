@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { TELA, Titulo } from "@/components/ui/tela";
 import { AdminFeedbackTable } from "@/components/features/feedback/AdminFeedbackTable";
+import { abrirNaUrl, fecharNaUrl } from "@/hooks/usePainelNaUrl";
 import { usePermissions } from "@/hooks/usePermissions";
 import { feedbackService } from "@/lib/services/feedbackService";
 
@@ -71,12 +72,7 @@ function AdminFeedbacks() {
           feedbacks={feedbacks}
           selectedId={searchParams.get("chamado")}
           onSelect={(id) =>
-            router.replace(
-              id
-                ? `/configuracoes/feedbacks?chamado=${id}`
-                : "/configuracoes/feedbacks",
-              { scroll: false },
-            )
+            id ? abrirNaUrl("chamado", id) : fecharNaUrl("chamado")
           }
           onUpdate={() => {
             queryClient.invalidateQueries({ queryKey: QUERY_KEY });

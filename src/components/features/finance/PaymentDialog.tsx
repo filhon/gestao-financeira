@@ -270,7 +270,11 @@ export function PaymentDialog({
           )}
         </div>
         <ResponsiveModalFooter>
-          <Button variant="outline" onClick={onClose} disabled={isSubmitting}>
+          <Button
+            variant="outline"
+            onClick={() => sair(onClose)}
+            disabled={isSubmitting}
+          >
             Cancelar
           </Button>
           <Button onClick={handleConfirm} disabled={isSubmitting}>

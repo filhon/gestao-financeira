@@ -156,9 +156,13 @@ export function SuggestionPanel({
   };
 
   return (
-    <Sheet open={open} onOpenChange={(o) => !o && sair(() => close(false))}>
-      <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
-        <SheetHeader className="border-b px-6 py-5 pr-12">
+    <Sheet
+      formato="criar"
+      open={open}
+      onOpenChange={(o) => !o && sair(() => close(false))}
+    >
+      <SheetContent className="sm:max-w-xl">
+        <SheetHeader className="shrink-0 border-b px-6 py-5 pr-12">
           <SheetTitle className="text-lg tracking-tight">
             Nova sugestão
           </SheetTitle>
@@ -171,7 +175,7 @@ export function SuggestionPanel({
         <Form {...form}>
           <form
             onSubmit={form.handleSubmit(onSubmit)}
-            className="space-y-5 px-6 py-5"
+            className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5"
           >
             <FormField
               control={form.control}

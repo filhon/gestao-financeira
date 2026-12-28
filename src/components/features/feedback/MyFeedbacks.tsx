@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
+import { abrirNaUrl, fecharNaUrl } from "@/hooks/usePainelNaUrl";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { format } from "date-fns";
 import { Loader2, MessageSquare, Plus } from "lucide-react";
@@ -30,7 +31,7 @@ import { useFeedbackPanelStore } from "@/lib/store/useFeedbackPanelStore";
 import { useGlobalStore } from "@/lib/store/useGlobalStore";
 import type { Feedback } from "@/lib/types";
 import { cn } from "@/lib/utils";
-import { useRascunho } from "@/components/ui/descarte";
+import { sairDaTela, useRascunho } from "@/components/ui/descarte";
 import { FeedbackStatusBadge, FeedbackTimeline } from "./FeedbackTimeline";
 
 const ticketName = (f: Feedback) => f.protocol ?? "Sem protocolo";
@@ -92,13 +93,14 @@ function FeedbackDetail({
 
   return (
     <Sheet
+      formato="painel"
       open={!!feedback}
       onOpenChange={(open) => !open && sair(onClose)}
     >
-      <SheetContent className="w-full gap-0 overflow-y-auto p-0 sm:max-w-lg">
+      <SheetContent data-na-url>
         {feedback && (
           <>
-            <SheetHeader className="border-b px-5 py-4 pr-12">
+            <SheetHeader className="shrink-0 border-b px-5 py-4 pr-12">
               <SheetTitle className="break-words text-lg tracking-tight">
                 {feedback.title}
               </SheetTitle>
@@ -113,7 +115,10 @@ function FeedbackDetail({
               </SheetDescription>
             </SheetHeader>
 
-            <div className="space-y-5 px-5 py-5">
+            <div
+              key={feedback.id}
+              className="min-h-0 flex-1 space-y-5 overflow-y-auto px-5 py-5"
+            >
               {feedback.dueAt &&
                 !closed &&
                 feedback.status !== "waiting_user" && (
@@ -233,7 +238,6 @@ function FeedbackDetail({
 
 export function MyFeedbacks() {
   const { user } = useAuth();
-  const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
   const openPanel = useFeedbackPanelStore((s) => s.openPanel);
@@ -252,9 +256,7 @@ export function MyFeedbacks() {
   const openId = searchParams.get("chamado");
   const selected = feedbacks?.find((f) => f.id === openId) ?? null;
   const select = (id: string | null) =>
-    router.replace(id ? `/feedback?chamado=${id}` : "/feedback", {
-      scroll: false,
-    });
+    id ? abrirNaUrl("chamado", id) : fecharNaUrl("chamado");
 
   const rows = [...(feedbacks ?? [])].sort(
     (a, b) =>
@@ -312,8 +314,12 @@ export function MyFeedbacks() {
             <li key={f.id}>
               <button
                 type="button"
-                onClick={() => select(f.id)}
-                className="grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-[9rem_1fr_auto_7rem]"
+                onClick={() => sairDaTela(() => select(f.id))}
+                className={cn(
+                  "grid w-full grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 px-4 py-3 text-left hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:grid-cols-[9rem_1fr_auto_7rem]",
+                  f.id === openId &&
+                    "bg-sidebar-accent hover:bg-sidebar-accent",
+                )}
               >
                 <span className="hidden font-mono text-sm tabular-nums text-muted-foreground md:block">
                   {ticketName(f)}

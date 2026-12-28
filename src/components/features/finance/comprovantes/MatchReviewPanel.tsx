@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
 import {
   Command,
@@ -14,6 +13,7 @@ import {
 import {
   AlertTriangle,
   CheckCircle2,
+  ArrowLeft,
   ChevronDown,
   ChevronUp,
   Download,
@@ -85,31 +85,30 @@ export function MatchReviewPanel(props: Props) {
   const { comprovante, onClose } = props;
   const focusRef = useRef<HTMLDivElement>(null);
 
+  // O foco vai para a página, não para o primeiro botão: senão Enter
+  // acionaria "voltar" em vez de confirmar.
+  const id = comprovante?.id;
+  useEffect(() => focusRef.current?.focus(), [id]);
+  if (!comprovante) return null;
   return (
-    <Sheet open={!!comprovante} onOpenChange={(o) => !o && sairDaTela(onClose)}>
-      <SheetContent
-        side="right"
-        className="w-full gap-0 p-0 sm:max-w-[min(1120px,96vw)]"
-        // O título já descreve o painel; sem isto o Radix avisa no console.
-        aria-describedby={undefined}
-        // O foco vai para o painel, não para o primeiro botão: senão Enter
-        // acionaria "fechar" em vez de confirmar.
-        onOpenAutoFocus={(e) => {
-          e.preventDefault();
-          focusRef.current?.focus();
-        }}
+    <div
+      ref={focusRef}
+      data-revisao
+      tabIndex={-1}
+      className="flex min-h-0 flex-col outline-none painel:flex-1"
+    >
+      <button
+        type="button"
+        onClick={() => sairDaTela(onClose)}
+        className="mb-3 -ml-1 flex min-h-8 items-center gap-1 self-start rounded-control px-1 text-sm font-medium text-link hover:underline active:opacity-60 active:duration-0"
       >
-        <div
-          ref={focusRef}
-          tabIndex={-1}
-          className="flex h-full min-h-0 flex-col outline-none"
-        >
-          {comprovante && (
-            <ReviewBody key={comprovante.id} {...props} c={comprovante} />
-          )}
-        </div>
-      </SheetContent>
-    </Sheet>
+        <ArrowLeft className="h-4 w-4" />
+        Comprovantes
+      </button>
+      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-card border bg-card">
+        <ReviewBody key={comprovante.id} {...props} c={comprovante} />
+      </section>
+    </div>
   );
 }
 
@@ -416,13 +415,13 @@ function ReviewBody({
   return (
     <>
       {/* ── Cabeçalho ─────────────────────────────────────────────────── */}
-      <div className="flex items-center gap-3 border-b px-4 py-3 pr-12">
+      <div className="flex items-center gap-3 border-b px-4 py-3">
         <div className="min-w-0 flex-1">
-          <SheetTitle className="text-base">
+          <h1 className="font-heading text-lg font-semibold">
             {position
               ? `Comprovante ${position.index + 1} de ${position.total}`
               : "Comprovante"}
-          </SheetTitle>
+          </h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <ComprovanteStatusBadge status={c.matchStatus} />
             <span>
@@ -454,9 +453,9 @@ function ReviewBody({
       </div>
 
       {/* ── Corpo ─────────────────────────────────────────────────────── */}
-      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto md:grid-cols-[minmax(0,1fr)_400px] md:overflow-hidden">
+      <div className="grid min-h-0 flex-1 grid-cols-1 overflow-y-auto lg:grid-cols-[minmax(0,1fr)_340px] lg:overflow-hidden xl:grid-cols-[minmax(0,1fr)_400px] ao-lado:grid-cols-[minmax(0,1fr)_340px]">
         {/* Prévia */}
-        <div className="flex min-h-[60vh] flex-col gap-2 bg-muted/30 p-3 md:min-h-0">
+        <div className="flex min-h-[60vh] flex-col gap-2 bg-muted/30 p-3 lg:min-h-0">
           <DocumentPreview
             key={previewUrl}
             url={previewUrl}
@@ -480,7 +479,7 @@ function ReviewBody({
         </div>
 
         {/* Decisão */}
-        <div className="space-y-5 border-l p-4 md:overflow-y-auto">
+        <div className="space-y-5 p-4 lg:overflow-y-auto lg:border-l">
           <ReadFieldsEditor
             c={c}
             insight={insight}
@@ -826,7 +825,7 @@ function DetailsLink({
   return (
     <button
       type="button"
-      onClick={() => openTransaction(tx, { beside: true })}
+      onClick={() => openTransaction(tx)}
       aria-label={`Ver detalhes de ${tx.description}`}
       className={cn(
         "shrink-0 rounded-sm text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",

@@ -172,7 +172,7 @@ export function DrillSheet({
   drill: Drill | null;
   onClose: () => void;
 }) {
-  const { openTransaction } = useTransactionDetailStore();
+  const { openTransaction, isOpen: contaAberta } = useTransactionDetailStore();
   const lines = [...(drill?.lines ?? [])].sort(
     (a, b) => a.date.getTime() - b.date.getTime(),
   );
@@ -182,9 +182,19 @@ export function DrillSheet({
   ).value;
 
   return (
-    <Sheet open={!!drill} onOpenChange={(o) => !o && onClose()}>
-      <SheetContent side="right" className="w-full gap-0 p-0 sm:max-w-2xl">
-        <div className="border-b px-5 py-4">
+    <Sheet
+      formato="painel"
+      open={!!drill}
+      onOpenChange={(o) => !o && onClose()}
+    >
+      {/* A conta aberta toma o lugar da lista, no mesmo painel. */}
+      <SheetContent
+        aria-describedby={undefined}
+        className={cn(contaAberta && "invisible")}
+        // Com a conta no lugar dela, o Voltar é da conta.
+        data-na-url={contaAberta || undefined}
+      >
+        <div className="shrink-0 border-b px-5 py-4 pr-12">
           <SheetTitle className="text-base">{drill?.title}</SheetTitle>
           <p className="mt-0.5 text-xs text-muted-foreground">
             {drill?.subtitle}
@@ -203,7 +213,7 @@ export function DrillSheet({
             </span>
           </p>
         </div>
-        <div className="flex-1 overflow-y-auto">
+        <div className="min-h-0 flex-1 overflow-y-auto">
           <table className="w-full text-sm">
             <thead className="sticky top-0 bg-background">
               <tr className="border-b text-left">
@@ -236,7 +246,14 @@ export function DrillSheet({
                       ) : (
                         <button
                           type="button"
-                          onClick={() => openTransaction(l.tx)}
+                          onClick={() =>
+                            openTransaction(l.tx, {
+                              volta: {
+                                titulo: drill?.title ?? "",
+                                fechar: onClose,
+                              },
+                            })
+                          }
                           className="group flex max-w-full items-center gap-1 text-left hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                         >
                           <span className="truncate">{l.tx.description}</span>
@@ -530,7 +547,7 @@ export function CashFlowView({
                       {b.label}
                     </span>
                     {b === standout && (
-                      <span className="ml-2 font-sans text-[11px] text-muted-foreground">
+                      <span className="ml-2 font-sans text-[11px] text-muted-foreground ao-lado:hidden">
                         maior saída · {formatPercent(biggestShare)} das saídas
                       </span>
                     )}
