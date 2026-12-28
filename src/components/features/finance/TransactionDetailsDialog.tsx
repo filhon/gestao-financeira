@@ -229,7 +229,19 @@ export function TransactionDetailsDialog({
   if (isOpen && propTransaction) {
     cachedTransactionRef.current = propTransaction;
   }
-  const transaction = isOpen ? propTransaction : cachedTransactionRef.current;
+  // A edição segura a conta em que começou. O formulário só lê os dados ao
+  // montar: se a conta mudasse por baixo (j/k, Ctrl+K), salvar gravaria os
+  // dados de uma conta na outra.
+  const [editing, setEditing] = useState<Transaction | null>(null);
+  const isEditing = editing !== null;
+  // Reabrir antes de a limpeza do fechamento rodar não herda a edição anterior.
+  const [wasOpen, setWasOpen] = useState(isOpen);
+  if (isOpen !== wasOpen) {
+    setWasOpen(isOpen);
+    if (isOpen) setEditing(null);
+  }
+  const transaction =
+    editing ?? (isOpen ? propTransaction : cachedTransactionRef.current);
 
   const { accounts } = useChartOfAccounts(
     isOpen ? transaction?.companyId : undefined,
@@ -249,7 +261,6 @@ export function TransactionDetailsDialog({
   const pendingActions = usePendingTransactions();
   const isProcessing =
     isSaving || (!!transaction && pendingActions.has(transaction.id));
-  const [isEditing, setIsEditing] = useState(false);
   const [isPaymentDialogOpen, setIsPaymentDialogOpen] = useState(false);
   const [isRecurrenceUpdateDialogOpen, setIsRecurrenceUpdateDialogOpen] =
     useState(false);
@@ -303,7 +314,7 @@ export function TransactionDetailsDialog({
   useEffect(() => {
     if (!isOpen) {
       const timer = setTimeout(() => {
-        setIsEditing(false);
+        setEditing(null);
         setPendingUpdateData(null);
         setIsRecurrenceUpdateDialogOpen(false);
         setComprovante(null);
@@ -460,7 +471,7 @@ export function TransactionDetailsDialog({
           updatedAt: new Date(),
         };
         onUpdate(mergedTransaction);
-        setIsEditing(false);
+        setEditing(null);
       } catch (error) {
         console.error("Error updating transaction:", error);
         // A recusa por saldo vem do servidor já com os valores em jogo.
@@ -487,7 +498,7 @@ export function TransactionDetailsDialog({
         );
         toast.success("Transações atualizadas com sucesso!");
         onUpdate();
-        setIsEditing(false);
+        setEditing(null);
         setIsRecurrenceUpdateDialogOpen(false);
       } catch (error) {
         console.error("Error updating recurrence:", error);
@@ -1132,7 +1143,7 @@ export function TransactionDetailsDialog({
             beside &&
               "md:right-[max(400px,min(1120px,96vw,calc(100vw-42rem)))] md:max-w-[min(42rem,calc(100vw-400px))] lg:max-w-[min(42rem,calc(100vw-400px))]",
           )}
-          data-panel
+          data-panel={isEditing ? "edicao" : ""}
           onEscapeKeyDown={(e) => {
             if (previewDoc) {
               e.preventDefault();
@@ -1251,7 +1262,7 @@ export function TransactionDetailsDialog({
                           : undefined,
                       }}
                       onSubmit={handleEditSubmit}
-                      onCancel={() => setIsEditing(false)}
+                      onCancel={() => setEditing(null)}
                       isLoading={isProcessing}
                     />
                   ) : (
@@ -1325,7 +1336,7 @@ export function TransactionDetailsDialog({
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => setIsEditing(true)}
+                            onClick={() => setEditing(transaction)}
                             disabled={isProcessing}
                           >
                             <Edit2 className="h-3.5 w-3.5" />
