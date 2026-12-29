@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import {
   applyRules,
   clearRelease,
+  closingRevision,
   dailyBalances,
   findRule,
   groupByDay,
@@ -293,6 +294,82 @@ assert.deepEqual(
   renamed.map((t) => t.description),
   ["PIX RECEBIDO"],
 );
+// Caso real de 18/12/2026: a prévia trouxe resgate de 32.276,06 e a versão
+// definitiva, no recorte seguinte, 32.276,07. Entra só o centavo, uma vez.
+const preview18 = [
+  fit("1", "PAGAMENTOS A FORNECEDORES", -32276.07),
+  fit("2", "RES APLIC AUT MAIS AP", 32276.06),
+  fit("3", "SALDO MOVIMENTAÇÃO CONTA", 1),
+  fit("4", "SDO APLIC AUT MAIS AP", 23936.87),
+];
+const final18 = [
+  fit("1", "PAGAMENTOS A FORNECEDORES", -32276.07),
+  fit("2", "RES APLIC AUT MAIS", 32276.07),
+  fit("3", "SALDO MOVIMENTAÇÃO CONTA", 1.01),
+  fit("4", "SALDO APLIC. AUT.", 23936.86),
+];
+const rev18 = newStatementLines(preview18, final18);
+assert.deepEqual(
+  rev18.map((t) => [t.id, t.amount]),
+  [
+    ["a1_20261029002~rev", 0.01],
+    ["a1_20261029003~2", 1.01],
+    ["a1_20261029004~2", 23936.86],
+  ],
+);
+const both18 = [...preview18, ...rev18];
+assert.equal(newStatementLines(both18, final18).length, 0);
+assert.equal(newStatementLines(both18, preview18).length, 0);
+// Prévia depois da definitiva: o resgate não entra de novo.
+assert.ok(
+  !newStatementLines(final18, preview18).some((t) =>
+    /^RES/.test(t.description),
+  ),
+);
+// A correção não encobre um movimento real do mesmo valor.
+assert.equal(
+  newStatementLines(both18, [...final18, fit("9", "PIX RECEBIDO", 0.01)])
+    .length,
+  1,
+);
+// Outro resgate no dia (acima do limite) é linha nova, inteira.
+assert.equal(
+  newStatementLines(preview18, [fit("2", "RES APLIC AUT MAIS", 32500)])[0]
+    .amount,
+  32500,
+);
+// Dia já fechado pela prévia: a correção sai no primeiro dia aberto e zera a
+// diferença; fechado pela definitiva, não há o que corrigir.
+const closedAt = (balance: number): BankAccount => ({
+  ...checking,
+  statementBalance: 1,
+  statementBalanceDate: new Date(2026, 9, 31),
+  closings: [
+    {
+      through: new Date(2026, 9, 29),
+      balance,
+      closedBy: "u1",
+      closedAt: new Date(),
+    },
+  ],
+});
+const next = { ...at(31, "TARIFA", -0.01, "matched") };
+const revision = closingRevision(closedAt(1), [...both18, next]);
+assert.deepEqual(
+  [revision?.line.amount, revision?.from, revision?.to],
+  [0.01, 1, 1.01],
+);
+assert.equal(summarizeAccount(closedAt(1), [...both18, next]).difference, 0.01);
+const fixed = [
+  ...both18,
+  next,
+  { ...revision!.line, status: "matched" as const },
+];
+assert.ok(summarizeAccount(closedAt(1), fixed).canClose);
+assert.equal(closingRevision(closedAt(1), fixed), null);
+assert.equal(closingRevision(closedAt(1.01), [...both18, next]), null);
+assert.equal(closingRevision(closedAt(1), preview18), null);
+
 // Saldo da aplicação automática: o último "SDO/SALDO APLIC" da conta corrente.
 assert.deepEqual(
   sweepStatementBalance("a1", [

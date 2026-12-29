@@ -17,6 +17,7 @@ import {
 import { toast } from "sonner";
 import { BankAccount } from "@/lib/types";
 import {
+  closingRevision,
   isInvestment,
   isSweep,
   lastClosing,
@@ -46,6 +47,9 @@ interface BalanceStripProps {
   canRecognizeYield: boolean;
   /** Aplicação com resgate no período: o IR real vem da nota e se digita ao fechar. */
   taxEditable: boolean;
+  /** O banco mudou o saldo do dia já fechado: a transferência que falta. */
+  revision: ReturnType<typeof closingRevision>;
+  onApplyRevision: () => Promise<void>;
   onSetStatementBalance: (balance: number, date: Date) => Promise<void>;
   onClose: () => void;
   onShowPending: () => void;
@@ -66,10 +70,13 @@ export function BalanceStrip({
   position,
   canRecognizeYield,
   taxEditable,
+  revision,
+  onApplyRevision,
   onSetStatementBalance,
   onClose,
   onShowPending,
 }: BalanceStripProps) {
+  const [applying, setApplying] = useState(false);
   const closing = lastClosing(account);
   const investment = isInvestment(account);
   const gap = position ? curveGap(position, summary.statementBalance) : null;
@@ -257,13 +264,17 @@ export function BalanceStrip({
                   : "entra como receita ao fechar"
                 : investment && projected < 0
                   ? "o banco tem menos que o sistema: confira resgates e IR retido"
-                  : projected !== 0
-                    ? summary.pending > 0
-                      ? "não zera tratando tudo: confira o saldo inicial e se faltam linhas"
-                      : "confira o saldo inicial e se faltam linhas no arquivo"
-                    : summary.pending > 0
-                      ? "zera quando as pendentes forem tratadas"
-                      : "extrato e sistema batem"}
+                  : revision && projected === revision.line.amount
+                    ? "zera com a correção do banco, abaixo"
+                    : projected !== 0
+                      ? summary.pending > 0
+                        ? "não zera tratando tudo: confira o saldo inicial e se faltam linhas"
+                        : closing && Math.abs(projected) <= 1
+                          ? `centavos: importe um extrato que inclua ${d(closing.through)}; o banco pode ter corrigido esse dia`
+                          : "confira o saldo inicial e se faltam linhas no arquivo"
+                      : summary.pending > 0
+                        ? "zera quando as pendentes forem tratadas"
+                        : "extrato e sistema batem"}
             </Hint>
           )}
         </Figure>
@@ -317,6 +328,36 @@ export function BalanceStrip({
           )}
         </div>
       </dl>
+      {revision && canManage && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border-t px-4 py-3 sm:px-5">
+          <p className="min-w-0 flex-1 basis-80 text-sm">
+            O banco corrigiu o saldo de {d(revision.date)} depois do fechamento:
+            de{" "}
+            <span className="font-financial tabular-nums">
+              {formatCurrency(revision.from)}
+            </span>{" "}
+            para{" "}
+            <span className="font-financial tabular-nums">
+              {formatCurrency(revision.to)}
+            </span>
+            . A diferença é uma transferência com a aplicação automática; o
+            fechamento não muda.
+          </p>
+          <Button
+            size="sm"
+            className="h-9"
+            disabled={applying}
+            onClick={async () => {
+              setApplying(true);
+              await onApplyRevision();
+              setApplying(false);
+            }}
+          >
+            {applying && <Loader2 className="h-4 w-4 animate-spin" />}
+            Lançar correção de {formatCurrency(Math.abs(revision.line.amount))}
+          </Button>
+        </div>
+      )}
     </section>
   );
 }
