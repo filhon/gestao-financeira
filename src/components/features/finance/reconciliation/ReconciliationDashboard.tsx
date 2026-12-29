@@ -114,6 +114,8 @@ import { reconciliationSessionService } from "@/lib/services/reconciliationSessi
 import {
   applyRules,
   clearRelease,
+  closingRevision,
+  closingRevisionId,
   dailyBalances,
   dayKey,
   groupByDay,
@@ -1984,6 +1986,37 @@ export function ReconciliationDashboard() {
     }
   };
 
+  // O banco mudou o saldo do dia já fechado (prévia → definitiva): só quando
+  // falta diferença a explicar e há a aplicação automática do outro lado.
+  const sweep = activeAccounts.find(
+    (a) => isSweep(a) && a.linkedAccountId === account?.id,
+  );
+  const revision =
+    account && sweep && summary?.projectedDifference
+      ? closingRevision(account, allItems)
+      : null;
+  const applyRevision = async () => {
+    if (!account || !sweep || !revision || !companyId) return;
+    try {
+      const { line } = revision;
+      const sweepClosing = lastClosing(sweep);
+      if (sweepClosing && isLocked(line, sweep)) {
+        throw userError(
+          `${sweep.name} está fechada até ${format(sweepClosing.through, "dd/MM/yyyy")}. Reabra o período para lançar a correção.`,
+        );
+      }
+      const { origin, other } = transferPair(line, account, sweep, allItems);
+      await reconciliationSessionService.commitItems(companyId, [
+        { ...line, ...origin },
+        other,
+      ]);
+      toast.success("Correção do banco lançada");
+    } catch (error) {
+      console.error(error);
+      toast.error(friendlyError(error, "Erro ao lançar a correção"));
+    }
+  };
+
   /** Linha criada pelo sistema, lançada e conciliada; sem o lançamento, some. */
   const launchSystemLine = async (
     line: BankTransaction,
@@ -2096,7 +2129,32 @@ export function ReconciliationDashboard() {
   const handleReopen = async () => {
     if (!account || !actor) return;
     try {
+      // A correção valia contra este fechamento: sem ele, as linhas do dia
+      // voltam a contar e ela somaria de novo.
+      const last = lastClosing(account);
+      const stale =
+        last &&
+        allItems.find((tx) => tx.id === closingRevisionId(account, last));
+      const mirror = stale && allItems.find((tx) => tx.id === stale.transferId);
+      if (
+        mirror &&
+        isLocked(
+          mirror,
+          accounts.find((a) => a.id === mirror.bankAccountId),
+        )
+      ) {
+        throw userError(
+          "A correção do banco deste fechamento está num período fechado da aplicação automática. Reabra a aplicação antes.",
+        );
+      }
       await bankAccountService.reopenLast(account, actor);
+      if (stale) {
+        await reconciliationSessionService.commitItems(
+          companyId!,
+          [],
+          [stale.id, ...(mirror ? [mirror.id] : [])],
+        );
+      }
       await refreshAccounts();
       toast.success("Período reaberto");
     } catch (error) {
@@ -2433,6 +2491,8 @@ export function ReconciliationDashboard() {
             ((periodTax === 0 && !taxEditable) || canCreatePayables)
           }
           taxEditable={taxEditable}
+          revision={revision}
+          onApplyRevision={applyRevision}
           onSetStatementBalance={handleStatementBalance}
           onClose={() => {
             setCloseTax(periodTax);
