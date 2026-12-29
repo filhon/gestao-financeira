@@ -1,5 +1,5 @@
 import currency from "currency.js";
-import { format } from "date-fns";
+import { addDays, format } from "date-fns";
 import type {
   BankAccount,
   BankAccountClosing,
@@ -298,6 +298,19 @@ const movementKey = (tx: BankTransaction) =>
 const lineKey = (tx: BankTransaction) =>
   `${movementKey(tx)}|${normalizeText(tx.description.trim())}`;
 
+// O Itaú publica cada dia duas vezes. A prévia, no recorte do dia útil seguinte,
+// termina em "AP" ("RES APLIC AUT MAIS AP", "SDO APLIC AUT MAIS AP"); a versão
+// definitiva vem no recorte depois dele ("RES APLIC AUT MAIS", "SALDO APLIC.
+// AUT.") e às vezes muda centavos entre a conta e a aplicação automática.
+const sweepKind = (tx: BankTransaction) =>
+  /^(apl|res) aplic aut/.exec(normalizeText(tx.description.trim()))?.[1];
+const isPreview = (tx: BankTransaction) =>
+  normalizeText(tx.description.trim()).endsWith(" ap");
+/** Sufixo da linha que leva a conta da prévia para a versão definitiva. */
+const REVISION = "~rev";
+// ponytail: até R$ 1,00 é correção; acima disso pode ser outra aplicação do dia e entra como linha nova.
+const REVISION_LIMIT = 100;
+
 /**
  * Linhas do arquivo que ainda não estão na sessão. Duplicata é o mesmo
  * movimento (conta, dia, valor, histórico), não o mesmo FITID: o Itaú numera o
@@ -309,6 +322,9 @@ const lineKey = (tx: BankTransaction) =>
  * ("RES APLIC AUT MAIS AP" → "RES APLIC AUT MAIS", "REND PAGO APLIC AUT APR" →
  * "RENDIMENTOS REND PAGO…"): o que sobra depois do histórico igual ainda casa
  * por conta, dia e valor.
+ *
+ * Aplicação ou resgate automático cuja versão definitiva veio com centavos a
+ * mais ou a menos que a prévia não é outro movimento: entra só a diferença.
  */
 export function newStatementLines(
   existing: BankTransaction[],
@@ -320,6 +336,8 @@ export function newStatementLines(
   const bump = (m: Map<string, number>, k: string, by: number) =>
     m.set(k, (m.get(k) ?? 0) + by);
   for (const tx of existing) {
+    // Criada pelo sistema, não veio do arquivo: não pode encobrir uma linha dele.
+    if (tx.origin || tx.id.endsWith(REVISION)) continue;
     bump(left, lineKey(tx), 1);
     bump(movementLeft, movementKey(tx), 1);
   }
@@ -331,11 +349,41 @@ export function newStatementLines(
       bump(movementLeft, movementKey(tx), -1);
     } else rest.push(tx);
   }
-  const added: BankTransaction[] = [];
+  const unseen: BankTransaction[] = [];
   for (const tx of rest) {
     const m = movementKey(tx);
-    if ((movementLeft.get(m) ?? 0) > 0) {
-      bump(movementLeft, m, -1);
+    if ((movementLeft.get(m) ?? 0) > 0) bump(movementLeft, m, -1);
+    else unseen.push(tx);
+  }
+  const added: BankTransaction[] = [];
+  for (const tx of unseen) {
+    const kind = sweepKind(tx);
+    const other =
+      kind &&
+      existing.find(
+        (e) =>
+          sweepKind(e) === kind &&
+          isPreview(e) !== isPreview(tx) &&
+          e.bankAccountId === tx.bankAccountId &&
+          day(e.date) === day(tx.date) &&
+          (movementLeft.get(movementKey(e)) ?? 0) > 0 &&
+          Math.abs(currency(tx.amount).subtract(e.amount).intValue) <=
+            REVISION_LIMIT,
+      );
+    if (other) {
+      bump(movementLeft, movementKey(other), -1);
+      const id = `${other.id}${REVISION}`;
+      // Prévia reimportada depois da definitiva, ou correção que já entrou.
+      if (isPreview(tx) || ids.has(id)) continue;
+      ids.add(id);
+      const amount = currency(tx.amount).subtract(other.amount).value;
+      added.push({
+        ...tx,
+        id,
+        amount,
+        type: amount < 0 ? "debit" : "credit",
+        description: `${other.description} (correção do banco)`,
+      });
       continue;
     }
     let id = tx.id;
@@ -344,6 +392,60 @@ export function newStatementLines(
     added.push({ ...tx, id });
   }
   return added;
+}
+
+/** Id da correção do último fechamento; reabrir o período a apaga. */
+export const closingRevisionId = (
+  account: BankAccount,
+  closing: BankAccountClosing,
+) =>
+  `${account.id}_${format(new Date(closing.through), "yyyyMMdd")}${REVISION}`;
+
+/**
+ * O dia do último fechamento foi fechado pela prévia e o banco publicou outra
+ * versão dele: devolve a transferência que falta, no primeiro dia aberto. O
+ * fechamento não muda. Só com prova do próprio banco: os centavos que saíram
+ * da aplicação (prévia − definitiva) são os que levam o saldo fechado a outro
+ * "SALDO MOVIMENTAÇÃO CONTA" do mesmo dia.
+ */
+export function closingRevision(
+  account: BankAccount,
+  items: BankTransaction[],
+): { line: BankTransaction; from: number; to: number; date: Date } | null {
+  const closing = lastClosing(account);
+  if (!closing) return null;
+  const id = closingRevisionId(account, closing);
+  if (items.some((tx) => tx.id === id)) return null;
+  const find = (pattern: RegExp, amount?: number) =>
+    items.find(
+      (tx) =>
+        tx.bankAccountId === account.id &&
+        day(tx.date) === day(closing.through) &&
+        pattern.test(normalizeText(tx.description.trim())) &&
+        (amount === undefined || currency(tx.amount).value === amount),
+    );
+  const preview = find(/^sdo aplic/);
+  const final = find(/^saldo aplic/);
+  if (!preview || !final) return null;
+  const amount = currency(preview.amount).subtract(final.amount).value;
+  const to = currency(closing.balance).add(amount).value;
+  if (!amount || !find(/^saldo moviment/, to)) return null;
+  const date = new Date(closing.through);
+  return {
+    from: closing.balance,
+    to,
+    date,
+    line: {
+      id,
+      date: addDays(date, 1),
+      amount,
+      description: `Correção do banco no saldo de ${format(date, "dd/MM/yyyy")}`,
+      type: amount < 0 ? "debit" : "credit",
+      bankAccountId: account.id,
+      status: "unmatched",
+      origin: "transfer",
+    },
+  };
 }
 
 // ─── Aplicações e transferências ──────────────────────────────────────────────
