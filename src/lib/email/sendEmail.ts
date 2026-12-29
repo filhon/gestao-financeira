@@ -1,18 +1,36 @@
 import type { ReactElement } from "react";
 import { Resend } from "resend";
-import { logger } from "@/lib/logger";
+import { logger } from "../logger";
 import type { EmailSender } from "@/lib/email/resolveEmail";
 
 export type SendEmailResult =
   | { simulated: true; message: string }
   | { simulated: false; data?: unknown; error?: unknown };
 
+/** Quem recebe tudo fora de produção (ADMIN_EMAIL de hebron-suite/packages/suite/src/roles.ts). */
+const ADMIN_EMAIL = "filipe@hebronaseec.com.br";
+
+/**
+ * Fora de produção (dev, prévia de PR e local) ninguém recebe de verdade: o banco do dev tem os
+ * e-mails reais da equipe e dos diretores.
+ */
+export function destino(
+  to: string | string[],
+  subject: string,
+  prod = process.env.NEXT_PUBLIC_VERCEL_ENV === "production",
+) {
+  if (prod) return { to, subject };
+  return {
+    to: process.env.NEXT_PUBLIC_DEV_FALLBACK_EMAIL || ADMIN_EMAIL,
+    subject: `[dev, para ${[to].flat().join(", ")}] ${subject}`,
+  };
+}
+
 export const emailDomain = () =>
   process.env.EMAIL_FROM_DOMAIN || "fincontrol.ia.br";
 
 /**
- * Envio pelo Resend, só no servidor. Em desenvolvimento com
- * NEXT_PUBLIC_DEV_FALLBACK_EMAIL, redireciona tudo para esse endereço.
+ * Envio pelo Resend, só no servidor. Fora de produção, vai para `destino`.
  */
 export async function sendEmail({
   to,
@@ -42,18 +60,10 @@ export async function sendEmail({
 
   const resend = new Resend(process.env.RESEND_API_KEY);
 
-  const isDev = process.env.NODE_ENV === "development";
-  const fallbackEmail = process.env.NEXT_PUBLIC_DEV_FALLBACK_EMAIL;
-  const redirect = isDev && !!fallbackEmail;
-  if (redirect && to !== fallbackEmail) {
-    logger.log(`[DEV] Redirecting email from ${to} to ${fallbackEmail}`);
-  }
-
   const { data, error } = await resend.emails.send({
     from: `"Financeiro · Hebron ASEEC" <${sender}@${emailDomain()}>`,
     replyTo,
-    to: redirect ? fallbackEmail! : to,
-    subject: redirect ? `[TESTE - Original: ${to}] ${subject}` : subject,
+    ...destino(to, subject),
     react,
   });
 
