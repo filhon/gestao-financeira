@@ -264,15 +264,17 @@ export function BalanceStrip({
                   : "entra como receita ao fechar"
                 : investment && projected < 0
                   ? "o banco tem menos que o sistema: confira resgates e IR retido"
-                  : projected !== 0
-                    ? summary.pending > 0
-                      ? "não zera tratando tudo: confira o saldo inicial e se faltam linhas"
-                      : closing && Math.abs(projected) <= 1
-                        ? `centavos: importe um extrato que inclua ${d(closing.through)}; o banco pode ter corrigido esse dia`
-                        : "confira o saldo inicial e se faltam linhas no arquivo"
-                    : summary.pending > 0
-                      ? "zera quando as pendentes forem tratadas"
-                      : "extrato e sistema batem"}
+                  : revision && projected === revision.line.amount
+                    ? "zera com a correção do banco, abaixo"
+                    : projected !== 0
+                      ? summary.pending > 0
+                        ? "não zera tratando tudo: confira o saldo inicial e se faltam linhas"
+                        : closing && Math.abs(projected) <= 1
+                          ? `centavos: importe um extrato que inclua ${d(closing.through)}; o banco pode ter corrigido esse dia`
+                          : "confira o saldo inicial e se faltam linhas no arquivo"
+                      : summary.pending > 0
+                        ? "zera quando as pendentes forem tratadas"
+                        : "extrato e sistema batem"}
             </Hint>
           )}
         </Figure>
