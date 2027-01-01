@@ -572,6 +572,7 @@ Cria até 50 contas a pagar por pedido, em rascunho. A aprovação e a autoriza�
 | `month`             | Mês da conta. O vencimento é o último dia útil bancário dele                                               |
 | `acceptSimilar`     | `true` cria mesmo havendo uma conta parecida, digitada à mão                                               |
 | `payee.cnpj`        | Com ou sem máscara; aceita o CNPJ alfanumérico. O fornecedor é achado por ele ou criado                    |
+| `payee.cpf`         | No lugar do CNPJ, quando quem recebe é uma pessoa física. O fornecedor nasce como pessoa física            |
 | `payee.bank`, `pix` | Pelo menos um dos dois. `type`: `checking` ou `savings`; no Pix, `cpf`, `cnpj`, `email`, `phone`, `random` |
 | `payee.confirmedBy` | Quem confirmou a conta bancária: a troca, se houver, é pedida em nome dessa pessoa                         |
 
@@ -621,7 +622,7 @@ GET /api/v1/payables?externalRef=projetos:legacy-123:1&externalRef=projetos:lega
 
 Situação das contas criadas pela API, até 100 referências por pedido. A que não existe não vem na resposta.
 
-`status`: `draft`, `pending_approval`, `approved`, `pending_authorization`, `authorized`, `paid` ou `rejected`. Conforme o caso, vêm também `paymentDate`, `rejectionReason`, `budgetExceeded` e o valor ajustado no lote, em `amountCents`.
+`status`: `draft`, `pending_approval`, `approved`, `pending_authorization`, `authorized`, `paid` ou `rejected`. Conforme o caso, vêm também `paymentDate`, `rejectionReason`, `budgetExceeded` e o valor ajustado no lote, em `amountCents`. Na paga, `paidCents` é o que saiu do banco, com juros ou desconto.
 
 ---
 
@@ -975,6 +976,7 @@ public class FinanceAPIClient
 
 | Versão | Data       | Descrição                                                                                                                                                                |
 | ------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1.5    | 31/12/2026 | `POST /api/v1/payables` aceita `payee.cpf`; a conta paga traz `paidCents` |
 | 1.4    | 22/12/2026 | Novo `GET /api/v1/cash-flow`: o caixa do ano por mês e centro de custo, com as contas criadas pela API uma a uma |
 | 1.3    | 19/12/2026 | Primeira escrita: `POST /api/v1/payables`, com a consulta por `externalRef`; novo `GET /api/v1/chart-of-accounts`; permissão `payables`; `archived` nos centros de custo |
 | 1.2    | 28/02/2026 | Novo parâmetro `search` em `GET /api/v1/transactions`; novo endpoint `GET /api/v1/transactions/search` otimizado para typeahead; cap de segurança de 5.000 docs          |

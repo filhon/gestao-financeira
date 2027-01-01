@@ -23,7 +23,7 @@ import {
   type EntityBankDetails,
 } from "@/lib/types";
 import { formatCurrency, normalizeText, stripUndefined } from "@/lib/utils";
-import { formatCnpj } from "@/lib/validations/cnpj";
+import { formatCpfCnpj } from "@/lib/validations/cnpj";
 import { readCostCenters, readLedgerBalances } from "./costCenterLedgerAdmin";
 import {
   atNoon,
@@ -75,6 +75,10 @@ const describe = (
     amountCents: Math.round((d.batchAdjustedAmount ?? d.amount) * 100),
     dueDate: dayOf(d.dueDate),
     paymentDate: d.status === "paid" ? dayOf(d.paymentDate) : undefined,
+    paidCents:
+      d.status === "paid"
+        ? Math.round((d.finalAmount ?? d.batchAdjustedAmount ?? d.amount) * 100)
+        : undefined,
     rejectionReason: d.rejectionReason || d.batchRejectionReason || undefined,
     budgetExceeded: d.budgetExceeded || undefined,
     budgetExceededReason: d.budgetExceededReason || undefined,
@@ -143,10 +147,10 @@ const auditDoc = (
     createdAt: FieldValue.serverTimestamp(),
   });
 
-/** Cadastros com estes CNPJs, gravados com ou sem máscara. */
-async function readSuppliers(companyId: string, cnpjs: string[]) {
+/** Cadastros com estes CNPJs ou CPFs, gravados com ou sem máscara. */
+async function readSuppliers(companyId: string, documents: string[]) {
   const forms = new Map(
-    cnpjs.flatMap((c) => [[c, c] as const, [formatCnpj(c), c] as const]),
+    documents.flatMap((c) => [[c, c] as const, [formatCpfCnpj(c), c] as const]),
   );
   const keys = [...forms.keys()];
   const snaps = await Promise.all(
@@ -157,15 +161,15 @@ async function readSuppliers(companyId: string, cnpjs: string[]) {
         .get(),
     ),
   );
-  const byCnpj = new Map<string, Entity[]>();
+  const byDocument = new Map<string, Entity[]>();
   for (const doc of snaps.flatMap((s) => s.docs)) {
-    const cnpj = forms.get(doc.get("document"))!;
-    byCnpj.set(cnpj, [
-      ...(byCnpj.get(cnpj) ?? []),
+    const document = forms.get(doc.get("document"))!;
+    byDocument.set(document, [
+      ...(byDocument.get(document) ?? []),
       { ...doc.data(), id: doc.id } as Entity,
     ]);
   }
-  return byCnpj;
+  return byDocument;
 }
 
 type ManualPayable = MonthPayable & { description: string; dueDate: string };
@@ -283,7 +287,7 @@ export async function processPayables(
         adminDb.collection("chart_of_accounts").doc(id),
       ),
     ),
-    readSuppliers(companyId, unique(todo.map((p) => p.payee.cnpj))),
+    readSuppliers(companyId, unique(todo.map((p) => p.payee.document))),
     Promise.all(months.map((m) => readMonth(companyId, m))),
   ]);
   const balances = await Promise.all(
@@ -335,7 +339,7 @@ export async function processPayables(
       continue;
     }
 
-    const registered = suppliers.get(payee.cnpj) ?? [];
+    const registered = suppliers.get(payee.document) ?? [];
     const active = registered.filter((e) => e.active !== false);
     if (registered.length && !active.length) {
       stop("invalid", `${registered[0].name} está inativo no Financeiro.`);
@@ -344,13 +348,13 @@ export async function processPayables(
     const known = active.find((e) => e.category !== "client") ?? active[0];
     const supplier: Entity =
       known ??
-      newSuppliers.get(payee.cnpj) ??
+      newSuppliers.get(payee.document) ??
       ({
-        id: supplierId(companyId, payee.cnpj),
+        id: supplierId(companyId, payee.document),
         companyId,
         name: payee.name,
-        type: "company",
-        document: payee.cnpj,
+        type: payee.document.length === 11 ? "individual" : "company",
+        document: payee.document,
         category: "supplier",
         ...bankFieldsOf(payee),
       } as Entity);
@@ -409,7 +413,7 @@ export async function processPayables(
       balance.set(cc.id, left - item.amountCents);
     }
 
-    if (!known) newSuppliers.set(payee.cnpj, supplier);
+    if (!known) newSuppliers.set(payee.document, supplier);
     const dueDate = dueDateOf(item.month);
     plans.set(i, {
       item,
@@ -436,19 +440,19 @@ export async function processPayables(
   // 4. Grava. Cada conta responde por si: a falha de uma não segura as outras.
   const requester = await finActor(input.requestedBy);
   const failed = new Set<string>();
-  const guard = (cnpj: string, write: Promise<void>) =>
+  const guard = (document: string, write: Promise<void>) =>
     write.catch((error) => {
-      failed.add(cnpj);
+      failed.add(document);
       logger.error("API payables: supplier", { error, companyId });
     });
 
   await Promise.all([
-    ...[...newSuppliers].map(([cnpj, s]) =>
-      guard(cnpj, createSupplier(companyId, via, requester, s)),
+    ...[...newSuppliers].map(([document, s]) =>
+      guard(document, createSupplier(companyId, via, requester, s)),
     ),
     ...[...bankChanges].map(([entityId, payee]) =>
       guard(
-        payee.cnpj,
+        payee.document,
         (payee.confirmedBy
           ? finActor(payee.confirmedBy)
           : Promise.resolve(requester)
@@ -462,7 +466,7 @@ export async function processPayables(
   await Promise.all(
     [...items].map(async ([i, { externalRef, payee }]) => {
       const plan = plans.get(i);
-      const supplierFailed = failed.has(payee.cnpj);
+      const supplierFailed = failed.has(payee.document);
       if (
         !plan &&
         !(supplierFailed && results.get(i)?.result === "bank_change")

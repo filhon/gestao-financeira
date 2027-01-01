@@ -130,7 +130,15 @@ const valid = {
   accountId: "a1",
   payee: { cnpj: "11.222.333/0001-81", name: "Igreja", bank },
 };
-assert.equal(payableSchema.safeParse(valid).success, true);
+const payeeOf = (payee: object) =>
+  payableSchema.safeParse({ ...valid, payee }).data?.payee;
+assert.equal(payeeOf(valid.payee)?.document, "11222333000181");
+// Pessoa física: o CPF no lugar do CNPJ, nunca os dois.
+const person = { cpf: "529.982.247-25", name: "Maria", bank };
+assert.equal(payeeOf(person)?.document, "52998224725");
+assert.equal(payeeOf({ ...person, cpf: "529.982.247-26" }), undefined);
+assert.equal(payeeOf({ ...person, cnpj: valid.payee.cnpj }), undefined);
+assert.equal(payeeOf({ name: "Maria", bank }), undefined);
 for (const bad of [
   { amountCents: 10.5 },
   { amountCents: 0 },
