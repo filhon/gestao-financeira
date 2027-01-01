@@ -9,7 +9,11 @@ import { z } from "zod";
 import { bankAccountsOf } from "../entityBankAccounts";
 import { lastBusinessDay } from "../dashboardRules";
 import { normalizeText } from "../utils";
-import { cleanDocument, validateCnpj } from "../validations/cnpj";
+import {
+  cleanDocument,
+  validateCnpj,
+  validateCpf,
+} from "../validations/cnpj";
 import type { Entity, EntityBankDetails } from "@/lib/types";
 
 /** Contas por pedido. */
@@ -41,7 +45,14 @@ export const payableSchema = z.object({
       cnpj: z
         .string()
         .transform(cleanDocument)
-        .refine(validateCnpj, "CNPJ inválido"),
+        .refine(validateCnpj, "CNPJ inválido")
+        .optional(),
+      /** Pessoa física, no lugar do CNPJ. */
+      cpf: z
+        .string()
+        .transform(cleanDocument)
+        .refine(validateCpf, "CPF inválido")
+        .optional(),
       name: text(200),
       bank: z
         .object({
@@ -60,7 +71,13 @@ export const payableSchema = z.object({
       /** Quem confirmou a conta: a troca no cadastro é pedida em nome dele. */
       confirmedBy: actorSchema.optional(),
     })
-    .refine((p) => p.bank || p.pix, "Informe a conta bancária ou o Pix"),
+    .refine((p) => p.bank || p.pix, "Informe a conta bancária ou o Pix")
+    .refine((p) => !p.cnpj !== !p.cpf, "Informe o CNPJ ou o CPF")
+    .transform(({ cnpj, cpf, ...p }) => ({
+      ...p,
+      /** Só letras e números: 14 no CNPJ, 11 no CPF. */
+      document: (cnpj ?? cpf)!,
+    })),
 });
 export type PayableInput = z.infer<typeof payableSchema>;
 export type Payee = PayableInput["payee"];
@@ -96,6 +113,8 @@ export interface PayableResult {
   amountCents?: number;
   dueDate?: string;
   paymentDate?: string;
+  /** O que saiu do banco, com juros ou desconto; só na paga. */
+  paidCents?: number;
   rejectionReason?: string;
   budgetExceeded?: boolean;
   budgetExceededReason?: string;
@@ -123,8 +142,8 @@ export const payableId = (
 ) => hash(companyId, externalRef, attempt);
 
 /** Id do fornecedor criado pela API: dois pedidos juntos não criam dois. */
-export const supplierId = (companyId: string, cnpj: string) =>
-  hash(companyId, "supplier", cnpj);
+export const supplierId = (companyId: string, document: string) =>
+  hash(companyId, "supplier", document);
 
 export const isApiPayable = (id: string) => id.startsWith(APP_ID_PREFIX);
 
