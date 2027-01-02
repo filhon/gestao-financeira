@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useFeedbackPanelStore } from "@/lib/store/useFeedbackPanelStore";
 import { useGlobalStore } from "@/lib/store/useGlobalStore";
+import { AppMenu, AppRail } from "@/components/layout/AppSwitcher";
 import { CompanySwitcher } from "@/components/layout/CompanySwitcher";
 import {
   Collapsible,
@@ -254,7 +255,7 @@ export function Sidebar() {
           title={item.shortcut ? `g ${item.shortcut}` : undefined}
           aria-current={isActive ? "page" : undefined}
           className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2 text-[0.9375rem] transition-colors",
+            "flex items-center gap-2 rounded-lg px-2.5 py-2 text-[0.9375rem] transition-colors",
             isActive ? cn(ACTIVE, "font-semibold") : IDLE,
           )}
         >
@@ -366,21 +367,21 @@ export function Sidebar() {
     <div
       data-recolhido={collapsed || undefined}
       className={cn(
-        "hidden md:flex h-full shrink-0 flex-col border-r bg-sidebar transition-[width] duration-200 ease-out",
-        collapsed ? "w-14" : "w-64",
+        "hidden md:flex h-full shrink-0 border-r bg-sidebar transition-[width] duration-200 ease-out",
+        collapsed ? "w-14" : "w-72",
       )}
     >
-      {/* Marca + recolher */}
-      <div
-        className={cn(
-          "flex h-14 items-center",
-          collapsed ? "justify-center" : "gap-3 pl-5 pr-3",
-        )}
-      >
-        {!collapsed && (
-          <>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/favicon.svg" alt="" className="h-9 w-9" />
+      {!collapsed && <AppRail />}
+      <div className="flex min-w-0 flex-1 flex-col">
+        {/* Marca + recolher */}
+        <div
+          className={cn(
+            "flex shrink-0 items-center",
+            collapsed ? "flex-col gap-1 pt-2.5 pb-2" : "h-14 gap-3 pl-4.5 pr-2",
+          )}
+        >
+          {collapsed && <AppMenu />}
+          {!collapsed && (
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="font-heading text-lg font-bold leading-tight tracking-tight">
                 Financeiro
@@ -389,238 +390,238 @@ export function Sidebar() {
                 Suíte Hebron
               </span>
             </span>
-          </>
-        )}
-        <button
-          type="button"
-          onClick={toggleCollapsed}
-          aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
-          title={`${collapsed ? "Expandir" : "Recolher"} menu ( \\ )`}
-          className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground active:bg-sidebar-accent active:duration-0"
+          )}
+          <button
+            type="button"
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? "Expandir menu" : "Recolher menu"}
+            title={`${collapsed ? "Expandir" : "Recolher"} menu ( \\ )`}
+            className="flex h-8 w-8 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-foreground/5 hover:text-foreground active:bg-sidebar-accent active:duration-0"
+          >
+            {collapsed ? (
+              <PanelLeftOpen className="h-4 w-4" />
+            ) : (
+              <PanelLeftClose className="h-4 w-4" />
+            )}
+          </button>
+        </div>
+
+        {/* Empresa: recolhido, a sigla abre a lista ao lado (sem expandir o menu) */}
+        <div
+          className={cn(
+            "pb-3",
+            collapsed ? "flex justify-center" : "mx-2 border-b",
+          )}
+        >
+          <CompanySwitcher compact={collapsed} />
+        </div>
+
+        <nav
+          aria-label="Navegação principal"
+          className={cn(
+            "flex-1 overflow-y-auto py-2",
+            collapsed ? "flex flex-col items-center gap-0.5 px-2" : "px-2",
+          )}
         >
           {collapsed ? (
-            <PanelLeftOpen className="h-4 w-4" />
-          ) : (
-            <PanelLeftClose className="h-4 w-4" />
-          )}
-        </button>
-      </div>
-
-      {/* Empresa: recolhido, a sigla abre a lista ao lado (sem expandir o menu) */}
-      <div
-        className={cn(
-          "pb-3",
-          collapsed ? "flex justify-center" : "mx-3 border-b",
-        )}
-      >
-        <CompanySwitcher compact={collapsed} />
-      </div>
-
-      <nav
-        aria-label="Navegação principal"
-        className={cn(
-          "flex-1 overflow-y-auto py-2",
-          collapsed ? "flex flex-col items-center gap-0.5 px-2" : "px-3",
-        )}
-      >
-        {collapsed ? (
-          main.map((e, i) => {
-            // Divisor entre seções: grupo, ou item solto logo depois de grupo.
-            const divided = i > 0 && (isGroup(e) || isGroup(main[i - 1]));
-            return (
-              <div
-                key={isGroup(e) ? e.title : e.href}
-                className={cn(divided && "mt-1 border-t pt-1")}
-              >
-                {isGroup(e) ? groupFlyout(e) : link(e)}
-              </div>
-            );
-          })
-        ) : (
-          <>
-            {pinned.length > 0 && (
-              <div className="mb-3">
-                <p className="px-3 pb-1 text-xs font-semibold text-muted-foreground">
-                  Fixados
-                </p>
-                <div className="space-y-0.5">
-                  {pinned.map((item) => link(item, { pinnable: true }))}
+            main.map((e, i) => {
+              // Divisor entre seções: grupo, ou item solto logo depois de grupo.
+              const divided = i > 0 && (isGroup(e) || isGroup(main[i - 1]));
+              return (
+                <div
+                  key={isGroup(e) ? e.title : e.href}
+                  className={cn(divided && "mt-1 border-t pt-1")}
+                >
+                  {isGroup(e) ? groupFlyout(e) : link(e)}
                 </div>
-              </div>
-            )}
-            <div className="space-y-0.5">
-              {main.map((e) => {
-                if (!isGroup(e)) return link(e, { pinnable: true });
-                const isOpen = openGroups.includes(e.title);
-                const dot = groupDot(e.items);
-                return (
-                  <Collapsible
-                    key={e.title}
-                    open={isOpen}
-                    onOpenChange={() => toggleGroup(e.title)}
-                    className="pt-4"
-                  >
-                    <CollapsibleTrigger asChild>
-                      <button
-                        type="button"
-                        className={cn(
-                          "group/sec flex w-full items-center gap-2 rounded-md px-3 py-1 text-xs font-semibold transition-colors active:opacity-60 active:duration-0",
-                          activeGroup === e.title
-                            ? "text-foreground/70"
-                            : "text-muted-foreground hover:text-foreground",
-                        )}
-                      >
-                        <span className="flex-1 text-left">{e.title}</span>
-                        {/* Fechado, o grupo avisa que tem pendência dentro. */}
-                        {!isOpen && dot && (
-                          <span
+              );
+            })
+          ) : (
+            <>
+              {pinned.length > 0 && (
+                <div className="mb-3">
+                  <p className="px-2.5 pb-1 text-xs font-semibold text-muted-foreground">
+                    Fixados
+                  </p>
+                  <div className="space-y-0.5">
+                    {pinned.map((item) => link(item, { pinnable: true }))}
+                  </div>
+                </div>
+              )}
+              <div className="space-y-0.5">
+                {main.map((e) => {
+                  if (!isGroup(e)) return link(e, { pinnable: true });
+                  const isOpen = openGroups.includes(e.title);
+                  const dot = groupDot(e.items);
+                  return (
+                    <Collapsible
+                      key={e.title}
+                      open={isOpen}
+                      onOpenChange={() => toggleGroup(e.title)}
+                      className="pt-4"
+                    >
+                      <CollapsibleTrigger asChild>
+                        <button
+                          type="button"
+                          className={cn(
+                            "group/sec flex w-full items-center gap-2 rounded-md px-2.5 py-1 text-xs font-semibold transition-colors active:opacity-60 active:duration-0",
+                            activeGroup === e.title
+                              ? "text-foreground/70"
+                              : "text-muted-foreground hover:text-foreground",
+                          )}
+                        >
+                          <span className="flex-1 text-left">{e.title}</span>
+                          {/* Fechado, o grupo avisa que tem pendência dentro. */}
+                          {!isOpen && dot && (
+                            <span
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                DOT_TONE[dot],
+                              )}
+                            />
+                          )}
+                          <ChevronRight
                             className={cn(
-                              "h-1.5 w-1.5 rounded-full",
-                              DOT_TONE[dot],
+                              "h-3 w-3 transition-[transform,opacity] duration-200",
+                              isOpen &&
+                                "rotate-90 opacity-0 group-hover/sec:opacity-100",
                             )}
                           />
-                        )}
-                        <ChevronRight
-                          className={cn(
-                            "h-3 w-3 transition-[transform,opacity] duration-200",
-                            isOpen &&
-                              "rotate-90 opacity-0 group-hover/sec:opacity-100",
-                          )}
-                        />
-                      </button>
-                    </CollapsibleTrigger>
-                    <CollapsibleContent>
-                      <div className="mt-1 space-y-0.5">
-                        {e.items.map((item) => link(item, { pinnable: true }))}
-                      </div>
-                    </CollapsibleContent>
-                  </Collapsible>
-                );
-              })}
-            </div>
-          </>
-        )}
-      </nav>
+                        </button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent>
+                        <div className="mt-1 space-y-0.5">
+                          {e.items.map((item) => link(item, { pinnable: true }))}
+                        </div>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </nav>
 
-      {/* Configurações, novidades, roadmap e documentos: fora do caminho do trabalho */}
-      <div
-        className={cn(
-          "space-y-0.5 border-t py-3",
-          collapsed ? "flex flex-col items-center px-2" : "px-3",
-        )}
-      >
-        {settings && (
+        {/* Configurações, novidades, roadmap e documentos: fora do caminho do trabalho */}
+        <div
+          className={cn(
+            "space-y-0.5 border-t py-3",
+            collapsed ? "flex flex-col items-center px-2" : "px-2",
+          )}
+        >
+          {settings && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  title={collapsed ? settings.title : undefined}
+                  aria-label={settings.title}
+                  className={cn(
+                    footerButton,
+                    settings.items.some((i) => i.href === current)
+                      ? ACTIVE
+                      : IDLE,
+                    collapsed
+                      ? "h-9 w-9 justify-center"
+                      : "w-full gap-2 px-2.5 py-2",
+                  )}
+                >
+                  <settings.icon className="h-4 w-4 shrink-0" />
+                  {!collapsed && (
+                    <span className="flex-1 text-left">{settings.title}</span>
+                  )}
+                  {groupDot(settings.items) && (
+                    <Dot
+                      tone={DOT_TONE[groupDot(settings.items)!]}
+                      inline={!collapsed}
+                    />
+                  )}
+                  {!collapsed && <ChevronsUpDown className="h-3.5 w-3.5" />}
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent
+                side={collapsed ? "right" : "top"}
+                align={collapsed ? "end" : "start"}
+                sideOffset={8}
+                className="w-60"
+              >
+                {menuItems(settings.items)}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
-                title={collapsed ? settings.title : undefined}
-                aria-label={settings.title}
+                title={collapsed ? "Ajuda e novidades" : undefined}
+                aria-label="Ajuda e novidades"
                 className={cn(
                   footerButton,
-                  settings.items.some((i) => i.href === current)
-                    ? ACTIVE
-                    : IDLE,
-                  collapsed
-                    ? "h-9 w-9 justify-center"
-                    : "w-full gap-3 px-3 py-2",
+                  IDLE,
+                  collapsed ? "h-9 w-9 justify-center" : "w-full gap-2 px-2.5 py-2",
                 )}
               >
-                <settings.icon className="h-4 w-4 shrink-0" />
+                <Megaphone className="h-4 w-4 shrink-0" />
                 {!collapsed && (
-                  <span className="flex-1 text-left">{settings.title}</span>
+                  <span className="flex-1 text-left">Ajuda e novidades</span>
                 )}
-                {groupDot(settings.items) && (
-                  <Dot
-                    tone={DOT_TONE[groupDot(settings.items)!]}
-                    inline={!collapsed}
-                  />
+                {novidadesNew && (
+                  <Dot tone="bg-muted-foreground" inline={!collapsed} />
                 )}
                 {!collapsed && <ChevronsUpDown className="h-3.5 w-3.5" />}
               </button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent
-              side={collapsed ? "right" : "top"}
-              align={collapsed ? "end" : "start"}
-              sideOffset={8}
-              className="w-60"
-            >
-              {menuItems(settings.items)}
+            <DropdownMenuContent side="top" align="start" className="w-56">
+              <DropdownMenuItem asChild>
+                <Link href="/manual">
+                  <BookOpen className="h-3.5 w-3.5" />
+                  Manual de operação
+                  <span className="ml-auto text-xs text-muted-foreground">
+                    g m
+                  </span>
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={() => setNovidadesOpen(true)}>
+                <Megaphone className="h-3.5 w-3.5" />
+                Novidades
+                {novidadesNew && (
+                  <span className="ml-auto text-xs font-medium text-link">
+                    nova versão
+                  </span>
+                )}
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/roadmap">
+                  <MapIcon className="h-3.5 w-3.5" />
+                  Roadmap e sugestões
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => openFeedback()}>
+                <MessageSquare className="h-3.5 w-3.5" />
+                Falar com a equipe
+                <span className="ml-auto text-xs text-muted-foreground">g a</span>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/feedback">
+                  <Inbox className="h-3.5 w-3.5" />
+                  Meus chamados
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem asChild>
+                <Link href="/politica-privacidade" className="text-xs">
+                  Privacidade
+                </Link>
+              </DropdownMenuItem>
+              <DropdownMenuItem asChild>
+                <Link href="/termos-uso" className="text-xs">
+                  Termos de uso
+                </Link>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
-        )}
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button
-              type="button"
-              title={collapsed ? "Ajuda e novidades" : undefined}
-              aria-label="Ajuda e novidades"
-              className={cn(
-                footerButton,
-                IDLE,
-                collapsed ? "h-9 w-9 justify-center" : "w-full gap-3 px-3 py-2",
-              )}
-            >
-              <Megaphone className="h-4 w-4 shrink-0" />
-              {!collapsed && (
-                <span className="flex-1 text-left">Ajuda e novidades</span>
-              )}
-              {novidadesNew && (
-                <Dot tone="bg-muted-foreground" inline={!collapsed} />
-              )}
-              {!collapsed && <ChevronsUpDown className="h-3.5 w-3.5" />}
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent side="top" align="start" className="w-56">
-            <DropdownMenuItem asChild>
-              <Link href="/manual">
-                <BookOpen className="h-3.5 w-3.5" />
-                Manual de operação
-                <span className="ml-auto text-xs text-muted-foreground">
-                  g m
-                </span>
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => setNovidadesOpen(true)}>
-              <Megaphone className="h-3.5 w-3.5" />
-              Novidades
-              {novidadesNew && (
-                <span className="ml-auto text-xs font-medium text-link">
-                  nova versão
-                </span>
-              )}
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/roadmap">
-                <MapIcon className="h-3.5 w-3.5" />
-                Roadmap e sugestões
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => openFeedback()}>
-              <MessageSquare className="h-3.5 w-3.5" />
-              Falar com a equipe
-              <span className="ml-auto text-xs text-muted-foreground">g a</span>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/feedback">
-                <Inbox className="h-3.5 w-3.5" />
-                Meus chamados
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem asChild>
-              <Link href="/politica-privacidade" className="text-xs">
-                Privacidade
-              </Link>
-            </DropdownMenuItem>
-            <DropdownMenuItem asChild>
-              <Link href="/termos-uso" className="text-xs">
-                Termos de uso
-              </Link>
-            </DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
+        </div>
       </div>
     </div>
   );
