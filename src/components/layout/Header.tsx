@@ -33,7 +33,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { NotificationBell } from "@/components/layout/NotificationBell";
-import { AppSwitcher } from "@/components/layout/AppSwitcher";
+import { AppSheet } from "@/components/layout/AppSwitcher";
 import { useFeedbackPanelStore } from "@/lib/store/useFeedbackPanelStore";
 import { cn } from "@/lib/utils";
 import { sairDaTela } from "@/components/ui/descarte";
@@ -88,13 +88,9 @@ export function Header() {
 
   return (
     <header className="flex h-14 shrink-0 items-center justify-between border-b bg-card px-4 md:border-b-0 md:bg-canvas md:px-6 gap-3">
-      {/* Mobile: Compact logo | Desktop: Search bar */}
-      <div className="flex items-center gap-2 md:hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/favicon.svg" alt="" className="h-7 w-7 shrink-0" />
-        <span className="font-heading text-sm font-semibold tracking-tight">
-          Financeiro
-        </span>
+      {/* Mobile: troca de app | Desktop: Search bar */}
+      <div className="flex min-w-0 items-center md:hidden">
+        <AppSheet />
       </div>
 
       <button
@@ -123,7 +119,6 @@ export function Header() {
         </button>
 
         <NotificationBell />
-        <AppSwitcher />
 
         <div className="ml-1 border-l pl-2">
           <DropdownMenu>
