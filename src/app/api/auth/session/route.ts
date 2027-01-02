@@ -24,7 +24,7 @@ export async function POST(req: NextRequest) {
   return json(200, { uid, token: await adminAuth.createCustomToken(uid) });
 }
 
-/** Papéis e atribuições da suíte, para o seletor de apps do header (só mostra; cada app barra sozinho). */
+/** Papéis e atribuições da suíte, para a troca de apps no menu lateral (só mostra; cada app barra sozinho). */
 export async function GET(req: NextRequest) {
   const session = await readSuiteSession(req.cookies.get(SESSION_COOKIE)?.value, 30_000);
   if (typeof session !== "object") return json(401, { roles: [] });

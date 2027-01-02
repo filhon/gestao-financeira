@@ -72,7 +72,8 @@ O "Visual 2" da suíte: o design system do ClickUp com as cores e as fontes da H
 - raios por papel (`rounded-chip`, `rounded-control`, `rounded-field`, `rounded-card`), cartão só com borda, sombra só no que flutua (`shadow-float`, `shadow-dialog`); nada de pílula;
 - rótulo e cabeçalho de tabela em `text-xs font-semibold text-muted-foreground`, sem maiúsculas;
 - situação com `Chip`; azul como texto é `text-link`; `variant="gradient"` só para o que a IA faz;
-- valores com `font-financial` (algarismos de largura fixa).
+- valores com `font-financial` (algarismos de largura fixa);
+- troca de apps no menu lateral (`AppSwitcher.tsx`): trilho à esquerda com o menu aberto, ícone com a lista quando recolhido, nome do app no celular. É cópia do `app-switcher.tsx` do `hebron-suite`; a lista de apps e a dos que ainda vêm ficam em `src/lib/suite.ts`. Mudou lá, muda aqui.
 
 ### Painel, diálogo ou página
 

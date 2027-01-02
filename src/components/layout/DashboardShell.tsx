@@ -92,7 +92,7 @@ export default function DashboardShell({
   if (!mounted) {
     return (
       <div className="flex h-screen bg-canvas">
-        <div className="hidden md:block w-64 shrink-0 border-r bg-sidebar" />
+        <div className="hidden md:block w-72 shrink-0 border-r bg-sidebar" />
         <div className="flex flex-1 flex-col overflow-hidden">
           <div className="h-14" />
           <main className="relative flex-1 overflow-y-auto p-4 md:px-6 md:py-5">

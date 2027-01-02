@@ -19,7 +19,7 @@ export const appUrl = (app: keyof typeof LOCAL_PORT) =>
       ? `https://${app}-dev.fincontrol.ia.br`
       : `http://localhost:${LOCAL_PORT[app]}`;
 
-// Cópia do SUITE_APPS/appsFor/switcherApps de hebron-suite/packages/suite/src/roles.ts.
+// Cópia do SUITE_APPS/SOON_APPS/appsFor/switcherApps/soonApps de hebron-suite/packages/suite/src/roles.ts.
 // O próprio Financeiro usa a mesma lista para barrar quem não tem papel.
 const SUITE_APPS = [
   // Diretor, só com a atribuição de gestor (hebron-suite/docs/tarefas/PLANO_TAREFAS.md §3).
@@ -28,6 +28,17 @@ const SUITE_APPS = [
   { id: "projetos", name: "Projetos", url: appUrl("projetos"), roles: ["super_admin", "diretor", "colaborador", "submissor"] },
   { id: "financeiro", name: "Financeiro", url: appUrl("financeiro"), roles: ["super_admin", "diretor", "colaborador"] },
 ] as const;
+// Ainda não começaram: aparecem sob "Em breve" no trilho. Todo usuário do Financeiro é da casa; o filtro
+// só mantém a cópia igual à do hebron-suite.
+const SOON_APPS = [
+  { id: "intranet", name: "Intranet", description: "Avisos, pessoas e reuniões da casa." },
+  { id: "flats", name: "Flats", description: "Reservas de hospedagem." },
+  { id: "plataforma", name: "Plataforma", description: "Cursos e certificados." },
+  { id: "radio", name: "Rádio", description: "A rádio da Hebron." },
+  { id: "documentos", name: "Documentos", description: "Os documentos da casa num lugar só." },
+] as const;
+export const soonApps = (roles: readonly string[]) =>
+  ["super_admin", "diretor", "colaborador"].some((r) => roles.includes(r)) ? SOON_APPS : [];
 const appsFor = (roles: readonly string[], designations: readonly string[]) =>
   SUITE_APPS.filter(
     (a) =>
@@ -36,9 +47,9 @@ const appsFor = (roles: readonly string[], designations: readonly string[]) =>
   );
 export const canOpenFinanceiro = (roles: readonly string[]) =>
   appsFor(roles, []).some((a) => a.id === "financeiro"); // aqui, atribuição não muda o acesso
-// Seletor do header (AppSwitcher): o Contas, que todo usuário abre, mais os apps dos papéis.
+// Troca de app no menu lateral (AppSwitcher): o Contas, que todo usuário abre, mais os apps dos papéis.
 export const switcherApps = (roles: readonly string[], designations: readonly string[]) => [
-  { id: "contas", name: "Minha conta", url: appUrl("contas") },
+  { id: "contas", name: "Contas", url: appUrl("contas") },
   ...appsFor(roles, designations),
 ];
 
