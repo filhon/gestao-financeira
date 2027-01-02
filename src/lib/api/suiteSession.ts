@@ -23,7 +23,7 @@ export type SuiteSession = {
   name: string;
   emailVerified: boolean;
   roles: string[];
-  /** Atribuições do Contas (gestor, autorizador, avaliador): só para o seletor de apps. */
+  /** Atribuições do Contas (gestor, autorizador, avaliador): só para a troca de apps. */
   designations: string[];
   finUid?: string;
   photoUrl?: string;
